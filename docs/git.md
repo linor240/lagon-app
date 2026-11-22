@@ -2,7 +2,7 @@
 
 | Repository | Folder | Where | Contents |
 |---|---|---|---|
-| **source** (private) | project root `C:\Users\kasmi\Desktop\Lagon app` | **local only** (no remote, created 2026-11-22) | app code, interface, helper, relay, docs |
+| **source** (private) | project root `C:\Users\kasmi\Desktop\Lagon app` | `origin` = **private** `github.com/linor240/lagon-app` (created 2026-11-22) | app code, interface, helper, relay, docs |
 | **site** (public) | `site\` | `github.com/linor240/lagon`, GitHub Pages | the website + demo; releases (installers) are attached to it |
 
 They never mix:
@@ -13,9 +13,10 @@ They never mix:
   demo**.
 - The demo reaches the site only through `site\update-demo.ps1` (copy of `renderer\`) followed by a
   commit/push **in `site\`** (see release.md).
-- Never add a remote to the source repository that points to `linor240/lagon` (public: it would
-  publish the code and could replace the website). If an online backup is wanted, use a **separate
-  private** repository, and only on the user's request.
+- The source repository's only remote is the **private** `linor240/lagon-app` (online backup,
+  visible to the user only; anonymous visitors get a 404). Never add or switch to `linor240/lagon`
+  (public: it would publish the code and could replace the website), and never make `lagon-app`
+  public without the user asking.
 
 Also excluded (`.gitignore`): builds (`dist/`, `Lagon.exe`, `helper/LagonHelper.exe`,
 `src-tauri/target/`, `src-tauri/gen/`), `relay/.wrangler/`, and any secret file pattern (`*.dat`,
@@ -32,6 +33,8 @@ user's e-mail.
 - The user asked for commits ("sauvegarde le code") — commit at the end of each finished task that
   was built and checked, with a French message saying what changed for the user, and the version if
   it changed (e.g. `0.7.7 : …`). End the message with the attribution line the session asks for.
+- Then `git push` (private backup; part of saving, no need to ask). Publishing to the public site
+  still needs the user's go-ahead.
 - Before committing: `git status` (nothing from `dist/`, no `.exe`, no secrets).
 - Don't commit half-done work; don't rewrite history; no `--force`.
 
@@ -47,4 +50,5 @@ git status --short
 git diff                 # what changed since the last commit
 git log --oneline -10
 git add -A; git commit -m "0.7.7 : …"
+git push                 # to the private linor240/lagon-app
 ```
