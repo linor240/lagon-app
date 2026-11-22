@@ -62,19 +62,8 @@ Why things are the way they are. Read before "simplifying" something.
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 
-## Backlog (from the user's testers, 2026-11-22)
+## Backlog
 
-Done in 0.7.6 (batch 1): last tab remembered, Shortcuts tab (record / defaults / reset / reload),
-pop-ups sized to the bar, stats pinned in the closed bar. Open question: "remove the name in the
-Windows tray arrow" — tooltip or the "Lagon" title of the tray menu? Ask the user.
-
-- Batch 2 (look): follow Windows light/dark + accent colour; OLED care (very slow pixel shift of
-  static white elements, slowly moving colour halos); 4 styles for the little face; new logo (needs
-  the user's input).
-- Batch 3 (structure): osu!-style settings (big panel, endless scrolling list on the right,
-  categories lighting up on the left) and fewer, regrouped categories; widget order by drag and
-  drop; first-launch setup screen to pick modules.
-- Batch 4: an original one-key endless mini-game (toggle); in-game FPS (ETW, admin).
-- Other ideas offered: Twitch alerts (follow/sub/raid), clip button, stream marker, OBS start/stop
-  and replay buffer, last 5 Valorant games, daily goal, session stats, Windows mic mute, timer /
-  Pomodoro, weather, weekly screen-time report.
+The testers' batches (1–4) and the other ideas, with their status, live in
+[`SUIVI-LOTS.md`](../SUIVI-LOTS.md) at the project root (in French, for the user). Keep only the
+*why* of decisions here.

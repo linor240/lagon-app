@@ -84,8 +84,9 @@ Checklist:
 
 Commit the finished, checked task in the source repository and `git push` to the private backup
 (`docs/git.md`: French message, version if changed). Tell the user in French what changed for them, what was verified (and how), what
-wasn't, and ask before publishing. Record durable decisions in `docs/decisions.md` (and the backlog
-there).
+wasn't, and ask before publishing. Record durable decisions in `docs/decisions.md`. Update
+[`SUIVI-LOTS.md`](SUIVI-LOTS.md) (French, for the user) whenever a batch item starts, is done,
+installed or published, or a new request joins a batch.
 
 ## Documentation index (`docs/`)
 
@@ -100,7 +101,8 @@ there).
 | [testing.md](docs/testing.md) | checking a change (preview tricks, real app, computer use) |
 | [release.md](docs/release.md) | building, installing, publishing a version, site screenshots |
 | [git.md](docs/git.md) | the two repositories (private source / public site), when and how to commit |
-| [decisions.md](docs/decisions.md) | why things are the way they are, bugs not to bring back, backlog |
+| [decisions.md](docs/decisions.md) | why things are the way they are, bugs not to bring back |
+| [SUIVI-LOTS.md](SUIVI-LOTS.md) (root, French) | what's planned, in progress, done, published (testers' batches + ideas) |
 
 `README.md` (project root) is the human-facing overview; keep its publishing section in line with
 `docs/release.md`.
