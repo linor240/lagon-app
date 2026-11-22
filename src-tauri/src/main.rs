@@ -568,6 +568,7 @@ fn hover_tick(app: &AppHandle) {
 fn watch_hover(app: AppHandle) {
     thread::spawn(move || {
         let mut last_place = Instant::now();
+        let mut last_theme = windows_theme_value();
         loop {
             thread::sleep(Duration::from_millis(30));
             hover_tick(&app);
@@ -575,9 +576,41 @@ fn watch_hover(app: AppHandle) {
             if last_place.elapsed() > Duration::from_secs(2) {
                 last_place = Instant::now();
                 place_window(&app);
+                // Windows light / dark mode or accent colour changed (two registry reads)
+                let paused = lock(&lagon(&app)).paused;
+                if !paused {
+                    let theme = windows_theme_value();
+                    if theme != last_theme {
+                        last_theme = theme.clone();
+                        emit(&app, "theme:windows", theme);
+                    }
+                }
             }
         }
     });
+}
+
+/// Windows' mode (light / dark, as used by the taskbar) and accent colour ("#rrggbb"), for the
+/// "follow Windows" appearance options.
+fn windows_theme_value() -> Value {
+    let cu = RegKey::predef(HKEY_CURRENT_USER);
+    let light = cu
+        .open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")
+        .and_then(|k| k.get_value::<u32, _>("SystemUsesLightTheme"))
+        .map(|v| v != 0)
+        .unwrap_or(false);
+    // DWORD 0xAABBGGRR
+    let accent = cu
+        .open_subkey(r"Software\Microsoft\Windows\DWM")
+        .and_then(|k| k.get_value::<u32, _>("AccentColor"))
+        .ok()
+        .map(|c| format!("#{:02x}{:02x}{:02x}", c & 0xff, (c >> 8) & 0xff, (c >> 16) & 0xff));
+    json!({ "light": light, "accent": accent })
+}
+
+#[tauri::command]
+fn windows_theme() -> Value {
+    windows_theme_value()
 }
 
 /// The window never takes focus (so games keep it), except while typing in a settings field.
@@ -2395,6 +2428,7 @@ fn main() {
             relaunch,
             page_ready,
             get_displays,
+            windows_theme,
             twitch_status,
             twitch_connect,
             twitch_disconnect,

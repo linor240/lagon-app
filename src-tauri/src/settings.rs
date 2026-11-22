@@ -23,6 +23,11 @@ pub fn defaults() -> Settings {
         "islandAttach": "attached",  // "attached" | "floating"
         "islandStyle": "opaque",     // "opaque" | "glass"
         "glassOpacity": 60,
+        "theme": "dark",             // "dark" | "light" | "auto" (follows Windows' mode)
+        "accentColor": "cover",      // "cover" (album art) | "windows" (Windows' accent colour)
+        "halos": false,              // colour glows drift slowly (open card / music playing)
+        "oledShift": false,          // closed bar content moves 1-2 px every 90 s (OLED burn-in)
+        "faceStyle": "classic",      // "classic" | "cat" | "robot" | "cute"
         // pop-ups in the closed island (volume is volumeOsd)
         "hudBrightness": true,
         "hudCaps": true,
@@ -103,7 +108,7 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "gpuAcceleration" | "widgetTwitch" | "twitchTicker" | "widgetValorant" | "musicPriority"
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
-        | "barPing" | "barFollowers" => v.is_boolean(),
+        | "barPing" | "barFollowers" | "halos" | "oledShift" => v.is_boolean(),
         "focusHotkey" | "discordMuteHotkey" | "discordDeafHotkey" | "reloadHotkey" => v.as_str().is_some_and(hotkey_ok),
         "lastPage" => one_of_str(v, &["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord"]),
         "valoRiotId" => v.as_str().is_some_and(|s| {
@@ -121,6 +126,9 @@ pub fn valid(key: &str, v: &Value) -> bool {
         "islandAttach" => one_of_str(v, &["attached", "floating"]),
         "islandStyle" => one_of_str(v, &["opaque", "glass"]),
         "glassOpacity" => one_of_num(v, &[30, 45, 60, 75, 90]),
+        "theme" => one_of_str(v, &["dark", "light", "auto"]),
+        "accentColor" => one_of_str(v, &["cover", "windows"]),
+        "faceStyle" => one_of_str(v, &["classic", "cat", "robot", "cute"]),
         "faceSleepSeconds" => one_of_num(v, &[20, 60, 120, 300]),
         "idleMinutes" => one_of_num(v, &[2, 5, 10, 15]),
         "lyricsSize" => one_of_num(v, &[14, 16, 19, 22]),

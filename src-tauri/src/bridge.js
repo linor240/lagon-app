@@ -32,6 +32,8 @@
     setFaceActive: (on) => invoke('face_active', { on: !!on }),
     relaunch: () => invoke('relaunch'),
     getDisplays: () => invoke('get_displays'),
+    getWindowsTheme: () => invoke('windows_theme'),
+    onWindowsTheme: on('theme:windows'),
     twitchStatus: () => invoke('twitch_status'),
     twitchConnect: () => invoke('twitch_connect'),
     twitchDisconnect: () => invoke('twitch_disconnect'),

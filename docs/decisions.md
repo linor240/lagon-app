@@ -15,6 +15,16 @@ Why things are the way they are. Read before "simplifying" something.
 - PC stats (CPU/GPU…) are only collected while shown (PC page open, or pinned to the closed bar).
 - The Twitch live ticker rolls one stat every 3 s; continuous scrolling was avoided for CPU.
 
+- Appearance (0.8.0): the light theme is a set of CSS tokens redefined on `body[data-theme="light"]`
+  (`--bg`, `--fg` as "r, g, b" for `rgba(var(--fg), a)` overlays, `--eye`, `--good`…): use the
+  tokens, never `#fff` / `rgba(255, 255, 255, …)`, for anything drawn on the island. "Comme Windows"
+  follows the **Windows** mode (taskbar, `SystemUsesLightTheme`), not the apps mode: the bar sits with
+  the shell. Windows' colours are read from the registry every 2 s (no WinRT event in Rust).
+- Halos and OLED care are **off by default** (performance first). Halos are moved from JS at ~15 fps
+  only while visible (open card with music, closed bar while music plays), never as a CSS animation.
+  OLED care moves the closed bar's content by 1 px every 90 s (no transition: a 1 px jump is
+  invisible, a transition would blur the text).
+
 ## Games and Vanguard
 
 - Lagon never touches a game's process (no injection, no memory reading, no simulated input):

@@ -1,14 +1,15 @@
 # The interface (`renderer\`)
 
 `index.html` (French), `app.js` (one classic script, ~1650 lines), `style.css` (~870 lines),
-`ranks\<tier>.png` (Valorant rank icons, tiers 3–27 and 0). Line numbers approximate (v0.7.6).
+`ranks\<tier>.png` (Valorant rank icons, tiers 3–27 and 0). Line numbers approximate (v0.8.0).
 
 ## index.html structure
 
 ```
 #island
+  .halo             colour glows: i.h1 i.h2 (layers 1.5x the island, drifted by animFrame with "halos")
   .compact          closed pill: img.c-art · .c-text · .eq · .c-clock · .c-dc (Discord/OBS mic badge)
-                    · .face > .face-in (eyes, cheeks, zzz) · .c-osd (pop-up: .o-icon .o-text .o-bar .o-pct)
+                    · .face[data-look] > .face-in (eyes, cheeks, ears, antenna, mouth, zzz) · .c-osd (pop-up: .o-icon .o-text .o-bar .o-pct)
   .c-stats          stats pinned to the closed bar (right end)
   .ticker           live ticker row under the closed pill
   .full             open card
@@ -17,7 +18,7 @@
     .pages          section.page.<name> × 9 (the 8 above + settings)
 ```
 
-Settings page: `.s-nav` buttons `data-cat` = bar, music, sound, pc, time, twitch, obs, valorant,
+Settings page: `.s-nav` buttons `data-cat` = bar, look (Apparence), music, sound, pc, time, twitch, obs, valorant,
 discord, face, hud, keys, perf; one `.s-panel[data-cat]` each. CSP meta: `default-src 'self';
 img-src 'self' data:` — no inline script/style, images only local or `data:`.
 
@@ -36,27 +37,29 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 
 | Line | Section |
 |---|---|
-| 1 | refs, shared state (`settingsLoaded`, `barXw`, `paused`…), pre-load default `settings` |
-| 30 | open / close: `setOpen`, `onHover`, island click (click mode, focus exit), `sendSizes`, `peek` |
-| 92 | pages: `PAGES`, `setPage` (also saves `lastPage`), `syncStats` |
-| 137 | media state, `render()` |
-| 213 | position, progress, lyrics, clock (`tick` every 120 ms) |
-| 301 | media controls · 327 colours from the cover (`--c1 --c2 --accent`) |
-| 385 | sound page |
-| 509 | pop-ups: `renderHud`, `showHud`, `hideOsd`, `ICONS`, `HUD_SETTING`, `hudFor` |
-| 618 | PC stats · 653 screen time |
-| 758 | settings: categories, `applySettings` (772), `bindChoice`, `renderDisplays` |
-| 867 | little face (`syncFace` every 250 ms) |
-| 963 | widgets on/off: `WIDGET_OF_PAGE`, `applyWidgets` |
-| 981 | low-fps animations (~15 fps: equalizer, sleeping face) |
-| 1029 | pause (fullscreen) |
-| 1046 | Twitch · 1100 live ticker |
-| 1147 | Valorant: `renderLastMatch`, `renderValorant`, Riot ID and key fields |
-| 1279 | Discord: `DC_*` icons, `dcMember`, `renderDiscordBadge`, `renderDiscord`, toggles, pop-ups |
-| 1409 | OBS: `renderObs`, `setObs`, password field |
-| 1501 | updates: `renderUpdate`, gear red dot |
-| 1539 | stats pinned to the bar: `renderBarStats` |
-| 1579 | shortcuts: `HK_DEFAULTS`, `renderHotkeys`, key recording (capture-phase keydown), reset |
+| 1 | refs, shared state (`settingsLoaded`, `barXw`, `paused`, `winTheme`, `coverPal`…), pre-load default `settings` |
+| 33 | open / close: `setOpen`, `onHover`, island click (click mode, focus exit), `sendSizes`, `peek` |
+| 95 | pages: `PAGES`, `setPage` (also saves `lastPage`), `syncStats` |
+| 140 | media state, `render()` |
+| 216 | position, progress, lyrics, clock (`tick` every 120 ms) |
+| 304 | media controls |
+| 330 | colours: `pickAccent` (→ `coverPal`), `hexPal`, `applyColors` (theme + cover / Windows accent → `--c1 --c2 --accent`), `applyTheme` (`body[data-theme]`), Windows theme listener |
+| 418 | sound page |
+| 542 | pop-ups: `renderHud`, `showHud`, `hideOsd`, `ICONS`, `HUD_SETTING`, `hudFor` |
+| 674 | PC stats · 709 screen time |
+| 814 | settings: categories, `applySettings`, `bindChoice`, `renderDisplays` |
+| 926 | little face (`syncFace` every 250 ms; style = `data-look`, set in `applySettings`) |
+| 1022 | widgets on/off: `WIDGET_OF_PAGE`, `applyWidgets` |
+| 1040 | low-fps animations (~15 fps: equalizer, sleeping face, halos `haloWanted`) |
+| 1105 | OLED care: `OLED_PATH`, `syncOled`, `oledTick` (every 90 s) |
+| 1133 | pause (fullscreen) |
+| 1150 | Twitch · 1204 live ticker |
+| 1251 | Valorant: `renderLastMatch`, `renderValorant`, Riot ID and key fields |
+| 1383 | Discord: `DC_*` icons, `dcMember`, `renderDiscordBadge`, `renderDiscord`, toggles, pop-ups |
+| 1513 | OBS: `renderObs`, `setObs`, password field |
+| 1605 | updates: `renderUpdate`, gear red dot |
+| 1643 | stats pinned to the bar: `renderBarStats` |
+| 1683 | shortcuts: `HK_DEFAULTS`, `renderHotkeys`, key recording (capture-phase keydown), reset |
 
 ## Things that must stay in sync
 
@@ -90,4 +93,11 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   only `data:image/…` from the app.
 - Keyboard: call `window.lagon.keyboard(true)` before typing (the window refuses focus otherwise) and
   `false` after; shortcut recording also calls `hotkeysPause(true)`.
+- **Light theme**: colours on the island come from tokens in `style.css` (`--bg`, `--fg` "r, g, b" for
+  `rgba(var(--fg), a)`, `--text/--dim/--faint`, `--eye`, `--good`, `--bad`, `--on-accent`…) redefined on
+  `body[data-theme="light"]`. Use them for anything new; SVG strings use `currentColor`,
+  `stroke-opacity` or a class (`.carve`) instead of fixed colours.
+- Face styles: `.face[data-look]` rules are written **before** the expression rules (happy, sleep,
+  surprised…) with the same specificity, so expressions win. The Settings previews `.mini-face`
+  reuse the same rules (`:is(.face, .mini-face)[data-look=…]`).
 - Performance: no CSS animation that runs forever; PC stats only while shown; `sendSizes` dedups.

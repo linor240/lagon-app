@@ -12,6 +12,11 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | islandAttach | attached | attached, floating |
 | islandStyle | opaque | opaque, glass |
 | glassOpacity | 60 | 30, 45, 60, 75, 90 |
+| theme | dark | dark, light, auto (Windows' mode, `SystemUsesLightTheme`) |
+| accentColor | cover | cover (album art), windows (Windows' accent colour) |
+| halos | false | bool (colour glows drift slowly, ~15 fps, only while shown) |
+| oledShift | false | bool (closed bar content moves 1 px every 90 s) |
+| faceStyle | classic | classic, cat, robot, cute |
 | display | primary | primary or `\\.\DISPLAYn` |
 | focusMode | false | bool |
 | lastPage | music | music, sound, pc, time, twitch, obs, valorant, discord |

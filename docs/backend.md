@@ -54,7 +54,7 @@ fullscreen, paused, quitting), `twitch`, `valo`, `discord`, `obs`, `update` (one
 
 | Loop | Period | Notes |
 |---|---|---|
-| `watch_hover` | 30 ms (+ `place_window` every 2 s) | hover, click-through, face eyes |
+| `watch_hover` | 30 ms (+ `place_window` every 2 s) | hover, click-through, face eyes; every 2 s (not paused) reads Windows' mode + accent colour (`windows_theme_value`, registry) and emits `theme:windows` on change |
 | hotkey thread | messages | `RegisterHotKey` ids 1–4 (focus, Discord mic, Discord deafen, reload) |
 | `twitch_loop` | 5 s tick; fetch every 60 s | offline: light "live?" check, full numbers every ~5 min; token validated hourly |
 | `valorant_loop` | 5 s tick; MMR every 180 s | history + match details only for a new game |
@@ -68,7 +68,7 @@ All loops idle while their widget is off or Lagon is paused (fullscreen).
 ### Commands (page → app)
 
 media/sys: `media_command`, `sys_command`, `get_usage` · window: `set_sizes`, `set_open`, `keyboard`,
-`face_active`, `get_displays`, `page_ready`, `relaunch` · settings: `get_settings`, `set_setting` ·
+`face_active`, `get_displays`, `windows_theme`, `page_ready`, `relaunch` · settings: `get_settings`, `set_setting` ·
 shortcuts: `hotkeys_state`, `hotkeys_pause` · Twitch: `twitch_status`, `twitch_connect`,
 `twitch_disconnect` · Valorant: `valorant_state`, `valorant_set_key`, `valorant_clear_key`,
 `valorant_open_dashboard` · Discord: `discord_state`, `discord_connect`, `discord_disconnect`,
@@ -81,7 +81,7 @@ Every command needs: the function, an entry in `generate_handler!`, a wrapper in
 ### Events (app → page)
 
 `media:state`, `media:lyrics`, `sys:audio`, `sys:stats`, `sys:hud`, `face:away`, `face:look`,
-`island:hover`, `island:paused`, `settings:changed`, `hotkeys:state`, `twitch:status`, `twitch:stats`,
+`island:hover`, `island:paused`, `theme:windows`, `settings:changed`, `hotkeys:state`, `twitch:status`, `twitch:stats`,
 `valorant:state`, `discord:state`, `discord:dm`, `discord:voice`, `discord:voiceset`,
 `discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`.
 
