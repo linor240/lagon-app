@@ -1,0 +1,45 @@
+# Settings keys
+
+Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
+`%APPDATA%\Lagon\settings.json`. Unknown keys or invalid values are dropped at load.
+`openAtLogin` is virtual (the HKCU Run key), `gpuActive` is added by `public_settings`.
+
+| Key | Default | Allowed |
+|---|---|---|
+| openMode | hover | hover, click |
+| position | center | left, center, right |
+| islandScale | 100 | 85, 100, 115, 130 |
+| islandAttach | attached | attached, floating |
+| islandStyle | opaque | opaque, glass |
+| glassOpacity | 60 | 30, 45, 60, 75, 90 |
+| display | primary | primary or `\\.\DISPLAYn` |
+| focusMode | false | bool |
+| lastPage | music | music, sound, pc, time, twitch, obs, valorant, discord |
+| widgetMusic / widgetLyrics / widgetSound / widgetPc / widgetTime | true | bool |
+| peekOnTrack, compactLyrics, volumeOsd, idleFace | true | bool |
+| musicPriority | true | bool (music players before browsers) |
+| lyricsSize | 16 | 14, 16, 19, 22 |
+| lyricsFont | segoe | segoe, bahnschrift, georgia, consolas, print |
+| faceSleepSeconds | 120 | 20, 60, 120, 300 |
+| idleMinutes | 5 | 2, 5, 10, 15 |
+| pingHost | 1.1.1.1 | host name / IP characters |
+| hudBrightness, hudCaps, hudLang, hudBattery, hudWifi, hudBluetooth | true | bool |
+| hideInFullscreen | true | bool |
+| gpuAcceleration | false | bool (applied at next start) |
+| widgetTwitch | false | bool |
+| twitchTicker | true | bool |
+| widgetValorant | false | bool |
+| valoRiotId | "" | "" or Name#TAG (1–16 + 1–5 chars) |
+| valoRegion | eu | eu, na, ap, kr, br, latam |
+| valoPlatform | pc | pc, console |
+| widgetDiscord | false | bool |
+| discordBadge, discordDmPopup, discordVoicePopup | true | bool |
+| widgetObs | false | bool |
+| obsAlerts, obsMicBadge | true | bool |
+| focusHotkey | ctrl+alt+f | `hotkey_ok`: "off" or ctrl/alt/shift (1–3, distinct) + a–z, 0–9, f1–f12 |
+| discordMuteHotkey | ctrl+alt+m | same |
+| discordDeafHotkey | ctrl+alt+d | same |
+| reloadHotkey | ctrl+alt+r | same |
+| barCpu, barGpu, barTemp, barPing, barFollowers | false | bool (stats pinned to the closed bar) |
+
+Keys, passwords and tokens are **not** settings: they live in the DPAPI `.dat` files.

@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The page may call Lagon's commands and listen to its events.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

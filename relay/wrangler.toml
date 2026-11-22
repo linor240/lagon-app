@@ -1,0 +1,11 @@
+# Lagon relay on Cloudflare Workers (free plan). Deploy from this folder:
+#   npx wrangler login
+#   npx wrangler secret put DISCORD_CLIENT_SECRET   (paste the Discord app's secret when asked)
+#   npx wrangler deploy
+name = "lagon-relay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+DISCORD_CLIENT_ID = "1573795405190144130" # the Discord app's Application ID (public)
+DISCORD_REDIRECT = "http://localhost" # must also be listed under OAuth2 > Redirects in the Discord portal

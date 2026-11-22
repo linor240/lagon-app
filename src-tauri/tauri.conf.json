@@ -1,0 +1,50 @@
+{
+  "productName": "Lagon",
+  "version": "0.7.6",
+  "identifier": "app.lagon",
+  "build": {
+    "frontendDist": "../renderer"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "shortDescription": "Une barre en haut de l'écran : musique, son, PC, temps d'écran",
+    "resources": {
+      "../helper/LagonHelper.exe": "LagonHelper.exe"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "French",
+          "English"
+        ],
+        "displayLanguageSelector": false
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY2NjVFNkIyNTgwMDQ0RUYKUldUdlJBQllzdVpsWmczK2NZR1BHQ2JJcitPLzgyYVVjSnZYQUVzaHIrdytPeDBTOWdLbVhVMEYK",
+      "endpoints": [
+        "https://github.com/linor240/lagon/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

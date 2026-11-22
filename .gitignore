@@ -1,0 +1,23 @@
+# Lagon's source code (private, local repository). See docs/git.md.
+
+# builds (remade by build.ps1)
+dist/
+Lagon.exe
+helper/LagonHelper.exe
+src-tauri/target/
+src-tauri/gen/
+
+# the public website is its own git repository (github.com/linor240/lagon, GitHub Pages):
+# never mix the two
+site/
+
+# Cloudflare tooling cache
+relay/.wrangler/
+relay/node_modules/
+
+# secrets never belong here (they live in %APPDATA%\Lagon and %USERPROFILE%\.tauri)
+*.dat
+*.key
+*.pem
+.dev.vars
+.env*
