@@ -19,8 +19,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | faceStyle | classic | classic, cat, robot, cute |
 | display | primary | primary or `\\.\DISPLAYn` |
 | focusMode | false | bool |
-| lastPage | music | music, sound, pc, time, twitch, obs, valorant, discord |
-| tabOrder | music, sound, pc, time, twitch, obs, valorant, discord | array with each of these 8 pages exactly once (dragged in Réglages › Modules) |
+| lastPage | music | music, sound, pc, time, twitch, obs, valorant, discord, game |
+| tabOrder | music, sound, pc, time, twitch, obs, valorant, discord, game | array with each of these 9 pages exactly once (dragged in Réglages › Modules); `load()` appends pages missing from an older saved order |
 | welcomeDone | false | bool; `load()` sets it to true when a settings file from an older version exists (no welcome screen for them) |
 | widgetMusic / widgetLyrics / widgetSound / widgetPc / widgetTime | true | bool |
 | peekOnTrack, compactLyrics, volumeOsd, idleFace | true | bool |
@@ -47,6 +47,9 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | discordMuteHotkey | ctrl+alt+m | same |
 | discordDeafHotkey | ctrl+alt+d | same |
 | reloadHotkey | ctrl+alt+r | same |
-| barCpu, barGpu, barTemp, barPing, barFollowers | false | bool (stats pinned to the closed bar) |
+| barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on) |
+| widgetGame | false | bool (the mini-game tab) |
+| gameBest | 0 | integer 0–100 000 000 (mini-game record) |
+| fpsCounter | false | bool (FPS of the app in front: PC tile + bar chip; needs the Performance Log Users group, see helper.md) |
 
 Keys, passwords and tokens are **not** settings: they live in the DPAPI `.dat` files.

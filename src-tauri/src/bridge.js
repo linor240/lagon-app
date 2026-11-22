@@ -16,6 +16,7 @@
     onHover: on('island:hover'),
     onAudio: on('sys:audio'),
     onStats: on('sys:stats'),
+    onFps: on('sys:fps'),
     onHud: on('sys:hud'),
     onLook: on('face:look'),
     onAway: on('face:away'),

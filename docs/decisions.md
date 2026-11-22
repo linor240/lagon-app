@@ -40,8 +40,20 @@ Why things are the way they are. Read before "simplifying" something.
   measurements (ETW / PresentMon-style, needs admin), never by hooking the game.
 - While a game hides the pointer (aiming), the closed bar ignores the mouse (no opening, click-through):
   `win32::cursor_shown()`.
+- FPS counter (0.10.0): DXGI `Present_Start` events through ETW, read by the helper (PresentMon's way).
+  The user chose "once and for all": the account joins **Performance Log Users** after one UAC "Oui"
+  (then a new Windows session), rather than running Lagon or a task as admin at every start. Only
+  measured while shown (PC page or pinned) and not paused; off by default. Lagon is hidden over a
+  fullscreen game on its own screen, so in practice it is seen on a 2nd screen or with
+  `hideInFullscreen` off.
 - `hideInFullscreen`: Lagon hides and pauses its loops while a fullscreen app is in front. Exclusive
   fullscreen games always cover it anyway; borderless works.
+
+## Mini-game
+
+- "Saut de gravité" (0.10.0, the user's pick): original one-key endless game, the little face flips
+  between floor and ceiling over spikes. Off by default (`widgetGame`), drawn only while played on
+  screen. Spikes on the other side always leave the time to switch (`spawn`).
 
 ## Accounts and keys
 

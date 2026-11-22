@@ -13,9 +13,9 @@
   .c-stats          stats pinned to the closed bar (right end)
   .ticker           live ticker row under the closed pill
   .full             open card
-    nav.tabs        buttons data-page: music sound pc time twitch obs valorant discord
+    nav.tabs        buttons data-page: music sound pc time twitch obs valorant discord game
     button.gear     (+ i.gear-dot: update waiting)
-    .pages          section.page.<name> × 9 (the 8 above + settings)
+    .pages          section.page.<name> × 10 (the 9 above + settings); .page.game = canvas.gm-canvas + .gm-hud + .gm-msg
 ```
 
 Settings page (0.9.0, osu!-like): the card grows to the big size (`#island.big`, 720×420) and shows
@@ -70,7 +70,8 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 ## Things that must stay in sync
 
 - `PAGES` order = order of `section.page` in index.html (both rearranged by `applyTabOrder`);
-  `.pages { width: calc(var(--open-w) * 9) }` (the 9 = number of pages). Adding a page: tab button,
+  `.pages { width: calc(var(--open-w) * 10) }` (the 10 = number of pages). The welcome grid has 5
+  columns (9 modules on 2 rows). Adding a page: tab button,
   section, `PAGES`, the `* N` in CSS, `WIDGET_OF_PAGE`, `MODULES`, `PAGES` in settings.rs (`lastPage`,
   `tabOrder` default).
 - `sendSizes()` widths/heights = CSS: `#island` 290 (+`--xw`), `.idle` 132, `.idle.face-mode` 184,
@@ -109,3 +110,13 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   surprised…) with the same specificity, so expressions win. The Settings previews `.mini-face`
   reuse the same rules (`:is(.face, .mini-face)[data-look=…]`).
 - Performance: no CSS animation that runs forever; PC stats only while shown; `sendSizes` dedups.
+- **Mini-game** (end of app.js, a block that sets the top-level `game = { sync }`): canvas, rAF only
+  while playing on screen. `syncStats()` (called by `setOpen`, `setPage`, `onPaused`, `applySettings`)
+  calls `game.sync()`, which pauses it and gives the keyboard back when the tab isn't shown. A click
+  takes the keyboard (`keyboard(true)`) so Space works. Record in `gameBest`. The face drawn follows
+  `faceStyle`; colours from the CSS tokens (`--accent`, `--fg`, `--on-accent`, `--bg`).
+- **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,
+  `renderFps()` (PC tile `.fps-tile`, shown with `.pc.with-fps` as a tall first column; the `.fps-chip`
+  bar chip; the status text and the "Autoriser" button in Réglages › Modules › PC). `syncStats` sends
+  `fps 1` only with `fpsCounter` on and the PC page open or `barFps` pinned; `fpscheck` when the
+  settings open or the counter is switched on.

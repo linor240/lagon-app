@@ -25,6 +25,9 @@ Protocol: **one command per line on stdin**, **one JSON object per line on stdou
 | `fullscreen <0\|1>` / `fsmonitor <primary\|\\.\DISPLAYn>` | fullscreen check, and on which screen |
 | `pause <0\|1>` | fullscreen game: only the fullscreen check (500 ms) and a 5 s foreground check keep running |
 | `icon <exe path>` | answers with the app's icon as a PNG data URL |
+| `fps <0\|1>` | FPS counter (ETW session "LagonFps", only while on and not paused) |
+| `fpscheck` | answers `{"t":"fpsaccess","ok"}`: does the token hold Performance Log Users (S-1-5-32-559) or real admin |
+| `fpsgrant` | re-launches itself elevated (UAC) as `LagonHelper.exe grantfps <user SID>`, which adds that SID to the group (`NetLocalGroupAddMembers`); answers `{"t":"fpsgrant","result":ok\|already\|cancelled\|error}` |
 
 `main.rs` sends the whole command set from the settings (`helper_commands`) at start and when a
 related setting changes.
@@ -38,6 +41,7 @@ related setting changes.
 - `{"t":"fg", key, name, exe, active, awake}` — foreground app for screen time and the face.
 - `{"t":"fullscreen","on":bool}` — a captionless window covers the monitor, or exclusive D3D.
 - `{"t":"icon", exe, data}` and `{"t":"error", m}`.
+- `{"t":"fps","state":"ok","fps":N,"app"}` each second while on (`fps` -1 / `app` "": the app in front draws nothing), or `{"state":"denied"}` / `{"state":"error","code"}` (start retried every 30 s).
 
 ## Timing
 
@@ -55,3 +59,11 @@ DeviceWatcher (audio devices). Ping thread: every 1.5 s while stats are on.
   layout name comes from the registry (`Layout Display Name` via `SHLoadIndirectString`).
 - `ApplicationFrameHost` (UWP apps) is resolved to the real child process.
 - The helper is stopped before an update installs (it would lock its exe).
+- **FPS** (`Fps` class, its own thread): a real-time ETW session enables Microsoft-Windows-DXGI and counts
+  `Present_Start` (id 42) per process id with raw QPC timestamps; FPS = presents in the last second of
+  the foreground window's process. Like PresentMon: only Windows' event tracing, the game is never
+  opened or hooked. Struct offsets are written by hand (x64: EVENT_TRACE_PROPERTIES 120 bytes,
+  EVENT_TRACE_LOGFILEW 448, EVENT_HEADER ProcessId 12 / TimeStamp 16 / ProviderId 24 / Id 40). A session
+  left by a crash is stopped and restarted; the session is stopped on exit. DX9, OpenGL and most Vulkan
+  games don't raise DXGI events (no number). Group membership counts after the next Windows sign-in.
+  `ProcInfo` (cached, main thread only) vs `ReadProc` (no cache, any thread).

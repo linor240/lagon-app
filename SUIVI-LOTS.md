@@ -12,7 +12,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 1 | Confort d'usage | 🚀 publié le 22/11/2026 | 0.7.6 |
 | 2 | Apparence | 🚀 publié le 22/11/2026 | 0.8.0 |
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
-| 4 | Bonus | ⏳ à faire | — |
+| 4 | Bonus | ✅ fait, à essayer sur ton PC | 0.10.0 |
 
 Dernière version publiée : **0.9.0**.
 
@@ -64,8 +64,8 @@ Lot terminé et publié. Le site a aussi été adapté : sa démo a la place d'a
 
 | Élément | État | Notes |
 |---|---|---|
-| Mini-jeu original à une touche, sans fin (activable / désactivable) | ⏳ | |
-| FPS en jeu | ⏳ | demande les droits administrateur ; à vérifier que ça ne touche jamais au jeu (Vanguard) |
+| Mini-jeu original à une touche, sans fin (activable / désactivable) | ✅ | « Saut de gravité » : onglet Jeu (manette), Espace ou clic pour passer du sol au plafond, record gardé ; à allumer dans Réglages › Modules |
+| FPS en jeu | ✅ | Réglages › Modules › PC › Compteur de FPS ; mesurés par Windows (rien ne touche au jeu) ; un « Oui » Windows une seule fois puis fermer / rouvrir sa session ; tuile dans l'onglet PC et « FPS » possible dans la barre fermée |
 
 ## Autres idées proposées (pas encore dans un lot)
 

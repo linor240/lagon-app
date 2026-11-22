@@ -67,7 +67,7 @@ All loops idle while their widget is off or Lagon is paused (fullscreen).
 
 ### Commands (page → app)
 
-media/sys: `media_command`, `sys_command`, `get_usage` · window: `set_sizes`, `set_open`, `keyboard`,
+media/sys: `media_command`, `sys_command` (whitelist `SYS_COMMANDS`: master, mute, app, appmute, stats, fps, fpscheck, fpsgrant), `get_usage` · window: `set_sizes`, `set_open`, `keyboard`,
 `face_active`, `get_displays`, `windows_theme`, `page_ready`, `relaunch` · settings: `get_settings`, `set_setting` ·
 shortcuts: `hotkeys_state`, `hotkeys_pause` · Twitch: `twitch_status`, `twitch_connect`,
 `twitch_disconnect` · Valorant: `valorant_state`, `valorant_set_key`, `valorant_clear_key`,
@@ -80,7 +80,7 @@ Every command needs: the function, an entry in `generate_handler!`, a wrapper in
 
 ### Events (app → page)
 
-`media:state`, `media:lyrics`, `sys:audio`, `sys:stats`, `sys:hud`, `face:away`, `face:look`,
+`media:state`, `media:lyrics`, `sys:audio`, `sys:stats`, `sys:fps` (helper's fps / fpsaccess / fpsgrant lines), `sys:hud`, `face:away`, `face:look`,
 `island:hover`, `island:paused`, `theme:windows`, `settings:changed`, `hotkeys:state`, `twitch:status`, `twitch:stats`,
 `valorant:state`, `discord:state`, `discord:dm`, `discord:voice`, `discord:voiceset`,
 `discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`.

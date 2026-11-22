@@ -10,6 +10,10 @@
 //   fsmonitor <primary|\\.\DISPLAYn>   (which screen counts for fullscreen: the one Lagon is on)
 //   pause <0|1>   (fullscreen game: only the fullscreen check and a slow foreground check keep running)
 //   icon <exe path>   -> {"t":"icon","exe":...,"data":"data:image/png;base64,..."} ('' if none)
+//   fps <0|1>   (frames per second of the app in front, from Windows' own DXGI events: ETW, never the game)
+//   fpscheck    -> {"t":"fpsaccess","ok":bool}   (may this account read those events?)
+//   fpsgrant    -> asks Windows (UAC) to add this account to "Performance Log Users", once
+//   LagonHelper.exe grantfps <user SID>   (the elevated side of fpsgrant)
 // Built with the C# compiler that ships with Windows (.NET Framework 4).
 using System;
 using System.Collections.Concurrent;
@@ -19,6 +23,7 @@ using System.Globalization;
 using System.IO;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 using Windows.Foundation;
@@ -181,23 +186,27 @@ namespace Lagon
         static volatile bool audioOn = true;   // sound widget ("audio 0|1")
         static volatile bool fgOn = true;      // screen time / little face ("fg 0|1")
         static volatile bool mediaOn = true;   // music widget ("media 0|1")
-        static volatile bool paused = false;   // "pause 0|1"
+        internal static volatile bool paused = false;   // "pause 0|1"
         static long nextDevice = 0;
         static volatile string pingHost = "1.1.1.1";
         static volatile int pingMs = -1;
 
-        static void Main()
+        static int Main(string[] args)
         {
+            if (args.Length == 2 && args[0] == "grantfps") return Fps.Grant(args[1]); // elevated by fpsgrant
             Console.OutputEncoding = new UTF8Encoding(false);
+            AppDomain.CurrentDomain.ProcessExit += (o, e) => Fps.StopSession();
             var stdin = new Thread(() =>
             {
                 var r = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
                 string line;
                 while ((line = r.ReadLine()) != null) commands.Add(line.Trim());
+                Fps.StopSession();
                 Environment.Exit(0); // parent went away
             }) { IsBackground = true };
             stdin.Start();
             new Thread(PingLoop) { IsBackground = true }.Start();
+            new Thread(Fps.Loop) { IsBackground = true }.Start();
 
             var sw = Stopwatch.StartNew();
             long nextSessions = 0, nextStats = 0;
@@ -679,6 +688,15 @@ namespace Lagon
         {
             string[] v;
             if (procCache.TryGetValue(pid, out v)) return v;
+            v = ReadProc(pid);
+            if (v != null) procCache[pid] = v;
+            return v;
+        }
+
+        // [exe file name in lower case, full path, friendly name]; no cache, safe from any thread
+        internal static string[] ReadProc(uint pid)
+        {
+            string[] v;
             IntPtr h = Native.OpenProcess(0x1000 /*QUERY_LIMITED_INFORMATION*/, false, pid);
             if (h == IntPtr.Zero) return null;
             try
@@ -694,7 +712,6 @@ namespace Lagon
                 }
                 catch { }
                 v = new[] { Path.GetFileName(exe).ToLowerInvariant(), exe, name };
-                procCache[pid] = v;
                 return v;
             }
             finally { Native.CloseHandle(h); }
@@ -704,6 +721,8 @@ namespace Lagon
         {
             var inv = CultureInfo.InvariantCulture;
             if (cmd == "mtoggle" || cmd == "mnext" || cmd == "mprev") { MediaCommand(cmd.Substring(1), 0); return false; }
+            if (cmd == "fpscheck") { Emit("{\"t\":\"fpsaccess\",\"ok\":" + (Fps.Allowed() ? "true" : "false") + "}"); return false; }
+            if (cmd == "fpsgrant") { Fps.AskGrant(); return false; }
             int sp = cmd.IndexOf(' ');
             if (sp < 0) return false;
             string verb = cmd.Substring(0, sp), rest = cmd.Substring(sp + 1);
@@ -724,6 +743,7 @@ namespace Lagon
                         if (groups.TryGetValue(key, out g)) foreach (var v in g.Volumes) v.SetMute(val == "1", ref Ctx);
                         return true;
                     case "stats": statsOn = rest == "1"; return false;
+                    case "fps": Fps.On = rest == "1"; return false;
                     case "audio": audioOn = rest == "1"; return audioOn;
                     case "fg": fgOn = rest == "1"; if (!fgOn) lastFg = null; return false;
                     case "media": mediaOn = rest == "1"; return false;
@@ -851,7 +871,7 @@ namespace Lagon
 
         // ---------------- output ----------------
         static readonly object outLock = new object();
-        static void Emit(string json) { lock (outLock) { Console.Out.Write(json + "\n"); Console.Out.Flush(); } }
+        internal static void Emit(string json) { lock (outLock) { Console.Out.Write(json + "\n"); Console.Out.Flush(); } }
         static string Num(double d) { return Math.Round(d, 3).ToString(CultureInfo.InvariantCulture); }
         // Keyboard layout id ("00000409") from the high word of an HKL: a language id, or for
         // variants (0xFnnn) the "Layout Id" listed in the registry.
@@ -892,7 +912,7 @@ namespace Lagon
             catch { return ""; }
         }
 
-        static string Str(string s)
+        internal static string Str(string s)
         {
             if (s == null) return "null";
             var sb = new StringBuilder("\"");
@@ -903,6 +923,248 @@ namespace Lagon
                 else sb.Append(c);
             }
             return sb.Append('"').ToString();
+        }
+    }
+    // ---------------- FPS (ETW) ----------------
+    // Counts the frames the app in front hands to Windows (DXGI "Present" events, the way PresentMon
+    // does). Nothing touches the game: Windows' own event tracing reports them to a session of ours.
+    // Needs an administrator or a member of "Performance Log Users" (S-1-5-32-559); fpsgrant adds this
+    // account to that group once (UAC), it counts after the next Windows sign-in.
+    static class Fps
+    {
+        public static volatile bool On = false;
+        const string SessionName = "LagonFps";
+        static Guid Dxgi = new Guid("CA11C036-0102-4A2D-A6AD-F03CFED5D3C9"); // Microsoft-Windows-DXGI
+        const ushort PresentStart = 42;
+        static readonly object gate = new object();
+        static Dictionary<uint, Queue<long>> frames = new Dictionary<uint, Queue<long>>(); // pid -> QPC times
+        static Dictionary<uint, int> lastSeen = new Dictionary<uint, int>();               // pid -> TickCount
+        static ulong session, trace;
+        static uint namePid; static string appName = ""; // the app in front, read once per app
+        static Thread reader;
+        static EventRecordCallback callback = OnEvent; // kept alive while Windows calls it
+
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate void EventRecordCallback(IntPtr record);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern uint StartTraceW(out ulong handle, string name, IntPtr props);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern uint ControlTraceW(ulong handle, string name, IntPtr props, uint code);
+        [DllImport("advapi32.dll")] static extern uint EnableTraceEx2(ulong handle, ref Guid provider, uint control, byte level, ulong any, ulong all, uint timeout, IntPtr parameters);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern ulong OpenTraceW(IntPtr logfile);
+        [DllImport("advapi32.dll")] static extern uint ProcessTrace(ulong[] handles, uint count, IntPtr start, IntPtr end);
+        [DllImport("advapi32.dll")] static extern uint CloseTrace(ulong handle);
+        [DllImport("netapi32.dll", CharSet = CharSet.Unicode)] static extern uint NetLocalGroupAddMembers(string server, string group, uint level, ref IntPtr sidInfo, uint count);
+
+        // EVENT_TRACE_PROPERTIES (120 bytes on x64) followed by room for the session name
+        const int PropsSize = 120, PropsAlloc = 120 + 1024;
+        static IntPtr NewProps()
+        {
+            IntPtr p = Marshal.AllocHGlobal(PropsAlloc);
+            for (int i = 0; i < PropsAlloc; i++) Marshal.WriteByte(p, i, 0);
+            Marshal.WriteInt32(p, 0, PropsAlloc);        // Wnode.BufferSize
+            Marshal.WriteInt32(p, 40, 1);                // Wnode.ClientContext: QPC timestamps
+            Marshal.WriteInt32(p, 44, 0x00020000);       // Wnode.Flags: WNODE_FLAG_TRACED_GUID
+            Marshal.WriteInt32(p, 48, 16);               // BufferSize (KB): small buffers, fresh numbers
+            Marshal.WriteInt32(p, 64, 0x00000100);       // LogFileMode: EVENT_TRACE_REAL_TIME_MODE
+            Marshal.WriteInt32(p, 68, 1);                // FlushTimer: 1 s
+            Marshal.WriteInt32(p, 116, PropsSize);       // LoggerNameOffset
+            return p;
+        }
+
+        public static bool Allowed()
+        {
+            try
+            {
+                var me = new WindowsPrincipal(WindowsIdentity.GetCurrent());
+                return me.IsInRole(new SecurityIdentifier("S-1-5-32-559")) || me.IsInRole(WindowsBuiltInRole.Administrator);
+            }
+            catch { return false; }
+        }
+
+        // 0 = running, otherwise a Windows error (5 = access denied)
+        static uint StartSession()
+        {
+            IntPtr props = NewProps();
+            try
+            {
+                uint err = StartTraceW(out session, SessionName, props);
+                if (err == 183) // ERROR_ALREADY_EXISTS: left over by a crash, stop it and start again
+                {
+                    IntPtr p2 = NewProps();
+                    try { ControlTraceW(0, SessionName, p2, 1 /*STOP*/); } finally { Marshal.FreeHGlobal(p2); }
+                    err = StartTraceW(out session, SessionName, props);
+                }
+                if (err != 0) { session = 0; return err; }
+                err = EnableTraceEx2(session, ref Dxgi, 1 /*ENABLE*/, 5 /*verbose*/, ulong.MaxValue, 0, 0, IntPtr.Zero);
+                if (err != 0) { StopSession(); return err; }
+            }
+            finally { Marshal.FreeHGlobal(props); }
+
+            // EVENT_TRACE_LOGFILEW (448 bytes on x64): real time, EVENT_RECORD callback, raw QPC times
+            IntPtr log = Marshal.AllocHGlobal(448);
+            IntPtr name = Marshal.StringToHGlobalUni(SessionName);
+            for (int i = 0; i < 448; i++) Marshal.WriteByte(log, i, 0);
+            Marshal.WriteIntPtr(log, 8, name);                                   // LoggerName
+            Marshal.WriteInt32(log, 28, 0x00000100 | 0x10000000 | 0x00001000);  // REAL_TIME | EVENT_RECORD | RAW_TIMESTAMP
+            Marshal.WriteIntPtr(log, 424, Marshal.GetFunctionPointerForDelegate(callback)); // EventRecordCallback
+            ulong t = OpenTraceW(log);
+            uint openErr = (uint)Marshal.GetLastWin32Error();
+            if (t == ulong.MaxValue) { Marshal.FreeHGlobal(log); Marshal.FreeHGlobal(name); StopSession(); return openErr; }
+            trace = t;
+            // the logfile and its name stay allocated while Windows reads the session
+            reader = new Thread(() =>
+            {
+                try { ProcessTrace(new[] { t }, 1, IntPtr.Zero, IntPtr.Zero); }
+                catch { }
+                finally { Marshal.FreeHGlobal(log); Marshal.FreeHGlobal(name); }
+            }) { IsBackground = true };
+            reader.Start();
+            return 0;
+        }
+
+        static readonly object control = new object();
+        public static void StopSession()
+        {
+            ulong t;
+            bool had;
+            lock (control) { had = session != 0 || trace != 0; t = trace; session = 0; trace = 0; }
+            if (had) StopByName();
+            if (t != 0) { try { CloseTrace(t); } catch { } }
+            lock (gate) { frames.Clear(); lastSeen.Clear(); }
+        }
+
+        // also used at start: a session left behind by a helper that was killed
+        static void StopByName()
+        {
+            IntPtr p = NewProps();
+            try { ControlTraceW(0, SessionName, p, 1 /*STOP*/); } catch { } finally { Marshal.FreeHGlobal(p); }
+        }
+
+        static void OnEvent(IntPtr rec)
+        {
+            // EVENT_HEADER: ProcessId at 12, TimeStamp at 16, ProviderId at 24, EventDescriptor.Id at 40
+            if ((ushort)Marshal.ReadInt16(rec, 40) != PresentStart) return;
+            if (Marshal.ReadInt32(rec, 24) != unchecked((int)0xCA11C036)) return;
+            uint pid = (uint)Marshal.ReadInt32(rec, 12);
+            long ts = Marshal.ReadInt64(rec, 16);
+            lock (gate)
+            {
+                Queue<long> q;
+                if (!frames.TryGetValue(pid, out q)) { q = new Queue<long>(); frames[pid] = q; }
+                q.Enqueue(ts);
+                long keep = ts - Stopwatch.Frequency * 2;
+                while (q.Count > 0 && q.Peek() < keep) q.Dequeue();
+                lastSeen[pid] = Environment.TickCount;
+            }
+        }
+
+        // frames in the last second of what Windows reported for this process (-1: it draws nothing)
+        static double Rate(uint pid)
+        {
+            lock (gate)
+            {
+                Queue<long> q; int seen;
+                if (!frames.TryGetValue(pid, out q) || q.Count < 2 || !lastSeen.TryGetValue(pid, out seen)) return -1;
+                if (Environment.TickCount - seen > 3000) return -1;
+                long newest = 0; foreach (long t in q) newest = t;
+                long from = newest - Stopwatch.Frequency;
+                int n = 0; foreach (long t in q) if (t > from) n++;
+                return n;
+            }
+        }
+
+        static void Forget()
+        {
+            lock (gate)
+            {
+                var old = new List<uint>();
+                foreach (var kv in lastSeen) if (Environment.TickCount - kv.Value > 10000) old.Add(kv.Key);
+                foreach (uint pid in old) { lastSeen.Remove(pid); frames.Remove(pid); }
+            }
+        }
+
+        public static void Loop()
+        {
+            bool running = false;
+            var clock = Stopwatch.StartNew();
+            long retryAt = 0;
+            string last = "";
+            StopByName(); // left over by a helper that was killed
+            while (true)
+            {
+                bool want = On && !Program.paused;
+                if (want && !running && clock.ElapsedMilliseconds >= retryAt)
+                {
+                    uint err = StartSession();
+                    if (err == 0) running = true;
+                    else
+                    {
+                        retryAt = clock.ElapsedMilliseconds + 30000;
+                        Program.Emit("{\"t\":\"fps\",\"state\":" + (err == 5 ? "\"denied\"" : "\"error\",\"code\":" + err) + "}");
+                        last = "";
+                    }
+                }
+                else if (!want && running) { StopSession(); running = false; last = ""; }
+                else if (!want) retryAt = 0; // asked again later: try right away
+
+                if (running)
+                {
+                    IntPtr hwnd = Native.GetForegroundWindow();
+                    uint pid = 0;
+                    if (hwnd != IntPtr.Zero) Native.GetWindowThreadProcessId(hwnd, out pid);
+                    double fps = pid != 0 ? Rate(pid) : -1;
+                    if (pid != namePid) { namePid = pid; string[] info = pid != 0 ? Program.ReadProc(pid) : null; appName = info != null ? info[2] : ""; }
+                    string json = "{\"t\":\"fps\",\"state\":\"ok\",\"fps\":" + (int)fps + ",\"app\":" + Program.Str(fps >= 0 ? appName : "") + "}";
+                    if (json != last) { last = json; Program.Emit(json); }
+                    Forget();
+                }
+                Thread.Sleep(running ? 1000 : 500);
+            }
+        }
+
+        // Not elevated: start ourselves elevated (Windows asks "Oui / Non") with this account's SID,
+        // so a standard account elevated by an admin still adds *this* account.
+        public static void AskGrant()
+        {
+            new Thread(() =>
+            {
+                string result;
+                try
+                {
+                    string sid = WindowsIdentity.GetCurrent().User.Value;
+                    var psi = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "grantfps " + sid)
+                    { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+                    using (var p = Process.Start(psi))
+                    {
+                        p.WaitForExit();
+                        result = p.ExitCode == 0 ? "ok" : p.ExitCode == 2 ? "already" : "error";
+                    }
+                }
+                catch (System.ComponentModel.Win32Exception e) { result = e.NativeErrorCode == 1223 ? "cancelled" : "error"; }
+                catch { result = "error"; }
+                Program.Emit("{\"t\":\"fpsgrant\",\"result\":\"" + result + "\"}");
+            }) { IsBackground = true }.Start();
+        }
+
+        // Elevated: add the account to the group. 0 = added, 2 = already in it, 1 = failed.
+        public static int Grant(string sidText)
+        {
+            try
+            {
+                var sid = new SecurityIdentifier(sidText);
+                string group = new SecurityIdentifier("S-1-5-32-559").Translate(typeof(NTAccount)).Value;
+                int slash = group.IndexOf('\\');
+                if (slash >= 0) group = group.Substring(slash + 1); // "BUILTIN\Utilisateurs du journal de performances"
+                var bytes = new byte[sid.BinaryLength];
+                sid.GetBinaryForm(bytes, 0);
+                var pin = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+                try
+                {
+                    IntPtr info = pin.AddrOfPinnedObject(); // LOCALGROUP_MEMBERS_INFO_0 = { PSID }
+                    uint err = NetLocalGroupAddMembers(null, group, 0, ref info, 1);
+                    return err == 0 ? 0 : err == 1378 /*ERROR_MEMBER_IN_ALIAS*/ ? 2 : 1;
+                }
+                finally { pin.Free(); }
+            }
+            catch { return 1; }
         }
     }
 }

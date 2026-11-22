@@ -78,6 +78,13 @@ impl Helper {
         self.generation.fetch_add(1, Ordering::SeqCst);
         *self.stdin.lock().unwrap() = None; // closing stdin makes it exit on its own
         if let Some(mut c) = self.child.lock().unwrap().take() {
+            // a moment to exit cleanly (it closes its FPS session), then forced
+            for _ in 0..30 {
+                if matches!(c.try_wait(), Ok(Some(_))) {
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
             let _ = c.kill();
             let _ = c.wait();
         }

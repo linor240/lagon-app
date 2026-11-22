@@ -159,8 +159,11 @@ fn public_settings(app: &AppHandle) -> Value {
     Value::Object(s)
 }
 
+/// The page asked for the FPS counter ("fps 1"): sent again to a restarted helper.
+static FPS_WANTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn helper_needed(s: &Settings) -> bool {
-    ["hideInFullscreen", "widgetMusic", "widgetSound", "widgetPc", "widgetTime", "idleFace", "volumeOsd"]
+    ["hideInFullscreen", "widgetMusic", "widgetSound", "widgetPc", "widgetTime", "idleFace", "volumeOsd", "fpsCounter"]
         .iter()
         .chain(HUD_WATCHERS.iter().map(|(k, _)| k))
         .any(|k| flag(s, k))
@@ -183,6 +186,8 @@ fn helper_commands(s: &Settings, paused: bool) -> Vec<String> {
     c.push(format!("pinghost {}", text(s, "pingHost")));
     c.push(format!("idle {}", num(s, "idleMinutes")));
     c.push(format!("faceidle {}", num(s, "faceSleepSeconds")));
+    let fps = FPS_WANTED.load(std::sync::atomic::Ordering::Relaxed) && flag(s, "fpsCounter");
+    c.push(format!("fps {}", if fps { 1 } else { 0 }));
     c
 }
 
@@ -264,6 +269,7 @@ fn on_helper_line(app: &AppHandle, line: &str) {
         }
         "audio" => on_audio(app, msg),
         "stats" => emit(app, "sys:stats", msg),
+        "fps" | "fpsaccess" | "fpsgrant" => emit(app, "sys:fps", msg),
         "hud" => emit(app, "sys:hud", msg),
         "icon" => {
             let exe = msg["exe"].as_str().unwrap_or("").to_string();
@@ -402,6 +408,9 @@ static SYS_COMMANDS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
         format!("^app {key} {num}$"),
         format!("^appmute {key} [01]$"),
         "^stats [01]$".to_string(),
+        "^fps [01]$".to_string(),
+        "^fpscheck$".to_string(),
+        "^fpsgrant$".to_string(),
     ]
     .iter()
     .map(|r| Regex::new(r).unwrap())
@@ -411,6 +420,9 @@ static SYS_COMMANDS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
 #[tauri::command]
 async fn sys_command(app: AppHandle, cmd: String) {
     if SYS_COMMANDS.iter().any(|r| r.is_match(&cmd)) {
+        if let Some(v) = cmd.strip_prefix("fps ") {
+            FPS_WANTED.store(v == "1", std::sync::atomic::Ordering::Relaxed);
+        }
         send_helper(&app, &cmd);
     }
 }
@@ -928,6 +940,8 @@ async fn page_ready(app: AppHandle) {
         on_audio(&app, a);
     }
     send_helper(&app, "stats 0"); // the page starts closed
+    FPS_WANTED.store(false, std::sync::atomic::Ordering::Relaxed);
+    send_helper(&app, "fps 0");
     twitch_emit_status(&app);
     let stats = lagon(&app).twitch.lock().unwrap().stats.clone();
     if let Some(st) = stats {

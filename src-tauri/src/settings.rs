@@ -58,6 +58,10 @@ pub fn defaults() -> Settings {
         "widgetObs": false,          // OBS: live / recording, bitrate, dropped frames, mic, scenes
         "obsAlerts": true,           // pop-ups: live started / ended, frames dropped
         "obsMicBadge": true,         // icon in the closed bar while live with OBS's mic muted
+        "widgetGame": false,         // the one-key mini-game tab
+        "gameBest": 0,               // best score of the mini-game
+        "fpsCounter": false,         // FPS of the app in front (Windows' DXGI events, needs the
+                                     // "Performance Log Users" group, see Fps in the helper)
         // shortcuts ("ctrl+alt+f"…, "off": none), changed in Settings > Shortcuts
         "focusHotkey": "ctrl+alt+f",
         "discordMuteHotkey": "ctrl+alt+m",
@@ -65,7 +69,7 @@ pub fn defaults() -> Settings {
         "reloadHotkey": "ctrl+alt+r",
         "lastPage": "music",         // the tab Lagon opens on, kept across restarts
         // order of the tabs (dragged in Settings > Modules): every page once
-        "tabOrder": ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord"],
+        "tabOrder": ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord", "game"],
         "welcomeDone": false,        // the first-launch screen (pick your modules) was closed
         // stats always shown in the closed bar
         "barCpu": false,
@@ -73,6 +77,7 @@ pub fn defaults() -> Settings {
         "barTemp": false,
         "barPing": false,
         "barFollowers": false,
+        "barFps": false,
         "display": "primary"         // "primary" or a screen's device name (\\.\DISPLAY2)
     });
     v.as_object().cloned().unwrap_or_default()
@@ -103,7 +108,7 @@ fn one_of_num(v: &Value, options: &[i64]) -> bool {
 }
 
 /// The tabs of the open card (settings excluded).
-const PAGES: [&str; 8] = ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord"];
+const PAGES: [&str; 9] = ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord", "game"];
 
 /// Only these keys and values are accepted from the page.
 pub fn valid(key: &str, v: &Value) -> bool {
@@ -114,7 +119,9 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "gpuAcceleration" | "widgetTwitch" | "twitchTicker" | "widgetValorant" | "musicPriority"
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
-        | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" => v.is_boolean(),
+        | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" | "widgetGame" | "fpsCounter"
+        | "barFps" => v.is_boolean(),
+        "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
         "tabOrder" => v.as_array().is_some_and(|a| {
             a.len() == PAGES.len() && PAGES.iter().all(|p| a.iter().filter(|x| x.as_str() == Some(p)).count() == 1)
         }),
@@ -178,7 +185,16 @@ pub fn load() -> Settings {
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or(Value::Null);
     if let Some(saved) = saved.as_object() {
-        for (k, v) in saved {
+        let mut saved = saved.clone();
+        // a tab order saved before a page existed: keep it, the new pages go at the end
+        if let Some(order) = saved.get_mut("tabOrder").and_then(Value::as_array_mut) {
+            for p in PAGES {
+                if !order.iter().any(|x| x.as_str() == Some(p)) {
+                    order.push(json!(p));
+                }
+            }
+        }
+        for (k, v) in &saved {
             if s.contains_key(k) && valid(k, v) {
                 s.insert(k.clone(), v.clone());
             }
