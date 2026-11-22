@@ -18,6 +18,15 @@
   project, never published, never printed). Without it the build stops. The matching public key is
   `plugins.updater.pubkey` in `src-tauri\tauri.conf.json`.
 
+## Logo / icon
+
+`src-tauri\icons\icon.ico` (app, tray, installer) and `site\favicon.ico` are drawn by
+`src-tauri\icons\logo.ps1` (the little face, logo chosen on 2026-11-22; `logo-256.png` = big
+version). Sizes 16–256 as PNG entries; eyes snapped to whole pixels at ≤ 24 px, no cheeks under 24 px.
+After changing `icon.ico`, **touch `src-tauri\build.rs`** (or `tauri.conf.json`) before building:
+cargo does not notice an icon change and keeps the old one in the exe. Check with
+`[System.Drawing.Icon]::ExtractAssociatedIcon(exe)`.
+
 ## Version number
 
 Raise it in **both** `src-tauri\tauri.conf.json` (`"version"`) and `src-tauri\Cargo.toml`

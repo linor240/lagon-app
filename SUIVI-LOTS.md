@@ -10,7 +10,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | Lot | Thème | État | Version |
 |---|---|---|---|
 | 1 | Confort d'usage | 🚀 publié le 22/11/2026 | 0.7.6 |
-| 2 | Apparence | 🔧 en cours (4 sur 5 faits, le logo attend ton avis) | 0.8.0 |
+| 2 | Apparence | ✅ fait, installé sur ton PC (pas encore publié) | 0.8.0 |
 | 3 | Organisation des réglages | ⏳ à faire | — |
 | 4 | Bonus | ⏳ à faire | — |
 
@@ -43,7 +43,7 @@ Lot terminé et publié.
 | Protection des écrans OLED (léger déplacement très lent des éléments blancs fixes) | ✅ | désactivée par défaut ; la barre fermée bouge d'1 pixel toutes les 90 s |
 | Halos de couleur qui bougent lentement | ✅ | désactivés par défaut ; ne bougent que barre ouverte avec musique ou quand une musique joue |
 | 4 styles pour le petit bonhomme | ✅ | Classique, Chat, Robot, Mignon (aperçus dans Réglages › Petit visage) |
-| Nouveau logo | ❓ | idées proposées, j'attends ton choix |
+| Nouveau logo | ✅ | le petit bonhomme (idée C) : icône de l'app, de la flèche Windows, de l'installateur et du site |
 
 ## Lot 3 — Organisation des réglages
 
