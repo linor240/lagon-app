@@ -1,6 +1,6 @@
 [package]
 name = "lagon"
-version = "0.7.6"
+version = "0.7.7"
 edition = "2021"
 description = "Lagon: a notch at the top of the Windows screen (Tauri version)"
 

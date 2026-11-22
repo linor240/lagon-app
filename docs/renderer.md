@@ -76,8 +76,11 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   Shared state used early goes at the top of the file.
 - `settingsLoaded`: before the saved settings arrive, `setPage` must not save `lastPage`.
 - Pop-ups: `showHud({kind, icon, title, sub?, bar?, value?, tone?}, ms)`. Text pop-ups keep the bar's
-  width (`osdBase`), centre the text, and only grow (20 px steps, max 360) when needed; `.calm`
-  makes width changes soft (no spring). Ignored while open or in focus mode.
+  width (`osdBase`), centre the text, and only grow when needed: wider first (20 px steps, up to
+  520 px, less at big `islandScale` so it fits the 620 px window), then `.osd-wrap` (text on several
+  lines, height `--osd-h` measured with the hidden `.o-measure` copy). **Text is never cut with
+  "…"** (user's request). Long texts stay longer (+50 ms per char over 40, max 8 s). `.calm` makes
+  size changes soft (no spring). Ignored while open or in focus mode.
 - Closed-bar badge `.c-dc`: Discord mute/deafen (red) and OBS mic muted while live (orange); a click
   gives your voice back (Discord) without opening the bar.
 - Pinned stats: `.c-stats` lives outside `.compact`; the island grows by `--xw` (rounded to 8 px)

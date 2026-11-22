@@ -58,7 +58,8 @@ Why things are the way they are. Read before "simplifying" something.
 - Discord mute/deafen icons: thin broken outlines looked "half hidden" at 14 px; they are solid shapes
   now, and the deafen icon has no dark gap (it carved the earcup).
 - Pop-ups in the closed bar keep the bar's width (text centred) and only grow, softly, if the text
-  doesn't fit; resizing to every message was disturbing.
+  doesn't fit; resizing to every message was disturbing. They never cut text with "…" (it hurt
+  understanding): wider first, then several lines (0.7.7).
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 

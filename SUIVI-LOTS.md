@@ -29,6 +29,12 @@ Dernière version publiée : **0.7.6**.
 
 Lot terminé et publié.
 
+## Retouches hors lot (0.7.7)
+
+| Élément | État | Notes |
+|---|---|---|
+| Notifications de la barre fermée affichées en entier, jamais coupées par « … » | ✅ installé sur ton PC, pas encore publié | la barre s'élargit d'abord, puis passe sur plusieurs lignes ; les textes longs restent affichés plus longtemps |
+
 ## Lot 2 — Apparence
 
 | Élément | État | Notes |
