@@ -47,7 +47,7 @@ Both processes must be stopped first (the helper locks its exe). Settings and ke
 `%APPDATA%\Lagon` are kept.
 
 Alternative once a version is published: don't install locally, let the user's Lagon update itself
-(restart it, it checks 30 s after start; red dot on the gear; Settings > Bar > Installer).
+(restart it, it checks 30 s after start; red dot on the gear; Réglages › Général › Installer).
 
 ## Publish (only with the user's go-ahead)
 
@@ -90,5 +90,6 @@ Headless Chrome on the local demo (`python -m http.server 8766` in `site\`, run 
 
 - Use a fresh `--user-data-dir` each time (cache) and write to `%TEMP%` then move (paths with spaces).
 - A shot of the *closed* bar is ~20 KB, an open card ~250–320 KB: retry until > 80 KB.
-- Pages: `?open=music|sound|pc|time|twitch|obs|valorant|discord`, settings: `?open=settings&cat=bar`.
+- Pages: `?open=music|sound|pc|time|twitch|obs|valorant|discord`, settings: `?open=settings&cat=general` (general, look, modules, accounts, popups, keys; use
+  `--window-size=800,456`), welcome screen: `?welcome=1`.
 - Look at every image before pushing.

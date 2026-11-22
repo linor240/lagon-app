@@ -18,8 +18,14 @@
     .pages          section.page.<name> × 9 (the 8 above + settings)
 ```
 
-Settings page: `.s-nav` buttons `data-cat` = bar, look (Apparence), music, sound, pc, time, twitch, obs, valorant,
-discord, face, hud, keys, perf; one `.s-panel[data-cat]` each. CSP meta: `default-src 'self';
+Settings page (0.9.0, osu!-like): the card grows to the big size (`#island.big`, 720×420) and shows
+one scrolling list `.s-panels` with all the `.s-panel[data-cat]` one after the other; `.s-nav` buttons
+`data-cat` = general (bar + performance), look (appearance + little face), modules (on/off + tab order
+`.mod-list`, music/lyrics, PC, screen time), accounts (Twitch, OBS, Discord, Valorant), popups, keys.
+A click scrolls to the category (`showCategory`), scrolling lights the category being read
+(`spyCategory`, one rAF per scroll). Inside a category, `.s-group` blocks (`.s-k` title).
+`.welcome` (inside `.full`, shown by `#island.wl-on` — **not** `.welcome` on the island, that class is
+the screen itself and would hide the whole bar): the first-launch module picker. CSP meta: `default-src 'self';
 img-src 'self' data:` — no inline script/style, images only local or `data:`.
 
 ### Binding settings (no code needed for simple ones)
@@ -39,7 +45,7 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 |---|---|
 | 1 | refs, shared state (`settingsLoaded`, `barXw`, `paused`, `winTheme`, `coverPal`…), pre-load default `settings` |
 | 33 | open / close: `setOpen`, `onHover`, island click (click mode, focus exit), `sendSizes`, `peek` |
-| 95 | pages: `PAGES`, `setPage` (also saves `lastPage`), `syncStats` |
+| 95 | pages: `PAGES` (in tab order, rearranged in place), `setPage` (also saves `lastPage`), `syncBig` (big card for settings / welcome), `applyTabOrder`, `syncStats` |
 | 140 | media state, `render()` |
 | 216 | position, progress, lyrics, clock (`tick` every 120 ms) |
 | 304 | media controls |
@@ -47,7 +53,7 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 | 418 | sound page |
 | 542 | pop-ups: `renderHud`, `showHud`, `hideOsd`, `ICONS`, `HUD_SETTING`, `hudFor` |
 | 674 | PC stats · 709 screen time |
-| 814 | settings: categories, `applySettings`, `bindChoice`, `renderDisplays` |
+| 855 | settings: categories (`showCategory`, `spyCategory`), `MODULES` + Modules rows + drag (pointer events on `.mod-grip`, saves `tabOrder`), welcome screen (`startWelcome`, `renderWelcome`, `.wl-go`), `applySettings`, `bindChoice`, `renderDisplays` |
 | 926 | little face (`syncFace` every 250 ms; style = `data-look`, set in `applySettings`) |
 | 1022 | widgets on/off: `WIDGET_OF_PAGE`, `applyWidgets` |
 | 1040 | low-fps animations (~15 fps: equalizer, sleeping face, halos `haloWanted`) |
@@ -63,11 +69,13 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 
 ## Things that must stay in sync
 
-- `PAGES` order = order of `section.page` in index.html; `.pages { width: calc(var(--open-w) * 9) }`
-  (the 9 = number of pages). Adding a page: tab button, section, `PAGES`, the `* N` in CSS,
-  `WIDGET_OF_PAGE`, `lastPage` values in settings.rs.
+- `PAGES` order = order of `section.page` in index.html (both rearranged by `applyTabOrder`);
+  `.pages { width: calc(var(--open-w) * 9) }` (the 9 = number of pages). Adding a page: tab button,
+  section, `PAGES`, the `* N` in CSS, `WIDGET_OF_PAGE`, `MODULES`, `PAGES` in settings.rs (`lastPage`,
+  `tabOrder` default).
 - `sendSizes()` widths/heights = CSS: `#island` 290 (+`--xw`), `.idle` 132, `.idle.face-mode` 184,
-  `.focus` 64×6, `.ticker-on` height 58 (36 + 22), open 540×228 (`--open-w/--open-h`), floating +8.
+  `.focus` 64×6, `.ticker-on` height 58 (36 + 22), open 540×228 (`--open-w/--open-h`), big 720×420
+  (`#island.big`, must fit `WIN_W/WIN_H` in main.rs), floating +8.
   The app hit-tests with what `sendSizes` sends.
 - `HK_DEFAULTS` = defaults in settings.rs; `.hk-row` rows = `HK_NAMES` = `HOTKEYS` in main.rs.
 - `HUD_SETTING` keys = `hud*` settings.

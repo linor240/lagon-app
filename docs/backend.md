@@ -28,7 +28,7 @@ endpoint `https://github.com/linor240/lagon/releases/latest/download/latest.json
 
 | ~Line | Section |
 |---|---|
-| 1 | constants: `WIN_W 620`, `WIN_H 260`, `EDGE 16`, `HUD_WATCHERS` (setting → helper watcher) |
+| 1 | constants: `WIN_W 800`, `WIN_H 456` (fits the big settings card), `EDGE 16`, `HUD_WATCHERS` (setting → helper watcher) |
 | 122 | start with Windows (HKCU Run) |
 | 150 | settings → helper commands (`helper_commands`), `helper_needed` |
 | 198 | helper start / restart (2 s), `apply_widgets` |

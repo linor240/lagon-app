@@ -20,6 +20,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | display | primary | primary or `\\.\DISPLAYn` |
 | focusMode | false | bool |
 | lastPage | music | music, sound, pc, time, twitch, obs, valorant, discord |
+| tabOrder | music, sound, pc, time, twitch, obs, valorant, discord | array with each of these 8 pages exactly once (dragged in Réglages › Modules) |
+| welcomeDone | false | bool; `load()` sets it to true when a settings file from an older version exists (no welcome screen for them) |
 | widgetMusic / widgetLyrics / widgetSound / widgetPc / widgetTime | true | bool |
 | peekOnTrack, compactLyrics, volumeOsd, idleFace | true | bool |
 | musicPriority | true | bool (music players before browsers) |

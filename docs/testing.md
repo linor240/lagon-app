@@ -25,7 +25,10 @@ Then the built-in browser: `http://127.0.0.1:8766/demo/index.html?open=valorant`
   `location.reload()` if the new markup isn't there.
 - The pane often runs **in the background**: CSS transitions stay frozen mid-way. Before measuring,
   finish them: `document.getAnimations().forEach(a => a.finish())`.
-- `resize_window` 620×260 (or 900×200 for the closed bar) to see the island; reset to `desktop` after.
+- `resize_window` 800×456 (or 900×200 for the closed bar) to see the island; reset to `desktop` after.
+  `?welcome=1` shows the first-launch screen.
+- If every rect measures 0×0, the pane may be hidden (`tabs_context`); open a new tab with
+  `preview_start` and check `getComputedStyle(island).display` before blaming the pane.
 - Inject state from the console: the page's top-level `let` variables are reachable
   (`vl = {...}; renderValorant()`, `dc = {...}; renderDiscord()`, `setObs({...})`,
   `setUpdate({...})`, `barSys = {...}; renderBarStats()`, `showHud({...})`).

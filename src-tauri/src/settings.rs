@@ -64,6 +64,9 @@ pub fn defaults() -> Settings {
         "discordDeafHotkey": "ctrl+alt+d",
         "reloadHotkey": "ctrl+alt+r",
         "lastPage": "music",         // the tab Lagon opens on, kept across restarts
+        // order of the tabs (dragged in Settings > Modules): every page once
+        "tabOrder": ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord"],
+        "welcomeDone": false,        // the first-launch screen (pick your modules) was closed
         // stats always shown in the closed bar
         "barCpu": false,
         "barGpu": false,
@@ -99,6 +102,9 @@ fn one_of_num(v: &Value, options: &[i64]) -> bool {
     v.as_i64().is_some_and(|n| options.contains(&n))
 }
 
+/// The tabs of the open card (settings excluded).
+const PAGES: [&str; 8] = ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord"];
+
 /// Only these keys and values are accepted from the page.
 pub fn valid(key: &str, v: &Value) -> bool {
     match key {
@@ -108,9 +114,12 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "gpuAcceleration" | "widgetTwitch" | "twitchTicker" | "widgetValorant" | "musicPriority"
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
-        | "barPing" | "barFollowers" | "halos" | "oledShift" => v.is_boolean(),
+        | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" => v.is_boolean(),
+        "tabOrder" => v.as_array().is_some_and(|a| {
+            a.len() == PAGES.len() && PAGES.iter().all(|p| a.iter().filter(|x| x.as_str() == Some(p)).count() == 1)
+        }),
         "focusHotkey" | "discordMuteHotkey" | "discordDeafHotkey" | "reloadHotkey" => v.as_str().is_some_and(hotkey_ok),
-        "lastPage" => one_of_str(v, &["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord"]),
+        "lastPage" => one_of_str(v, &PAGES),
         "valoRiotId" => v.as_str().is_some_and(|s| {
             s.is_empty()
                 || s.split_once('#').is_some_and(|(n, t)| {
@@ -173,6 +182,10 @@ pub fn load() -> Settings {
             if s.contains_key(k) && valid(k, v) {
                 s.insert(k.clone(), v.clone());
             }
+        }
+        // settings saved by an older version: not a first launch, no welcome screen
+        if !saved.contains_key("welcomeDone") {
+            s.insert("welcomeDone".into(), Value::Bool(true));
         }
     }
     s

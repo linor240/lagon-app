@@ -25,6 +25,13 @@ Why things are the way they are. Read before "simplifying" something.
   OLED care moves the closed bar's content by 1 px every 90 s (no transition: a 1 px jump is
   invisible, a transition would blur the text).
 
+- Settings (0.9.0, testers' batch 3): osu!-like big card (720×420), one scrolling list, 6
+  categories that light up. The window is now a fixed 800×456 instead of being resized when the
+  settings open: resizing a WebView2 window can flash a frame, and the bigger transparent area is
+  click-through (its extra cost was not measured; check RAM if it ever matters). Module on/off switches exist twice (Modules list and
+  each Connexions block) on purpose: people look for them in both places. Tab order = `tabOrder`.
+  Welcome screen only on a real first launch (no older settings file).
+
 ## Games and Vanguard
 
 - Lagon never touches a game's process (no injection, no memory reading, no simulated input):

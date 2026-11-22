@@ -34,7 +34,8 @@ Twitch, OBS, Valorant, Discord) and settings.
 
 ## The window
 
-- One transparent, undecorated, always-on-top, non-focusable, taskbar-less window of 620×260 at the
+- One transparent, undecorated, always-on-top, non-focusable, taskbar-less window of 800×456 (room for
+  the big 720×420 card of the settings / welcome screen) at the
   top of the chosen screen (`place_window`, re-checked every 2 s). The page is zoomed by the island
   size setting.
 - **Click-through** except over the island: a 30 ms cursor poll (`hover_tick`, no mouse hook) compares

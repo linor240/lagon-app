@@ -11,7 +11,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 |---|---|---|---|
 | 1 | Confort d'usage | 🚀 publié le 22/11/2026 | 0.7.6 |
 | 2 | Apparence | 🚀 publié le 22/11/2026 | 0.8.0 |
-| 3 | Organisation des réglages | ⏳ à faire | — |
+| 3 | Organisation des réglages | ✅ fait, à installer et essayer | 0.9.0 |
 | 4 | Bonus | ⏳ à faire | — |
 
 Dernière version publiée : **0.8.0**.
@@ -53,10 +53,10 @@ Lot terminé et publié.
 
 | Élément | État | Notes |
 |---|---|---|
-| Réglages façon osu! (grand panneau, liste qui défile à droite, catégories qui s'allument à gauche) | ⏳ | |
-| Moins de catégories, mieux regroupées | ⏳ | |
-| Ordre des widgets par glisser-déposer | ⏳ | |
-| Écran d'accueil au premier lancement pour choisir ses modules | ⏳ | |
+| Réglages façon osu! (grand panneau, liste qui défile à droite, catégories qui s'allument à gauche) | ✅ | la barre s'agrandit (720 × 420) quand tu ouvres les réglages, puis reprend sa taille |
+| Moins de catégories, mieux regroupées | ✅ | 6 au lieu de 14 : Général, Apparence, Modules, Connexions, Pop-ups, Raccourcis |
+| Ordre des widgets par glisser-déposer | ✅ | Réglages › Modules : attrape une ligne par ses petits points |
+| Écran d'accueil au premier lancement pour choisir ses modules | ✅ | seulement pour une nouvelle installation ; « Revoir l'écran d'accueil » dans Réglages › Général |
 
 ## Lot 4 — Bonus
 

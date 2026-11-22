@@ -32,9 +32,11 @@ use tauri::{
 };
 use winreg::{enums::*, RegKey};
 
-// The window is a fixed transparent canvas; the island inside it grows and shrinks.
-const WIN_W: f64 = 620.0;
-const WIN_H: f64 = 260.0;
+// The window is a fixed transparent canvas; the island inside it grows and shrinks. Sized for the
+// biggest card (settings / welcome, 720x420 in style.css) + room for its shadow; it is
+// click-through everywhere except over the island, so the empty part never blocks anything.
+const WIN_W: f64 = 800.0;
+const WIN_H: f64 = 456.0;
 // Gap between the island and the screen side when it sits left or right (matches style.css).
 const EDGE: f64 = 16.0;
 const LOGIN_NAME: &str = "Lagon";
