@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | ⏳ à faire | — |
 | 4 | Bonus | ⏳ à faire | — |
 
-Dernière version publiée : **0.7.6**.
+Dernière version publiée : **0.7.7**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -33,7 +33,7 @@ Lot terminé et publié.
 
 | Élément | État | Notes |
 |---|---|---|
-| Notifications de la barre fermée affichées en entier, jamais coupées par « … » | ✅ installé sur ton PC, pas encore publié | la barre s'élargit d'abord, puis passe sur plusieurs lignes ; les textes longs restent affichés plus longtemps |
+| Notifications de la barre fermée affichées en entier, jamais coupées par « … » | 🚀 publié le 22/11/2026 | la barre s'élargit d'abord, puis passe sur plusieurs lignes ; les textes longs restent affichés plus longtemps |
 
 ## Lot 2 — Apparence
 
