@@ -9,12 +9,12 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 
 | Lot | Thème | État | Version |
 |---|---|---|---|
-| 1 | Confort d'usage | ✅ terminé, installé sur ton PC, **pas encore publié** | 0.7.6 |
+| 1 | Confort d'usage | 🚀 publié le 22/11/2026 | 0.7.6 |
 | 2 | Apparence | ⏳ à faire | — |
 | 3 | Organisation des réglages | ⏳ à faire | — |
 | 4 | Bonus | ⏳ à faire | — |
 
-Dernière version publiée : **0.7.5**.
+Dernière version publiée : **0.7.6**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -27,7 +27,7 @@ Dernière version publiée : **0.7.5**.
 | Statistiques affichées en permanence dans la barre fermée | ✅ | CPU, GPU, température, ping, followers |
 | Enlever le nom dans la petite flèche de Windows | ✅ | le titre « Lagon » en haut du menu est retiré (la bulle au survol reste) |
 
-Reste à faire pour ce lot : publier quand tu le dis.
+Lot terminé et publié.
 
 ## Lot 2 — Apparence
 
