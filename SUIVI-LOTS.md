@@ -10,11 +10,11 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | Lot | Thème | État | Version |
 |---|---|---|---|
 | 1 | Confort d'usage | 🚀 publié le 22/11/2026 | 0.7.6 |
-| 2 | Apparence | ✅ fait, installé sur ton PC (pas encore publié) | 0.8.0 |
+| 2 | Apparence | 🚀 publié le 22/11/2026 | 0.8.0 |
 | 3 | Organisation des réglages | ⏳ à faire | — |
 | 4 | Bonus | ⏳ à faire | — |
 
-Dernière version publiée : **0.7.7**.
+Dernière version publiée : **0.8.0**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -46,6 +46,8 @@ Aussi dans la 0.8.0 : les notifications Discord avec un nom long ne sont plus co
 | Halos de couleur qui bougent lentement | ✅ | désactivés par défaut ; ne bougent que barre ouverte avec musique ou quand une musique joue |
 | 4 styles pour le petit bonhomme | ✅ | Classique, Chat, Robot, Mignon (aperçus dans Réglages › Petit visage) |
 | Nouveau logo | ✅ | le petit bonhomme (idée C) : icône de l'app, de la flèche Windows, de l'installateur et du site |
+
+Lot terminé et publié.
 
 ## Lot 3 — Organisation des réglages
 
