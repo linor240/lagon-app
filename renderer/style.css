@@ -980,6 +980,7 @@ body[data-attach="floating"] .c-stats { top: var(--float-gap); }
 .o-measure .o-title, .o-measure .o-sub { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-align: center; }
 .o-measure { position: absolute; left: -9999px; top: 0; visibility: hidden; pointer-events: none; display: flex; flex-direction: column; line-height: 1.2; }
 .o-measure .o-sub:empty { display: none; }
+.o-measure.one-line .o-title, .o-measure.one-line .o-sub { white-space: nowrap; } /* width of the text on one line */
 
 /* battery bolt carved in the filled battery */
 .carve { stroke: var(--bg); }

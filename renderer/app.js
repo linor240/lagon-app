@@ -560,7 +560,15 @@ function renderHud(h) {
   const maxW = Math.floor(Math.min(520, 588 / ((Number(settings.islandScale) || 100) / 100)) / 20) * 20;
   if (h.bar == null) {
     const w = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-    const text = Math.max(w(osd.title), osd.sub.textContent ? w(osd.sub) : 0);
+    // Measured on the hidden copy, on one line: the shown text may already end with "…" (the bar
+    // is still at its old width), and a cut text measures only what is visible (Discord names were
+    // cut that way while short texts like the keyboard language were not).
+    osdMeasure.style.width = '';
+    osdMeasure.classList.add('one-line');
+    osdMeasure.firstChild.textContent = osd.title.textContent;
+    osdMeasure.lastChild.textContent = osd.sub.textContent;
+    const text = Math.ceil(osdMeasure.getBoundingClientRect().width) + 1;
+    osdMeasure.classList.remove('one-line');
     const pct = osd.pct.textContent ? w(osd.pct) + 10 : 0;
     const chrome = 8 + 6 + 20 + 10 + pct + 22; // paddings, icon, gaps, value
     need = chrome + text;

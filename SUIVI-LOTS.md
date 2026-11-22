@@ -37,6 +37,8 @@ Lot terminé et publié.
 
 ## Lot 2 — Apparence
 
+Aussi dans la 0.8.0 : les notifications Discord avec un nom long ne sont plus coupées par « … » (la barre s'élargit assez).
+
 | Élément | État | Notes |
 |---|---|---|
 | Suivre le thème clair / sombre et la couleur d'accent de Windows | ✅ | Réglages › Apparence : thème Sombre / Clair / Comme Windows, couleur de la musique ou de Windows ; change tout seul quand tu changes Windows |

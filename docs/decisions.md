@@ -69,7 +69,9 @@ Why things are the way they are. Read before "simplifying" something.
   now, and the deafen icon has no dark gap (it carved the earcup).
 - Pop-ups in the closed bar keep the bar's width (text centred) and only grow, softly, if the text
   doesn't fit; resizing to every message was disturbing. They never cut text with "…" (it hurt
-  understanding): wider first, then several lines (0.7.7).
+  understanding): wider first, then several lines (0.7.7). The needed width is measured on the hidden
+  `.o-measure` copy on one line, never on the shown text: once that text ends with "…" it measures
+  only its visible part (long Discord names stayed cut, 0.8.0).
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 
