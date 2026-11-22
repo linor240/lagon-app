@@ -24,7 +24,9 @@ https://linor240.github.io/lagon/ and ships updates through GitHub Releases (aut
   the mouse away after.
 - Accepting licences / terms, creating accounts: the user does it.
 - Only `site\` is public. The app's source (`renderer\`, `src-tauri\`, `helper\`, `relay\`) stays
-  private. Git commits in `site\` use the GitHub noreply identity, never the user's e-mail.
+  private: it is in a **local** git repository at the project root (no remote — never point it to
+  `linor240/lagon`). Two separate repositories, see `docs/git.md`. Commits use the GitHub noreply
+  identity, never the user's e-mail.
 - Nothing may touch a game's process (no injection, memory reading, input simulation): Vanguard.
 - Respect the decisions in `docs/decisions.md` (Valorant: one personal key per user; Discord: sender
   name only, never message text; updater key never published…).
@@ -60,12 +62,9 @@ real app on the PC (`docs/release.md`: build, silent install, version check). Ra
 Before telling the user it's done, review what was just changed:
 
 - **Small change** (a few lines): self-review against the checklist below.
-- **Anything bigger**: start a `general-purpose` sub-agent (`model: sonnet`) with the list of files
-  and functions you touched, what the change is meant to do, and this checklist; ask it to report
-  only real problems with file:line. Fix what is confirmed, mention the rest.
-
-The project root is **not** a git repository (only `site\` is), so give the reviewer the exact files
-and functions changed.
+- **Anything bigger**: start a `general-purpose` sub-agent (`model: sonnet`) and tell it to review
+  `git diff` (run in the project root) with what the change is meant to do and this checklist; ask it
+  to report only real problems with file:line. Fix what is confirmed, mention the rest.
 
 Checklist:
 - lock never held while emitting / calling the window; new loops idle when their widget is off or
@@ -82,8 +81,10 @@ Checklist:
 
 ### 4. Wrap up
 
-Tell the user in French what changed for them, what was verified (and how), what wasn't, and ask
-before publishing. Record durable decisions in `docs/decisions.md` (and the backlog there).
+Commit the finished, checked task in the source repository (`docs/git.md`: French message, version
+if changed). Tell the user in French what changed for them, what was verified (and how), what
+wasn't, and ask before publishing. Record durable decisions in `docs/decisions.md` (and the backlog
+there).
 
 ## Documentation index (`docs/`)
 
@@ -97,6 +98,7 @@ before publishing. Record durable decisions in `docs/decisions.md` (and the back
 | [site-and-relay.md](docs/site-and-relay.md) | the public site, the demo stub, the Cloudflare relay |
 | [testing.md](docs/testing.md) | checking a change (preview tricks, real app, computer use) |
 | [release.md](docs/release.md) | building, installing, publishing a version, site screenshots |
+| [git.md](docs/git.md) | the two repositories (private source / public site), when and how to commit |
 | [decisions.md](docs/decisions.md) | why things are the way they are, bugs not to bring back, backlog |
 
 `README.md` (project root) is the human-facing overview; keep its publishing section in line with
