@@ -12,7 +12,8 @@
 - `site.css`: plum palette `#190019 #2B124C #522B5B #854F6C #DFB6B2 #F8E4D8` as CSS variables.
 - `site.js`: `GITHUB_REPO = 'linor240/lagon'`; asks the GitHub API for the latest release and points
   every `.dl-link` to the asset matching `/setup\.exe$/`, writes `.dl-version`; gallery tabs; scales
-  the 620 px demo on narrow screens; touch text.
+  the demo on narrow screens (frame 800×456 like the app window, scaled on its 620 px open card);
+  touch text.
 - "Version X.Y.Z" also appears as fallback text in `index.html`: update it when publishing.
 - Pages caches files ~10 min: check with `?x=<random>` or `fetch(url, {cache:'reload'})`.
 

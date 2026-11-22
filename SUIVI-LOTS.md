@@ -11,10 +11,10 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 |---|---|---|---|
 | 1 | Confort d'usage | 🚀 publié le 22/11/2026 | 0.7.6 |
 | 2 | Apparence | 🚀 publié le 22/11/2026 | 0.8.0 |
-| 3 | Organisation des réglages | ✅ fait, à installer et essayer | 0.9.0 |
+| 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | ⏳ à faire | — |
 
-Dernière version publiée : **0.8.0**.
+Dernière version publiée : **0.9.0**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -57,6 +57,8 @@ Lot terminé et publié.
 | Moins de catégories, mieux regroupées | ✅ | 6 au lieu de 14 : Général, Apparence, Modules, Connexions, Pop-ups, Raccourcis |
 | Ordre des widgets par glisser-déposer | ✅ | Réglages › Modules : attrape une ligne par ses petits points |
 | Écran d'accueil au premier lancement pour choisir ses modules | ✅ | seulement pour une nouvelle installation ; « Revoir l'écran d'accueil » dans Réglages › Général |
+
+Lot terminé et publié. Le site a aussi été adapté : sa démo a la place d'afficher le grand panneau des réglages.
 
 ## Lot 4 — Bonus
 
