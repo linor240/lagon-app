@@ -2236,14 +2236,13 @@ fn create_window(app: &AppHandle, gpu_on: bool) -> tauri::Result<()> {
 }
 
 fn create_tray(app: &AppHandle) -> tauri::Result<()> {
-    let title = MenuItem::with_id(app, "title", "Lagon", false, None::<&str>)?;
     let login = CheckMenuItem::with_id(app, "login", "Lancer au démarrage de Windows", true, login_enabled(), None::<&str>)?;
     let focus_on = flag(&lock(&lagon(app)).settings, "focusMode");
     let focus = CheckMenuItem::with_id(app, "focus", "Mode focus", true, focus_on, None::<&str>)?;
     let reload = MenuItem::with_id(app, "reload", "Recharger", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quitter", true, None::<&str>)?;
-    let (sep1, sep2) = (PredefinedMenuItem::separator(app)?, PredefinedMenuItem::separator(app)?);
-    let menu = Menu::with_items(app, &[&title, &sep1, &focus, &login, &reload, &sep2, &quit])?;
+    let sep = PredefinedMenuItem::separator(app)?;
+    let menu = Menu::with_items(app, &[&focus, &login, &reload, &sep, &quit])?;
     *lagon(app).login_item.lock().unwrap() = Some(login);
     *lagon(app).focus_item.lock().unwrap() = Some(focus);
 

@@ -25,9 +25,9 @@ Dernière version publiée : **0.7.5**.
 | Onglet « Raccourcis » : changer chaque raccourci, revenir aux réglages d'origine | ✅ | |
 | Notifications de la barre fermée sans espace vide | ✅ | ajusté une 2ᵉ fois : la barre garde sa largeur, le texte est centré, elle ne grandit que si besoin |
 | Statistiques affichées en permanence dans la barre fermée | ✅ | CPU, GPU, température, ping, followers |
-| Enlever le nom dans la petite flèche de Windows | ❓ | à préciser : la bulle « Lagon » au survol de l'icône, ou le titre « Lagon » en haut du menu ? |
+| Enlever le nom dans la petite flèche de Windows | ✅ | le titre « Lagon » en haut du menu est retiré (la bulle au survol reste) |
 
-Reste à faire pour ce lot : répondre à la question ci-dessus, puis publier quand tu le dis.
+Reste à faire pour ce lot : publier quand tu le dis.
 
 ## Lot 2 — Apparence
 
