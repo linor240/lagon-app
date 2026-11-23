@@ -12,9 +12,9 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 1 | Confort d'usage | 🚀 publié le 22/11/2026 | 0.7.6 |
 | 2 | Apparence | 🚀 publié le 22/11/2026 | 0.8.0 |
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
-| 4 | Bonus | ✅ fait, à essayer sur ton PC | 0.10.0 |
+| 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.9.0**.
+Dernière version publiée : **0.10.0**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -66,6 +66,8 @@ Lot terminé et publié. Le site a aussi été adapté : sa démo a la place d'a
 |---|---|---|
 | Mini-jeu original à une touche, sans fin (activable / désactivable) | ✅ | « Saut de gravité » : onglet Jeu (manette), Espace ou clic pour passer du sol au plafond, record gardé ; à allumer dans Réglages › Modules |
 | FPS en jeu | ✅ | Réglages › Modules › PC › Compteur de FPS ; mesurés par Windows (rien ne touche au jeu) ; un « Oui » Windows une seule fois puis fermer / rouvrir sa session ; tuile dans l'onglet PC ; bouton « FPS » dans Général › « Toujours afficher dans la barre fermée » (un clic allume tout, avec le bouton d'autorisation juste en dessous) |
+
+Lot publié. À finir dans un prochain patch : la lecture des FPS n'a pas encore marché chez toi (ton compte n'avait pas reçu l'autorisation Windows) ; à revérifier après le « Oui » et une reconnexion.
 
 ## Autres idées proposées (pas encore dans un lot)
 
