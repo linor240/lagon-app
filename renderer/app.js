@@ -1893,10 +1893,18 @@ function renderBarStats() {
     island.style.setProperty('--xw', xw + 'px');
     sendSizes(island.classList.contains('idle'));
   }
-  settingsPage.querySelectorAll('.bar-stats button').forEach((b) => b.classList.toggle('on', !!settings[b.dataset.k]));
+  // FPS needs the FPS counter: lit only when both are on
+  settingsPage.querySelectorAll('.bar-stats button').forEach((b) => b.classList.toggle('on', !!settings[b.dataset.k] && (b.dataset.k !== 'barFps' || !!settings.fpsCounter)));
 }
-settingsPage.querySelectorAll('.bar-stats button').forEach((b) => b.addEventListener('click', () => {
-  window.lagon.setSetting(b.dataset.k, !settings[b.dataset.k]).then(applySettings);
+settingsPage.querySelectorAll('.bar-stats button').forEach((b) => b.addEventListener('click', async () => {
+  const k = b.dataset.k;
+  if (k === 'barFps' && !(settings.barFps && settings.fpsCounter)) {
+    // one click is enough: the FPS chip also switches the FPS counter on
+    if (!settings.fpsCounter) await window.lagon.setSetting('fpsCounter', true).then(applySettings);
+    window.lagon.setSetting('barFps', true).then(applySettings);
+    return;
+  }
+  window.lagon.setSetting(k, !settings[k]).then(applySettings);
 }));
 window.lagon.onStats((s) => { barSys = s; if (island.classList.contains('has-stats')) renderBarStats(); });
 window.lagon.onTwitchStats(() => renderBarStats());
@@ -1905,12 +1913,12 @@ window.lagon.onTwitchStats(() => renderBarStats());
 // The helper counts the frames Windows sees the app in front present (ETW, never the game itself).
 // Windows only lets an admin or a member of "Performance Log Users" read them: one "Oui" (UAC) and a
 // new Windows session, once.
-const fpsStatus = $('.fps-status');
-const fpsGrantRow = $('.fps-grant-row');
+// the status and the button exist twice: Modules › PC, and under the bar chips (Général)
+const fpsStatus = [...document.querySelectorAll('.fps-status')];
+const fpsGrantRow = [...document.querySelectorAll('.fps-grant-row')];
 function renderFps() {
   const on = !!settings.fpsCounter;
   $('.page.pc').classList.toggle('with-fps', on);
-  settingsPage.querySelector('.fps-chip').hidden = !on;
   const f = fpsNow;
   if (on) {
     const denied = fpsAccess === false || (f && f.state === 'denied');
@@ -1932,16 +1940,17 @@ function renderFps() {
       : fpsGrant === 'error' ? 'Ça n’a pas marché. Réessaie, ou demande à un compte administrateur de ce PC.'
       : 'Windows doit d’abord autoriser ton compte à lire ces mesures : une fenêtre Windows te demandera « Oui » une seule fois, puis il faudra fermer ta session et la rouvrir.';
   }
-  fpsStatus.textContent = text;
-  fpsStatus.hidden = !text;
-  fpsGrantRow.hidden = !button;
+  fpsStatus.forEach((el) => { el.textContent = text; el.hidden = !text; });
+  fpsGrantRow.forEach((el) => { el.hidden = !button; });
+  // under the bar chips: only while FPS is chosen there and Windows still has to allow it
+  $('.fps-bar-note').hidden = !(on && settings.barFps && fpsAccess !== true && text);
 }
-$('.fps-grant').addEventListener('click', () => {
+document.querySelectorAll('.fps-grant').forEach((b) => b.addEventListener('click', () => {
   fpsGrant = 'asking';
-  fpsStatus.textContent = 'Réponds « Oui » dans la fenêtre de Windows…';
-  fpsGrantRow.hidden = true;
+  fpsStatus.forEach((el) => { el.textContent = 'Réponds « Oui » dans la fenêtre de Windows…'; el.hidden = false; });
+  fpsGrantRow.forEach((el) => { el.hidden = true; });
   window.lagon.sys('fpsgrant');
-});
+}));
 if (window.lagon.onFps) window.lagon.onFps((m) => {
   if (!m) return;
   if (m.t === 'fpsaccess') fpsAccess = !!m.ok;

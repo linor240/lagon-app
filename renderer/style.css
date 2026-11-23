@@ -416,7 +416,8 @@ input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:active::-we
 .pc.with-fps { grid-template-columns: 0.8fr repeat(3, 1fr); }
 .pc.with-fps .fps-tile { display: flex; grid-row: span 2; }
 .fps-tile .v { font-size: 30px; }
-.bar-stats .fps-chip[hidden] { display: none; }
+.fps-bar-note { display: flex; flex-direction: column; gap: 6px; }
+.fps-bar-note[hidden], .fps-status[hidden], .fps-grant-row[hidden] { display: none; }
 
 /* ---------- mini-game page ---------- */
 .page.game { position: relative; }

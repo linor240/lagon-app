@@ -47,7 +47,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | discordMuteHotkey | ctrl+alt+m | same |
 | discordDeafHotkey | ctrl+alt+d | same |
 | reloadHotkey | ctrl+alt+r | same |
-| barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on) |
+| barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |
 | widgetGame | false | bool (the mini-game tab) |
 | gameBest | 0 | integer 0–100 000 000 (mini-game record) |
 | fpsCounter | false | bool (FPS of the app in front: PC tile + bar chip; needs the Performance Log Users group, see helper.md) |

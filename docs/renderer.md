@@ -117,6 +117,7 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   `faceStyle`; colours from the CSS tokens (`--accent`, `--fg`, `--on-accent`, `--bg`).
 - **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,
   `renderFps()` (PC tile `.fps-tile`, shown with `.pc.with-fps` as a tall first column; the `.fps-chip`
-  bar chip; the status text and the "Autoriser" button in Réglages › Modules › PC). `syncStats` sends
+  bar chip, always shown: a click on it also switches `fpsCounter` on; the status text and the
+  "Autoriser" button exist twice, in Réglages › Modules › PC and under the bar chips `.fps-bar-note`). `syncStats` sends
   `fps 1` only with `fpsCounter` on and the PC page open or `barFps` pinned; `fpscheck` when the
   settings open or the counter is switched on.

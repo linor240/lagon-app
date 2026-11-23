@@ -65,7 +65,7 @@ Lot terminé et publié. Le site a aussi été adapté : sa démo a la place d'a
 | Élément | État | Notes |
 |---|---|---|
 | Mini-jeu original à une touche, sans fin (activable / désactivable) | ✅ | « Saut de gravité » : onglet Jeu (manette), Espace ou clic pour passer du sol au plafond, record gardé ; à allumer dans Réglages › Modules |
-| FPS en jeu | ✅ | Réglages › Modules › PC › Compteur de FPS ; mesurés par Windows (rien ne touche au jeu) ; un « Oui » Windows une seule fois puis fermer / rouvrir sa session ; tuile dans l'onglet PC et « FPS » possible dans la barre fermée |
+| FPS en jeu | ✅ | Réglages › Modules › PC › Compteur de FPS ; mesurés par Windows (rien ne touche au jeu) ; un « Oui » Windows une seule fois puis fermer / rouvrir sa session ; tuile dans l'onglet PC ; bouton « FPS » dans Général › « Toujours afficher dans la barre fermée » (un clic allume tout, avec le bouton d'autorisation juste en dessous) |
 
 ## Autres idées proposées (pas encore dans un lot)
 
