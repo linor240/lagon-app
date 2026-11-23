@@ -68,6 +68,10 @@ Why things are the way they are. Read before "simplifying" something.
   authorization; adding a scope later forces existing users to re-authorize once (the "Autoriser"
   banner) — group new Discord permissions in one release. Only the DM **sender name** is shown, never
   the text; reading DMs with a user token (self-bot) is forbidden.
+- Discord RPC voice states carry only `mute`, `deaf`, `self_mute`, `self_deaf`, `suppress` (+ `nick`,
+  `volume`, `pan`, `user`): **no** `self_stream` / `self_video` (tested live on 2026-11-23 while the
+  user streamed). "Who is streaming" can't be shown; starting a stream or watching one isn't possible
+  either (approved-apps-only commands, no video in any API).
 - Reading Windows notifications (UserNotificationListener) does not work for an unpackaged app:
   tested, the list comes back empty.
 - **OBS**: obs-websocket v5 on 127.0.0.1:4455, password typed in Lagon (`obs.dat`, DPAPI).
