@@ -69,6 +69,12 @@ Lot terminé et publié. Le site a aussi été adapté : sa démo a la place d'a
 
 Lot publié. À finir dans un prochain patch : la lecture des FPS n'a pas encore marché chez toi (ton compte n'avait pas reçu l'autorisation Windows) ; à revérifier après le « Oui » et une reconnexion.
 
+## Retouches hors lot (0.10.1)
+
+| Élément | État | Notes |
+|---|---|---|
+| « FPS » (et les autres stats) trop bas dans la barre fermée en mode Flottante | ✅ installé sur ton PC | décalées deux fois de 8 pixels ; maintenant alignées sur l'heure, collée ou flottante |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et
