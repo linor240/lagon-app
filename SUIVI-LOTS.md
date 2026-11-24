@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.10.1**.
+Dernière version publiée : **0.10.2**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -74,7 +74,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Élément | État | Notes |
 |---|---|---|
 | « FPS » (et les autres stats) trop bas dans la barre fermée en mode Flottante | 🚀 publié le 23/11/2026 | décalées deux fois de 8 pixels ; maintenant alignées sur l'heure, collée ou flottante |
-| Stats de la barre fermée recouvertes par la musique / les paroles (0.10.2) | ✅ installé sur ton PC | la place réservée aux stats était mesurée à 0 quand elles changeaient barre ouverte |
+| Stats de la barre fermée recouvertes par la musique / les paroles (0.10.2) | 🚀 publié le 24/11/2026 | la place réservée aux stats était mesurée à 0 quand elles changeaient barre ouverte |
 
 ## Autres idées proposées (pas encore dans un lot)
 
