@@ -95,6 +95,8 @@ Why things are the way they are. Read before "simplifying" something.
   understanding): wider first, then several lines (0.7.7). The needed width is measured on the hidden
   `.o-measure` copy on one line, never on the shown text: once that text ends with "…" it measures
   only its visible part (long Discord names stayed cut, 0.8.0).
+- Pinned stats measured while the bar was open (strip hidden) gave a width of 0: the music then
+  covered them once closed (0.10.2). `renderBarStats` shows the strip invisibly for the measure.
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 

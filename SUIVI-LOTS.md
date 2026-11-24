@@ -74,6 +74,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Élément | État | Notes |
 |---|---|---|
 | « FPS » (et les autres stats) trop bas dans la barre fermée en mode Flottante | 🚀 publié le 23/11/2026 | décalées deux fois de 8 pixels ; maintenant alignées sur l'heure, collée ou flottante |
+| Stats de la barre fermée recouvertes par la musique / les paroles (0.10.2) | ✅ installé sur ton PC | la place réservée aux stats était mesurée à 0 quand elles changeaient barre ouverte |
 
 ## Autres idées proposées (pas encore dans un lot)
 
