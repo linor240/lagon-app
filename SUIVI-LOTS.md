@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.11.0**.
+Dernière version publiée : **0.11.1**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -81,7 +81,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Élément | État | Notes |
 |---|---|---|
 | Mini-jeu « la Roue » (style roulette de casino) | 🚀 publié le 24/11/2026 | onglet Jeu › « Roue » en haut à gauche ; jetons pour de faux, mise 10 / 50 / ½ / Tout, Rouge ou Noir ×2, Vert ×14 ; à 0 jeton on repart avec 100 |
-| Musique (Spotify…) plus affichée dans la barre depuis la 0.11.0 (0.11.1) | ✅ installé sur ton PC | bug introduit par la Roue, corrigé |
+| Musique (Spotify…) plus affichée dans la barre depuis la 0.11.0 (0.11.1) | 🚀 publié le 24/11/2026 | bug introduit par la Roue, corrigé |
 | Jeu de tarot | ⏳ idée | plus long à faire (78 cartes, règles) |
 
 ## Autres idées proposées (pas encore dans un lot)
