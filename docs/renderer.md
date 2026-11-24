@@ -115,6 +115,11 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   calls `game.sync()`, which pauses it and gives the keyboard back when the tab isn't shown. A click
   takes the keyboard (`keyboard(true)`) so Space works. Record in `gameBest`. The face drawn follows
   `faceStyle`; colours from the CSS tokens (`--accent`, `--fg`, `--on-accent`, `--bg`).
+- **La Roue** (last block of app.js, `wheel = { sync(shown) }`, called by `game.sync`): the game tab holds
+  two games, `.page.game[data-mode]` + `.gm-modes` chips (`gameMode`). A strip of 9 × 15 cases
+  (`ORDER`: 1 green, 7 red, 7 black) moved by **one** CSS transition per spin; result from
+  `crypto.getRandomValues`, decided before the strip moves, applied by a 4.3 s timer (not
+  `transitionend`). The stake leaves `wheelCoins` before the spin; at 0 the bank goes back to 100.
 - **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,
   `renderFps()` (PC tile `.fps-tile`, shown with `.pc.with-fps` as a tall first column; the `.fps-chip`
   bar chip, always shown: a click on it also switches `fpsCounter` on; the status text and the

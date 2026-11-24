@@ -60,6 +60,9 @@ pub fn defaults() -> Settings {
         "obsMicBadge": true,         // icon in the closed bar while live with OBS's mic muted
         "widgetGame": false,         // the one-key mini-game tab
         "gameBest": 0,               // best score of the mini-game
+        "gameMode": "jump",          // "jump" (Saut de gravité) | "wheel" (la Roue)
+        "wheelCoins": 100,           // la Roue: chips in the bank (play money, nothing real)
+        "wheelBest": 100,            // la Roue: biggest bank ever
         "fpsCounter": false,         // FPS of the app in front (Windows' DXGI events, needs the
                                      // "Performance Log Users" group, see Fps in the helper)
         // shortcuts ("ctrl+alt+f"…, "off": none), changed in Settings > Shortcuts
@@ -122,6 +125,8 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" | "widgetGame" | "fpsCounter"
         | "barFps" => v.is_boolean(),
         "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
+        "wheelCoins" | "wheelBest" => v.as_i64().is_some_and(|n| (0..=1_000_000_000_000).contains(&n)),
+        "gameMode" => one_of_str(v, &["jump", "wheel"]),
         "tabOrder" => v.as_array().is_some_and(|a| {
             a.len() == PAGES.len() && PAGES.iter().all(|p| a.iter().filter(|x| x.as_str() == Some(p)).count() == 1)
         }),

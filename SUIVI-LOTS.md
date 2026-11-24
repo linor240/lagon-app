@@ -76,6 +76,13 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | « FPS » (et les autres stats) trop bas dans la barre fermée en mode Flottante | 🚀 publié le 23/11/2026 | décalées deux fois de 8 pixels ; maintenant alignées sur l'heure, collée ou flottante |
 | Stats de la barre fermée recouvertes par la musique / les paroles (0.10.2) | 🚀 publié le 24/11/2026 | la place réservée aux stats était mesurée à 0 quand elles changeaient barre ouverte |
 
+## Nouveautés hors lot (0.11.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Mini-jeu « la Roue » (style roulette de casino) | ✅ installé sur ton PC | onglet Jeu › « Roue » en haut à gauche ; jetons pour de faux, mise 10 / 50 / ½ / Tout, Rouge ou Noir ×2, Vert ×14 ; à 0 jeton on repart avec 100 |
+| Jeu de tarot | ⏳ idée | plus long à faire (78 cartes, règles) |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

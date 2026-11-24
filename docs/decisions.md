@@ -55,6 +55,9 @@ Why things are the way they are. Read before "simplifying" something.
   between floor and ceiling over spikes. Off by default (`widgetGame`), drawn only while played on
   screen. Spikes on the other side always leave the time to switch (`spawn`).
 
+- La Roue (0.11.0, the user's idea): roulette-like double or nothing with **play chips only** (no
+  money, nothing to buy). Red / black ×2, green ×14 on 15 cases. Tarot was also suggested: not done yet.
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

@@ -50,6 +50,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |
 | widgetGame | false | bool (the mini-game tab) |
 | gameBest | 0 | integer 0–100 000 000 (mini-game record) |
+| gameMode | jump | jump (Saut de gravité), wheel (la Roue) |
+| wheelCoins / wheelBest | 100 | integer 0–10¹² (la Roue: play chips in the bank / best bank) |
 | fpsCounter | false | bool (FPS of the app in front: PC tile + bar chip; needs the Performance Log Users group, see helper.md) |
 
 Keys, passwords and tokens are **not** settings: they live in the DPAPI `.dat` files.
