@@ -100,6 +100,9 @@ Why things are the way they are. Read before "simplifying" something.
   only its visible part (long Discord names stayed cut, 0.8.0).
 - Pinned stats measured while the bar was open (strip hidden) gave a width of 0: the music then
   covered them once closed (0.10.2). `renderBarStats` shows the strip invisibly for the measure.
+- app.js is a classic (non-strict) script: a `function name()` inside a bare `{ }` block leaks to the
+  whole file. La Roue's `render()` replaced the music `render()` and the bar never showed music
+  (0.11.0). Self-contained sections (the mini-games) are `(() => { … })();` functions.
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 

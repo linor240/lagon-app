@@ -110,7 +110,7 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   surprised…) with the same specificity, so expressions win. The Settings previews `.mini-face`
   reuse the same rules (`:is(.face, .mini-face)[data-look=…]`).
 - Performance: no CSS animation that runs forever; PC stats only while shown; `sendSizes` dedups.
-- **Mini-game** (end of app.js, a block that sets the top-level `game = { sync }`): canvas, rAF only
+- **Mini-game** (end of app.js, an `(() => { … })()` function — never a bare block, see decisions.md — that sets the top-level `game = { sync }`): canvas, rAF only
   while playing on screen. `syncStats()` (called by `setOpen`, `setPage`, `onPaused`, `applySettings`)
   calls `game.sync()`, which pauses it and gives the keyboard back when the tab isn't shown. A click
   takes the keyboard (`keyboard(true)`) so Space works. Record in `gameBest`. The face drawn follows
