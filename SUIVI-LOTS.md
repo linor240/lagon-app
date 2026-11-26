@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.13.2**.
+Dernière version publiée : **0.14.4**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -97,9 +97,9 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Titre de la musique trop long : il défile une fois au début du morceau (0.14.1) | ✅ fait, installé sur ton PC | seulement s'il ne rentre pas ; revient ensuite à « … » ; redéfile à chaque fois que la barre se referme (0.14.2) |
-| La barre fermée se remplit de la couleur de la musique au fil du morceau (0.14.2) | ✅ fait, installé sur ton PC | se coupe dans Réglages › Modules › Musique |
-| Rang d'ancienneté (idée : icônes « profil criminel » de GTA 6) | ✅ fait, installé sur ton PC | 7 badges dessinés pour Lagon : Inconnu, Repéré (1 jour), Fiché (1 semaine), Recherché (1 mois), Ennemi public (3 mois), Intouchable (6 mois), Légende (1 an) ; Réglages › Général › Ton rang ; badge à la place du petit visage (Apparence › Petit visage › Rang) ; petite animation propre à chaque badge ; pop-up à chaque nouveau rang |
+| Titre de la musique trop long : il défile une fois au début du morceau (0.14.1) | 🚀 publié le 26/11/2026 (0.14.4) | seulement s'il ne rentre pas ; revient ensuite à « … » ; redéfile à chaque fois que la barre se referme (0.14.2) |
+| La barre fermée se remplit de la couleur de la musique au fil du morceau (0.14.2) | 🚀 publié le 26/11/2026 (0.14.4) | se coupe dans Réglages › Modules › Musique |
+| Rang d'ancienneté (idée : icônes « profil criminel » de GTA 6) | 🚀 publié le 26/11/2026 (0.14.4) | 7 badges dessinés pour Lagon : Inconnu, Repéré (1 jour), Fiché (1 semaine), Recherché (1 mois), Ennemi public (3 mois), Intouchable (6 mois), Légende (1 an) ; Réglages › Général › Ton rang ; badge à la place du petit visage (Apparence › Petit visage › Rang) ; petite animation propre à chaque badge ; pop-up à chaque nouveau rang |
 
 ## Autres idées proposées (pas encore dans un lot)
 
