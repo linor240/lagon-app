@@ -35,6 +35,7 @@ let fpsGrant = null; // answer to "Autoriser les FPS": asking, ok, already, canc
 let notesUi = null; // the notes tab ({ sync, quickEnd }), set up at the end of the file
 let quickOn = false; // a quick note (shortcut) is being typed
 let rankUi = null; // the seniority rank ({ sync, play }), set up at the end of the file
+let clipsUi = null; // the clips tab ({ sync }), set up at the end of the file
 // replaced by the saved settings as soon as the main process answers
 let settings = {
   openMode: 'hover', position: 'center', peekOnTrack: true, compactLyrics: true, volumeOsd: true, idleFace: true, faceSleepSeconds: 120,
@@ -118,7 +119,7 @@ function peek() {
 
 // ---------- pages ----------
 // in the tabs' order (applyTabOrder rearranges it in place); settings always last
-const PAGES = ['music', 'sound', 'pc', 'time', 'notes', 'twitch', 'obs', 'valorant', 'discord', 'game', 'settings'];
+const PAGES = ['music', 'sound', 'pc', 'time', 'notes', 'twitch', 'obs', 'valorant', 'discord', 'game', 'clips', 'settings'];
 let page = 'music';
 let userPage = 'music'; // the page the user picked last; peeks and settings don't change it
 const pagesEl = $('.pages');
@@ -186,6 +187,7 @@ function syncStats() {
   if (notesUi) notesUi.sync();
   if (marqueeTimers.length && !marqueeShown()) marqueeStop(); else marqueeCheck();
   if (rankUi) rankUi.sync();
+  if (clipsUi) clipsUi.sync();
   const fpsPinned = !!(settings.fpsCounter && settings.barFps) && !settings.focusMode && !paused;
   const fpsWant = !!settings.fpsCounter && !paused && ((island.classList.contains('open') && page === 'pc') || fpsPinned);
   if (fpsWant !== fpsOn) {
@@ -991,6 +993,7 @@ const MODULES = [
   ['valorant', 'widgetValorant', 'Valorant', 'Rang, RR et dernier match'],
   ['discord', 'widgetDiscord', 'Discord', 'Ton vocal, micro et sourdine'],
   ['game', 'widgetGame', 'Jeu', 'Saut de gravité et la Roue'],
+  ['clips', 'widgetClips', 'Clips', 'Dernier clip NVIDIA et clip à la voix'],
 ];
 const ACCOUNT_WIDGETS = ['widgetTwitch', 'widgetObs', 'widgetDiscord', 'widgetValorant'];
 const GRIP_SVG = '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
@@ -1326,7 +1329,7 @@ function syncFace() {
 let faceSyncTimer = setInterval(syncFace, 250);
 
 // ---------- widgets on / off ----------
-const WIDGET_OF_PAGE = { music: 'widgetMusic', sound: 'widgetSound', pc: 'widgetPc', time: 'widgetTime', twitch: 'widgetTwitch', valorant: 'widgetValorant', discord: 'widgetDiscord', obs: 'widgetObs', game: 'widgetGame', notes: 'widgetNotes' };
+const WIDGET_OF_PAGE = { music: 'widgetMusic', sound: 'widgetSound', pc: 'widgetPc', time: 'widgetTime', twitch: 'widgetTwitch', valorant: 'widgetValorant', discord: 'widgetDiscord', obs: 'widgetObs', game: 'widgetGame', notes: 'widgetNotes', clips: 'widgetClips' };
 const pageEnabled = (name) => !WIDGET_OF_PAGE[name] || !!settings[WIDGET_OF_PAGE[name]];
 
 function applyWidgets() {
@@ -3171,8 +3174,8 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
 // replay" shortcut, read from NVIDIA's settings. Here: the status in Settings > Shortcuts, the last
 // time the phrase was heard (to see how sure the recognizer was), and a pop-up when a clip is asked.
 (() => {
-  const statusEl = $('.vc-status');
-  const heardEl = $('.vc-heard');
+  // the same pieces exist twice (Settings > Shortcuts and the Clips tab): every update goes to both
+  const all = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
   const CLIP_ICON = svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.2" fill="currentColor" stroke="none"/>');
   let voice = null; // {state, lang, keys, nvidia}
   let heard = null; // {conf, ok, at}
@@ -3187,10 +3190,12 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     else if (v.state === 'norecognizer') msg = 'La reconnaissance vocale de Windows n’est pas installée (Paramètres › Heure et langue › Voix).';
     else if (v.state === 'error') msg = 'La reconnaissance vocale n’a pas pu démarrer.';
     else msg = 'Démarrage de l’écoute…';
-    statusEl.textContent = msg;
-    heardEl.textContent = heard
+    all('.vc-status', (e) => { e.textContent = msg; });
+    all('.cl-switch', (e) => { e.checked = !!settings.voiceClip; });
+    const heardText = heard
       ? `Dernière fois entendu à ${new Date(heard.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} : sûr à ${Math.round(heard.conf * 100)} %${heard.ok ? ', clip envoyé.' : ', pas assez sûr (75 % minimum), pas de clip.'}`
       : 'Dis « Lagon clip that » pour essayer.';
+    all('.vc-heard', (e) => { e.textContent = settings.voiceClip ? heardText : ''; });
   }
   window.lagon.onVoice((v) => { if (v) { voice = v; render(); } });
   window.lagon.onVoiceHeard((h) => { if (h) { heard = { ...h, at: Date.now() }; render(); } });
@@ -3203,20 +3208,18 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     return d.toDateString() === new Date().toDateString() ? `aujourd’hui à ${hm}` : `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${hm}`;
   };
   let last = null;
-  const lastBox = $('.vc-last');
-  $('.vc-ic').innerHTML = CLIP_ICON; // the app's own icon
+  all('.vc-ic', (e) => { e.innerHTML = CLIP_ICON; }); // the app's own icon
   function renderLast() {
-    lastBox.hidden = !last;
+    all('.vc-last', (e) => { e.hidden = !last; });
     if (!last) return;
-    $('.vc-game').textContent = `Dernier clip : ${last.game || 'NVIDIA'}`;
-    $('.vc-meta').textContent = `${fmtWhen(last.at)} · ${fmtSize(last.size)}`;
+    all('.vc-game', (e) => { e.textContent = e.closest('.page.clips') ? (last.game || 'NVIDIA') : `Dernier clip : ${last.game || 'NVIDIA'}`; });
+    all('.vc-meta', (e) => { e.textContent = `${fmtWhen(last.at)} · ${fmtSize(last.size)}`; });
   }
   function loadLast() { Promise.resolve(window.lagon.clipLast && window.lagon.clipLast()).then((c) => { last = c || null; renderLast(); }); }
   // the result also written in the settings: pop-ups only show on the closed bar (a test made from
   // the settings, card open, showed nothing at all)
-  const resultEl = $('.vc-result');
   const at = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  function result(text, tone) { resultEl.textContent = text; resultEl.className = 'f-hint vc-result' + (tone ? ' ' + tone : ''); }
+  function result(text, tone) { all('.vc-result', (e) => { e.textContent = text; e.className = 'f-hint vc-result' + (tone ? ' ' + tone : ''); }); }
   window.lagon.onClip((c) => { if (c) result(`${at()} : ${c.keys} envoyé à NVIDIA, j’attends le fichier du clip…`); });
   window.lagon.onClipSaved((c) => {
     if (!c) return;
@@ -3230,12 +3233,23 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     showHud({ kind: 'clip', icon: CLIP_ICON, title: 'Le clip n’a pas été enregistré',
       sub: f && f.folder === false ? 'Dossier des clips NVIDIA introuvable' : 'Vérifie que la relecture instantanée de NVIDIA est activée' }, 5000);
   });
-  $('.vc-play').addEventListener('click', () => window.lagon.clipOpen('play'));
-  $('.vc-folder').addEventListener('click', () => window.lagon.clipOpen('folder'));
+  all('.vc-play', (e) => e.addEventListener('click', () => window.lagon.clipOpen('play')));
+  all('.vc-folder', (e) => e.addEventListener('click', () => window.lagon.clipOpen('folder')));
+  // the tab's own switch (the settings' switches are bound by data-setting, only inside the settings)
+  all('.cl-switch', (e) => e.addEventListener('change', () => window.lagon.setSetting('voiceClip', e.checked).then(applySettings)));
   // the newest clip again each time the settings open (clips made by hand count too)
   $('.gear').addEventListener('click', () => setTimeout(() => { if (page === 'settings') loadLast(); }, 50));
   loadLast();
+  // the Clips tab: the newest clip looked up again each time it is opened (clips made by hand count too)
+  let shown = false;
+  clipsUi = {
+    sync() {
+      const now = page === 'clips' && island.classList.contains('open');
+      if (now && !shown) loadLast();
+      shown = now;
+    },
+  };
   window.lagon.onSettings(() => render());
-  $('.vc-test').addEventListener('click', () => window.lagon.clipTest());
+  all('.vc-test', (e) => e.addEventListener('click', () => window.lagon.clipTest()));
   Promise.resolve(window.lagon.voiceState && window.lagon.voiceState()).then((v) => { if (v) voice = v; render(); });
 })();

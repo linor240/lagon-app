@@ -84,6 +84,9 @@
         <button data-page="game" title="Jeu">
           <svg viewBox="0 0 24 24"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 5.5l-1 4.3a2.3 2.3 0 0 1-4 1L14.4 16H9.6l-1.5 1.8a2.3 2.3 0 0 1-4-1l-1-4.3A4.5 4.5 0 0 1 7.5 7z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="16" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/></svg>
         </button>
+        <button data-page="clips" title="Clips">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+        </button>
       </nav>
 
       <!-- only inside the open card, so it is never visible when the island is closed -->
@@ -274,6 +277,26 @@
             </div>
           </div>
           <div class="gm-modes" role="group" aria-label="Choix du jeu"><button data-v="jump">Saut</button><button data-v="wheel">Roue</button></div>
+        </section>
+
+        <!-- clips: the newest NVIDIA clip + the voice clip ("Lagon clip that") options -->
+        <section class="page clips">
+          <div class="cl-left">
+            <span class="t-k">Dernier clip</span>
+            <div class="vc-last cl-card" hidden>
+              <span class="vc-ic"></span>
+              <div class="vc-info"><b class="vc-game"></b><span class="vc-meta"></span></div>
+            </div>
+            <span class="cl-none f-hint">Aucun clip NVIDIA trouvé pour l’instant.</span>
+            <div class="cl-btns"><button class="vl-btn vc-play">Regarder</button><button class="vl-btn vc-folder">Dossier</button></div>
+          </div>
+          <div class="cl-right">
+            <label class="sw-row cl-row"><span>Clip à la voix : « Lagon clip that »</span><input type="checkbox" class="cl-switch" /><i class="sw"></i></label>
+            <span class="f-hint vc-status"></span>
+            <span class="f-hint vc-heard"></span>
+            <span class="f-hint vc-result"></span>
+            <div><button class="vl-btn vc-test">Tester le clip</button></div>
+          </div>
         </section>
 
         <section class="page settings">

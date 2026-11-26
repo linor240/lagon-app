@@ -1,6 +1,6 @@
 {
   "productName": "Lagon",
-  "version": "0.15.3",
+  "version": "0.16.0",
   "identifier": "app.lagon",
   "build": {
     "frontendDist": "../renderer"

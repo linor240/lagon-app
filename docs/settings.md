@@ -19,8 +19,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | faceStyle | classic | classic, cat, robot, cute, rank (the seniority badge instead of the face) |
 | display | primary | primary or `\\.\DISPLAYn` |
 | focusMode | false | bool |
-| lastPage | music | music, sound, pc, time, notes, twitch, obs, valorant, discord, game |
-| tabOrder | music, sound, pc, time, notes, twitch, obs, valorant, discord, game | array with each of these 10 pages exactly once (dragged in Réglages › Modules); `load()` appends pages missing from an older saved order |
+| lastPage | music | music, sound, pc, time, notes, twitch, obs, valorant, discord, game, clips |
+| tabOrder | music, sound, pc, time, notes, twitch, obs, valorant, discord, game, clips | array with each of these 11 pages exactly once (dragged in Réglages › Modules); `load()` appends pages missing from an older saved order |
 | welcomeDone | false | bool; `load()` sets it to true when a settings file from an older version exists (no welcome screen for them) |
 | widgetMusic / widgetLyrics / widgetSound / widgetPc / widgetTime | true | bool |
 | peekOnTrack, compactLyrics, volumeOsd, idleFace | true | bool |
@@ -48,6 +48,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | discordMuteHotkey | ctrl+alt+m | same |
 | discordDeafHotkey | ctrl+alt+d | same |
 | reloadHotkey | ctrl+alt+r | same |
+| widgetClips | false | bool (the Clips tab: newest NVIDIA clip + the voice clip options) |
 | voiceClip | false | bool (« Lagon clip that » presses NVIDIA's save-replay shortcut; the helper listens offline, even while paused) |
 | noteHotkey | ctrl+alt+n | same (quick note, shows the island even over a fullscreen game) |
 | barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |

@@ -70,8 +70,8 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 ## Things that must stay in sync
 
 - `PAGES` order = order of `section.page` in index.html (both rearranged by `applyTabOrder`);
-  `.pages { width: calc(var(--open-w) * 11) }` (the 11 = number of pages). The welcome grid has 5
-  columns (10 modules on 2 rows). Adding a page: tab button,
+  `.pages { width: calc(var(--open-w) * 12) }` (the 12 = number of pages). The welcome grid has 6
+  columns (11 modules on 2 rows). Adding a page: tab button,
   section, `PAGES`, the `* N` in CSS, `WIDGET_OF_PAGE`, `MODULES`, `PAGES` in settings.rs (`lastPage`,
   `tabOrder` default).
 - `sendSizes()` widths/heights = CSS: `#island` 290 (+`--xw`), `.idle` 132, `.idle.face-mode` 184,
@@ -147,6 +147,11 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   closed bar, accent gradient) scaled with `scaleX(position / duration)` in half-pixel steps, **no
   transition** (a chained transition would redraw at the screen's refresh rate). `#island.prog-on`;
   setting `musicProgress`.
+- **Clips tab** (0.16.0, page `clips`, `widgetClips`): the newest NVIDIA clip (`.vc-last`, Regarder / Dossier)
+  and the voice clip options. The voice clip block (last IIFE of app.js) updates every `.vc-*` element in
+  both places (Settings › Shortcuts and the tab) with `all(selector, fn)`; the tab's switch `.cl-switch`
+  is bound by hand (data-setting only binds inside the settings). `clipsUi.sync` reloads the newest clip
+  each time the tab is opened.
 - **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
   (Inconnu 0, Repéré 1 day, Fiché 1 week, Recherché 1 month, Ennemi public 3 months, Intouchable 6 months,
   Légende 1 year), original SVG badges built by `badge(i)` (class `rb rN`), one-off animations under
