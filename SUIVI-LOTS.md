@@ -105,7 +105,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Rangs d'ancienneté façon raretés de cartes (0.16.2) | ✅ installé sur ton PC | Basique (départ), X (1 jour), Méga X (1 semaine), Turbo (1 mois), Ultra (3 mois), MAX (6 mois), Secrète (1 an) ; nouveaux logos dessinés pour Lagon, chacun avec son animation |
+| Rangs d'ancienneté façon raretés de cartes (0.16.2) | ✅ installé et validé par toi | Basique (départ), X (1 jour), Méga X (1 semaine), Turbo (1 mois), Ultra (3 mois), MAX (6 mois), Secrète (1 an) ; nouveaux logos dessinés pour Lagon, chacun avec son animation |
 | Logo d'OBS sur l'onglet OBS (0.16.1) | ✅ installé sur ton PC | à la place de la petite caméra |
 | Module « Clips » (0.16.0) | ✅ installé sur ton PC | à allumer dans Réglages › Modules ; dernier clip NVIDIA (jeu, heure, taille, Regarder, Dossier) + toutes les options du clip à la voix |
 | Vérifier que le clip est bien enregistré + dernier clip (0.15.2) | ✅ installé sur ton PC | pop-up « Clip enregistré » seulement quand le fichier NVIDIA existe vraiment, sinon « Le clip n'a pas été enregistré » ; Réglages › Raccourcis › Clip à la voix : dernier clip (jeu, heure, taille) avec Regarder et Dossier |
