@@ -97,3 +97,5 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et
 replay buffer, 5 dernières parties Valorant, objectif du jour, stats de session, couper le micro
 Windows, minuteur / Pomodoro, météo, bilan hebdo du temps d'écran.
+
+Suivi de commande Uber Eats (26/11/2026) : ❓ pas d'accès officiel pour les clients (seulement pour les restaurants et les entreprises) ; à la place, idée d'un minuteur de livraison dans la barre.
