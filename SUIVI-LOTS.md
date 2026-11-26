@@ -105,7 +105,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| « Lagon clip ça » : clip à la voix avec NVIDIA | 🔧 installé sur ton PC, à tester à la voix | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
+| « Lagon clip that » : clip à la voix avec NVIDIA | 🔧 installé sur ton PC, à tester à la voix | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
 
 ## Autres idées proposées (pas encore dans un lot)
 

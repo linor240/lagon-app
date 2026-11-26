@@ -97,6 +97,8 @@ Why things are the way they are. Read before "simplifying" something.
   settings), once per recognised phrase, 4 s cooldown, off by default, the risk written in the settings.
   OBS replay buffer (official API) was offered; the user prefers NVIDIA (always running, quality). Voice
   recognition is Windows' offline System.Speech (~0.3 % of a core while listening, measured).
+  The phrase is « Lagon clip that » (0.15.1, the user's choice, like Medal), with French-accent spellings
+  (zat, dat) and « Lagoune »; an American accent is not understood by the French recognizer.
 
 ## Accounts and keys
 

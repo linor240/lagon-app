@@ -14,7 +14,7 @@
 //   fpscheck    -> {"t":"fpsaccess","ok":bool}   (may this account read those events?)
 //   fpsgrant    -> asks Windows (UAC) to add this account to "Performance Log Users", once
 //   LagonHelper.exe grantfps <user SID>   (the elevated side of fpsgrant)
-//   voice <0|1>   (offline "Lagon clip ça" voice command, Windows' speech recognizer; keeps running while paused)
+//   voice <0|1>   (offline "Lagon clip that" voice command, Windows' speech recognizer; keeps running while paused)
 // Built with the C# compiler that ships with Windows (.NET Framework 4).
 using System;
 using System.Collections.Concurrent;
@@ -1170,7 +1170,7 @@ namespace Lagon
         }
     }
 
-    // ---- "Lagon clip ça": offline voice command (Windows' own speech recognizer, System.Speech) ----
+    // ---- "Lagon clip that": offline voice command (Windows' own speech recognizer, System.Speech) ----
     // Only a tiny grammar of phrases + a wildcard "garbage" grammar that soaks up every other sentence,
     // so ordinary talk is not forced into the command. Nothing leaves the PC. Keeps listening while
     // Lagon is paused (that's when it's needed: in game). Lagon decides on the confidence and what to do.
@@ -1185,8 +1185,10 @@ namespace Lagon
         static string[] Phrases(string lang)
         {
             if (lang.StartsWith("fr"))
-                return new[] { "Lagon clip \u00e7a", "Lagon clippe \u00e7a", "Lagon clip ce moment", "Lagon clip" }; // \u escapes: the file has no BOM
-            return new[] { "Lagon clip that", "Lagon clip it", "Lagon clip" };
+                // the English words spelled the way a French speaker says them, and "Lagon" said the English way
+                // too ("Lagoune"); tested with Windows' French voice: 0.90+, look-alike sentences below 0.55
+                return new[] { "Lagon clip that", "Lagon clip zat", "Lagon clip dat", "Lagon clippe that", "Lagoune clip that", "Lagoune clip zat" };
+            return new[] { "Lagon clip that", "Lagoon clip that" };
         }
 
         public static void Set(bool on)

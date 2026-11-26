@@ -3166,7 +3166,7 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
   };
 })();
 
-// ---------- voice clip ("Lagon clip ça") ----------
+// ---------- voice clip ("Lagon clip that") ----------
 // The helper listens offline (Windows' speech recognizer); the app presses NVIDIA's own "save instant
 // replay" shortcut, read from NVIDIA's settings. Here: the status in Settings > Shortcuts, the last
 // time the phrase was heard (to see how sure the recognizer was), and a pop-up when a clip is asked.
@@ -3190,7 +3190,7 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     statusEl.textContent = msg;
     heardEl.textContent = heard
       ? `Dernière fois entendu à ${new Date(heard.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} : sûr à ${Math.round(heard.conf * 100)} %${heard.ok ? ', clip envoyé.' : ', pas assez sûr (75 % minimum), pas de clip.'}`
-      : 'Dis « Lagon clip ça » pour essayer.';
+      : 'Dis « Lagon clip that » pour essayer.';
   }
   window.lagon.onVoice((v) => { if (v) { voice = v; render(); } });
   window.lagon.onVoiceHeard((h) => { if (h) { heard = { ...h, at: Date.now() }; render(); } });
