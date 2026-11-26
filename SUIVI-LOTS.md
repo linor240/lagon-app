@@ -107,4 +107,6 @@ Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer
 replay buffer, 5 dernières parties Valorant, objectif du jour, stats de session, couper le micro
 Windows, minuteur / Pomodoro, météo, bilan hebdo du temps d'écran.
 
+Suivi des rendus de montage (26/11/2026) : ⏸️ mis de côté (trop compliqué à mettre en place). Testé chez toi : After Effects ne montre rien de l'extérieur pendant un rendu (barre invisible pour Windows, titre fixe, vidéo et journal écrits seulement à la fin). Restent possibles : un rendu lancé par Lagon avec l'outil aerender (vrai %), ou juste une pop-up « rendu terminé ». DaVinci Resolve : vrai % et temps restant possibles seulement avec la version Studio (option « External scripting » sur Local + Python). Vegas Pro : peut-être, à tester. CapCut : probablement pas.
+
 Suivi de commande Uber Eats (26/11/2026) : pas d'accès officiel pour les clients (seulement pour les restaurants et les entreprises), remplacé par le minuteur de livraison ci-dessous.

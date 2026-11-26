@@ -84,6 +84,12 @@ Why things are the way they are. Read before "simplifying" something.
   (a growing « casier »), thresholds fast at first (1 day, 1 week) because Lagon is new, then
   Nitro-like. Age = creation date of `%APPDATA%\Lagon` for older installs.
 
+- Render progress of editing apps (2026-11-26, set aside): After Effects 2025 exposes nothing from outside
+  during a render (custom-drawn render queue invisible to UI Automation, fixed title, output file and
+  per-frame log written only at the end — tested on the user's PC). Possible: aerender launched by Lagon
+  (stdout PROGRESS), or a "finished" pop-up. DaVinci Resolve: external scripting is Studio-only (free
+  21.1 removed scripting). AME logs give outcomes only. Taskbar progress of other apps can't be read.
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"
