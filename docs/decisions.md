@@ -71,6 +71,10 @@ Why things are the way they are. Read before "simplifying" something.
 - Reminders are page-side timers (no polling), date-only notes at midnight of their day, held while
   Lagon is hidden over a fullscreen game (shown when it leaves).
 
+- Delivery tracking (0.13.0): Uber Eats & co. have no API for customers (only merchants / Uber
+  Direct); using the user's Uber session against their private API was ruled out (terms, fragile,
+  a secret to keep). The user types the arrival time from their app instead: a bike timer.
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

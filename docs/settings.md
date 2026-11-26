@@ -52,6 +52,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | widgetGame | false | bool (the mini-game tab) |
 | widgetNotes | true | bool (notes + calendar tab; the quick note shortcut does nothing while off) |
 | notesReminders | true | bool (pop-up on a note's day / at its time) |
+| delivery | null | null or `{start, end, told}` (ms; end − start ≤ 5 h; `told` = arrival pop-up shown): the delivery timer, set by the page |
 | gameBest | 0 | integer 0–100 000 000 (mini-game record) |
 | gameMode | jump | jump (Saut de gravité), wheel (la Roue) |
 | wheelCoins / wheelBest | 100 | integer 0–10¹² (la Roue: play chips in the bank / best bank) |

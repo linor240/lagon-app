@@ -131,6 +131,13 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   `onQuickNote(true)` opens the card on Notes with the field focused (`.notes.quick`); Entrée saves and
   calls `noteQuickEnd(true)` (focus back to the game), Échap the same without saving, blur ends without
   giving focus back; `setOpen(false)` ends it too.
+  **Delivery timer** (same block, 0.13.0): a text starting with livraison / livreur / uber (eats) /
+  deliveroo / just eat with « 25 min », « dans 1h » or a time (the last one: « 20h35-20h45 » → 20h45)
+  starts it instead of a note (keyword + a date = a note; keyword alone = hint). Stored in the
+  `delivery` setting. Closed bar: row `.dlv` (`#island.dlv-on`, 22 px, under the live ticker if both:
+  `sendSizes` adds both rows); Notes: strip `.nt-dlv` (+5 min, stop). The bike (`--p`) moves every
+  15 s only while shown; one timer to the arrival pop-up (held while paused / open / focus mode);
+  cleared 10 min after the time.
 - **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,
   `renderFps()` (PC tile `.fps-tile`, shown with `.pc.with-fps` as a tall first column; the `.fps-chip`
   bar chip, always shown: a click on it also switches `fpsCounter` on; the status text and the

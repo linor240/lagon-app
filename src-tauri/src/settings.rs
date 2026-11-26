@@ -61,6 +61,7 @@ pub fn defaults() -> Settings {
         "widgetGame": false,         // the one-key mini-game tab
         "widgetNotes": true,         // notes + calendar tab, quick note shortcut
         "notesReminders": true,      // pop-up on a note's day / at its time
+        "delivery": null,            // delivery timer: {start, end (ms), told} or null
         "gameBest": 0,               // best score of the mini-game
         "gameMode": "jump",          // "jump" (Saut de gravité) | "wheel" (la Roue)
         "wheelCoins": 100,           // la Roue: chips in the bank (play money, nothing real)
@@ -137,6 +138,13 @@ pub fn valid(key: &str, v: &Value) -> bool {
             v.as_str().is_some_and(hotkey_ok)
         }
         "lastPage" => one_of_str(v, &PAGES),
+        // delivery timer (Notes): at most 4 h, `told` = the arrival pop-up was shown
+        "delivery" => {
+            v.is_null()
+                || matches!((v["start"].as_f64(), v["end"].as_f64()), (Some(s), Some(e)) if s > 0.0 && e > s && e - s <= 4.0 * 3600e3 + 3600e3)
+                    && v["told"].is_boolean()
+                    && v.as_object().is_some_and(|o| o.len() == 3)
+        }
         "valoRiotId" => v.as_str().is_some_and(|s| {
             s.is_empty()
                 || s.split_once('#').is_some_and(|(n, t)| {
