@@ -14,6 +14,8 @@ Why things are the way they are. Read before "simplifying" something.
   as CSS animations they made the screen redraw at its refresh rate (+2 % CPU).
 - PC stats (CPU/GPU…) are only collected while shown (PC page open, or pinned to the closed bar).
 - The Twitch live ticker rolls one stat every 3 s; continuous scrolling was avoided for CPU.
+- Long song names (0.14.1, the user's request): they scroll **once** per song in the closed bar, then
+  keep their "…" — not a never-ending marquee (it would redraw the screen the whole time).
 
 - Appearance (0.8.0): the light theme is a set of CSS tokens redefined on `body[data-theme="light"]`
   (`--bg`, `--fg` as "r, g, b" for `rgba(var(--fg), a)` overlays, `--eye`, `--good`…): use the

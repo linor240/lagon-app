@@ -138,6 +138,10 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   `sendSizes` adds both rows); Notes: strip `.nt-dlv` (+5 min, stop). The bike (`--p`) moves every
   15 s only while shown; one timer to the arrival pop-up (held while paused / open / focus mode);
   cleared 10 min after the time.
+- **Long song names** (`marqueeCheck`, before `updateClock`, 0.14.1): at each new song, if "title · artist"
+  doesn't fit the closed bar, `.ct-in` (span inside `.c-text`) slides once with one CSS transition
+  (~30 px/s), then fades back with its "…". Measured when it starts (the bar may still be growing).
+  Stopped by `syncStats` if the bar opens / a pop-up / pause; a lyric line replacing the text stops it.
 - **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
   (Inconnu 0, Repéré 1 day, Fiché 1 week, Recherché 1 month, Ennemi public 3 months, Intouchable 6 months,
   Légende 1 year), original SVG badges built by `badge(i)` (class `rb rN`), one-off animations under

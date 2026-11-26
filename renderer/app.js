@@ -13,6 +13,9 @@ let art = '';
 let lyrics = null;      // { key, synced: [{t,text}], plain, instrumental }
 let lyricIdx = -2;
 let compactLine = null;
+let marqueeSong = null;  // the song whose name already got (or is waiting for) its one scroll
+let marqueeFor = null;   // the closed bar's text still to scroll once (null: nothing to do)
+let marqueeTimers = [];  // the running scroll's steps
 let hovering = false;
 let peekTimer = null;
 let settingsLoaded = false; // the saved settings arrived (until then the page uses its defaults)
@@ -178,6 +181,7 @@ function syncStats() {
   syncUsage();
   if (game) game.sync();
   if (notesUi) notesUi.sync();
+  if (marqueeTimers.length && !marqueeShown()) marqueeStop(); else marqueeCheck();
   if (rankUi) rankUi.sync();
   const fpsPinned = !!(settings.fpsCounter && settings.barFps) && !settings.focusMode && !paused;
   const fpsWant = !!settings.fpsCounter && !paused && ((island.classList.contains('open') && page === 'pc') || fpsPinned);
@@ -329,12 +333,59 @@ function updateLyrics(pos) {
   if (line !== compactLine) {
     compactLine = line;
     el.cText.classList.add('swap');
+    // a new song: its name scrolls once if it doesn't fit (see marqueeCheck)
+    const song = trackKey(state);
+    if (song !== marqueeSong) { marqueeSong = song; marqueeFor = hasLine ? null : line; }
     setTimeout(() => {
-      el.cText.textContent = line;
+      marqueeStop();
+      const inner = document.createElement('span');
+      inner.className = 'ct-in';
+      inner.textContent = line;
+      el.cText.replaceChildren(inner);
       el.cText.classList.toggle('lyric', !!hasLine); // lyric lines use the lyrics font
       el.cText.classList.remove('swap');
+      marqueeCheck();
     }, 120);
   }
+}
+
+// ---------- long song names scroll once (closed bar) ----------
+// When a song starts and "title · artist" doesn't fit, it slides slowly to its end, waits, then comes
+// back with its "…". Once per song, only while the closed bar shows it (one CSS transition: nothing
+// runs the rest of the time). Stopped if the bar opens, a pop-up shows or a lyric line replaces it.
+function marqueeShown() { // a function (hoisted): syncStats runs before this line on load
+  return !paused && !settings.focusMode && !island.classList.contains('open')
+    && !island.classList.contains('osd') && !island.classList.contains('idle');
+}
+function marqueeStop() {
+  marqueeTimers.forEach(clearTimeout);
+  marqueeTimers = [];
+  el.cText.classList.remove('marquee');
+  const inner = el.cText.firstElementChild;
+  if (inner) { inner.style.transition = 'none'; inner.style.transform = ''; }
+}
+function marqueeCheck() {
+  if (!marqueeFor || marqueeTimers.length || compactLine !== marqueeFor || !marqueeShown()) return;
+  const inner = el.cText.firstElementChild;
+  if (!inner || !el.cText.clientWidth) return; // not laid out yet
+  marqueeFor = null;
+  const step = (ms, fn) => marqueeTimers.push(setTimeout(fn, ms));
+  // measured when it starts, not now: the bar may still be growing (idle -> music) at this moment
+  step(900, () => {
+    const r = document.createRange();
+    r.selectNodeContents(inner);
+    const full = r.getBoundingClientRect().width; // the whole text, even the part hidden by "…"
+    const box = el.cText.clientWidth;
+    if (!marqueeShown() || full <= box + 1) { marqueeStop(); return; } // fits: nothing to scroll
+    const dist = Math.ceil(full - box + 12);
+    const dur = Math.max(2.5, dist / 30); // ~30 px a second, easy to read
+    el.cText.classList.add('marquee');
+    void inner.offsetWidth; // start the transition from 0
+    inner.style.transition = `transform ${dur}s linear`;
+    inner.style.transform = `translateX(${-dist}px)`;
+    step(dur * 1000 + 1400, () => el.cText.classList.add('swap')); // fade out at the end…
+    step(dur * 1000 + 1700, () => { marqueeStop(); el.cText.classList.remove('swap'); }); // …back at the start
+  });
 }
 
 function updateClock() {
@@ -671,6 +722,7 @@ function hideOsd() {
   island.classList.remove('osd', 'osd-text', 'osd-wrap');
   clearTimeout(calmTimer);
   calmTimer = setTimeout(() => island.classList.remove('calm'), 500); // back to the usual size softly too
+  setTimeout(marqueeCheck, 450); // a song name waiting for its scroll (the bar is back to its size)
 }
 
 const volumeHud = () => ({

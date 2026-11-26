@@ -97,6 +97,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
+| Titre de la musique trop long : il défile une fois au début du morceau (0.14.1) | ✅ fait, installé sur ton PC | seulement s'il ne rentre pas ; revient ensuite à « … » |
 | Rang d'ancienneté (idée : icônes « profil criminel » de GTA 6) | ✅ fait, installé sur ton PC | 7 badges dessinés pour Lagon : Inconnu, Repéré (1 jour), Fiché (1 semaine), Recherché (1 mois), Ennemi public (3 mois), Intouchable (6 mois), Légende (1 an) ; Réglages › Général › Ton rang ; badge à la place du petit visage (Apparence › Petit visage › Rang) ; petite animation propre à chaque badge ; pop-up à chaque nouveau rang |
 
 ## Autres idées proposées (pas encore dans un lot)

@@ -175,6 +175,9 @@ body[data-attach="floating"] #island.focus:not(.open) { border-radius: 6px; }
   transition: opacity 0.25s var(--ease);
 }
 .c-text.swap { opacity: 0; }
+/* a long song name scrolling once (marqueeCheck): no "…" meanwhile, soft edges */
+.c-text.marquee { text-overflow: clip; mask-image: linear-gradient(90deg, transparent, #000 6px, #000 calc(100% - 10px), transparent); }
+.c-text.marquee .ct-in { display: inline-block; will-change: transform; }
 
 .c-clock {
   display: none;
