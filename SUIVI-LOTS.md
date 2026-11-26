@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.11.1**.
+Dernière version publiée : **0.12.1**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -88,8 +88,8 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Notes rapides + calendrier | ✅ installé sur ton PC (26/11/2026), pas encore publié |
-| Ctrl+Alt+N cassait la barre (plus d'heure, plus de bonhomme, barre décalée) (0.12.1) | ✅ corrigé, installé et vérifié par toi | le curseur placé dans le champ faisait défiler toute la barre | onglet Notes (calendrier) ; Ctrl+Alt+N en jeu : écrire, Entrée, retour au jeu ; « demain 20h », « vendredi », « le 12 », « 12/12 » placent la note dans le calendrier ; rappel en pop-up le jour même / à l'heure |
+| Notes rapides + calendrier | 🚀 publié le 26/11/2026 (0.12.1) |
+| Ctrl+Alt+N cassait la barre (plus d'heure, plus de bonhomme, barre décalée) (0.12.1) | 🚀 publié le 26/11/2026 | le curseur placé dans le champ faisait défiler toute la barre | onglet Notes (calendrier) ; Ctrl+Alt+N en jeu : écrire, Entrée, retour au jeu ; « demain 20h », « vendredi », « le 12 », « 12/12 » placent la note dans le calendrier ; rappel en pop-up le jour même / à l'heure |
 
 ## Autres idées proposées (pas encore dans un lot)
 
