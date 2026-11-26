@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.12.1**.
+Dernière version publiée : **0.13.2**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -89,8 +89,8 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Élément | État | Notes |
 |---|---|---|
 | Notes rapides + calendrier | 🚀 publié le 26/11/2026 (0.12.1) |
-| Minuteur de livraison (Uber Eats…) avec un petit vélo (0.13.0) | ✅ fait, installé sur ton PC | « livraison 25 min » ou « uber 20h40 » dans Notes (ou Ctrl+Alt+N en jeu) ; le vélo roule sous la barre fermée ; pop-up « Ta livraison est censée être arrivée » à l'heure ; +5 min si le livreur a du retard |
-| La barre se refermait à chaque touche en écrivant une note (0.12.2) | ✅ corrigé, installé sur ton PC | Windows cache la souris pendant la frappe, Lagon croyait qu'un jeu l'avait prise |
+| Minuteur de livraison (Uber Eats…) avec un petit vélo, plus petit et animé à l'arrivée (0.13.2) | 🚀 publié le 26/11/2026 | « livraison 25 min » ou « uber 20h40 » dans Notes (ou Ctrl+Alt+N en jeu) ; le vélo roule sous la barre fermée ; pop-up « Ta livraison est censée être arrivée » à l'heure ; +5 min si le livreur a du retard |
+| La barre se refermait à chaque touche en écrivant une note (0.12.2) | 🚀 publié le 26/11/2026 (dans la 0.13.2) | Windows cache la souris pendant la frappe, Lagon croyait qu'un jeu l'avait prise |
 | Ctrl+Alt+N cassait la barre (plus d'heure, plus de bonhomme, barre décalée) (0.12.1) | 🚀 publié le 26/11/2026 | le curseur placé dans le champ faisait défiler toute la barre | onglet Notes (calendrier) ; Ctrl+Alt+N en jeu : écrire, Entrée, retour au jeu ; « demain 20h », « vendredi », « le 12 », « 12/12 » placent la note dans le calendrier ; rappel en pop-up le jour même / à l'heure |
 
 ## Autres idées proposées (pas encore dans un lot)
