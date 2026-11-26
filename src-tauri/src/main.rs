@@ -919,8 +919,102 @@ fn clip_now(app: &AppHandle) {
     }
     let (keys, _) = nvidia_clip_keys();
     let label = keys_label(&keys);
+    let before = newest_clip().map(|c| c.1); // the clip that was already there
     thread::spawn(move || win32::press_keys(&keys));
     emit(app, "clip:sent", json!({ "keys": label }));
+    watch_clip(app.clone(), before);
+}
+
+/// Where NVIDIA saves its clips: DefaultPathW in its settings (UTF-16), else Videos\NVIDIA.
+fn nvidia_clip_dir() -> Option<std::path::PathBuf> {
+    let from_reg = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS")
+        .ok()
+        .and_then(|k| k.get_raw_value("DefaultPathW").ok())
+        .map(|v| {
+            let w: Vec<u16> = v.bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|&c| c != 0).collect();
+            String::from_utf16_lossy(&w)
+        })
+        .filter(|s| !s.is_empty())
+        .map(std::path::PathBuf::from);
+    from_reg
+        .or_else(|| std::env::var_os("USERPROFILE").map(|h| std::path::PathBuf::from(h).join("Videos").join("NVIDIA")))
+        .filter(|d| d.is_dir())
+}
+
+/// The newest .mp4 in NVIDIA's folder or one level below (one folder per game): (path, modified, size).
+fn newest_clip() -> Option<(std::path::PathBuf, std::time::SystemTime, u64)> {
+    let dir = nvidia_clip_dir()?;
+    let mut best: Option<(std::path::PathBuf, std::time::SystemTime, u64)> = None;
+    let mut look = |d: &std::path::Path| {
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            let p = e.path();
+            let is_mp4 = p.extension().is_some_and(|x| x.eq_ignore_ascii_case("mp4"));
+            if !is_mp4 {
+                continue;
+            }
+            if let Ok(m) = e.metadata() {
+                let t = m.modified().unwrap_or(std::time::UNIX_EPOCH);
+                if best.as_ref().map_or(true, |b| t > b.1) {
+                    best = Some((p, t, m.len()));
+                }
+            }
+        }
+    };
+    look(&dir);
+    for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+        if e.file_type().is_ok_and(|t| t.is_dir()) {
+            look(&e.path());
+        }
+    }
+    best
+}
+
+/// What the page shows of a clip (the path stays here: the page asks to open "the last clip").
+fn clip_value(c: &(std::path::PathBuf, std::time::SystemTime, u64)) -> Value {
+    let at = c.1.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
+    let game = c.0.parent().and_then(|p| p.file_name()).map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let name = c.0.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    json!({ "game": game, "name": name, "at": at, "size": c.2 })
+}
+
+/// After the keys: waits (up to 15 s) for NVIDIA's new file, then "clip:saved", else "clip:failed".
+fn watch_clip(app: AppHandle, before: Option<std::time::SystemTime>) {
+    thread::spawn(move || {
+        let start = Instant::now();
+        let mut last_size: Option<u64> = None;
+        while start.elapsed() < Duration::from_secs(15) {
+            thread::sleep(Duration::from_millis(700));
+            let Some(c) = newest_clip() else { continue };
+            if before.is_some_and(|b| c.1 <= b) {
+                continue; // still the previous clip
+            }
+            if c.2 > 0 && last_size == Some(c.2) {
+                emit(&app, "clip:saved", clip_value(&c)); // written and no longer growing
+                return;
+            }
+            last_size = Some(c.2);
+        }
+        emit(&app, "clip:failed", json!({ "folder": nvidia_clip_dir().is_some() }));
+    });
+}
+
+#[tauri::command]
+async fn clip_last() -> Value {
+    newest_clip().map(|c| clip_value(&c)).unwrap_or(Value::Null)
+}
+
+/// "Regarder" plays the last clip with the default player, "Dossier" shows it in the Explorer.
+#[tauri::command]
+async fn clip_open(what: String) {
+    let Some((path, ..)) = newest_clip() else { return };
+    let mut cmd = std::process::Command::new("explorer.exe");
+    if what == "folder" {
+        cmd.arg(format!("/select,{}", path.display()));
+    } else {
+        cmd.arg(&path);
+    }
+    let _ = cmd.spawn();
 }
 
 #[tauri::command]
@@ -2662,7 +2756,9 @@ fn main() {
             notes_save,
             note_quick_end,
             voice_state,
-            clip_test
+            clip_test,
+            clip_last,
+            clip_open
         ])
         .setup(move |app| {
             let handle = app.handle().clone();

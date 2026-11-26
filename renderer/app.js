@@ -3194,10 +3194,39 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
   }
   window.lagon.onVoice((v) => { if (v) { voice = v; render(); } });
   window.lagon.onVoiceHeard((h) => { if (h) { heard = { ...h, at: Date.now() }; render(); } });
-  window.lagon.onClip((c) => {
+  // the keys were pressed: wait for NVIDIA's file before saying anything (clip:saved / clip:failed)
+  const OK_ICON = svg('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.2 9.5"/>');
+  const fmtSize = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')} Go` : `${Math.max(1, Math.round(b / 1e6))} Mo`);
+  const fmtWhen = (ms) => {
+    const d = new Date(ms);
+    const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === new Date().toDateString() ? `aujourd’hui à ${hm}` : `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${hm}`;
+  };
+  let last = null;
+  const lastBox = $('.vc-last');
+  $('.vc-ic').innerHTML = CLIP_ICON; // the app's own icon
+  function renderLast() {
+    lastBox.hidden = !last;
+    if (!last) return;
+    $('.vc-game').textContent = `Dernier clip : ${last.game || 'NVIDIA'}`;
+    $('.vc-meta').textContent = `${fmtWhen(last.at)} · ${fmtSize(last.size)}`;
+  }
+  function loadLast() { Promise.resolve(window.lagon.clipLast && window.lagon.clipLast()).then((c) => { last = c || null; renderLast(); }); }
+  window.lagon.onClipSaved((c) => {
     if (!c) return;
-    showHud({ kind: 'clip', icon: CLIP_ICON, title: 'Clip !', sub: `${c.keys} envoyé à NVIDIA` }, 1800);
+    last = c;
+    renderLast();
+    showHud({ kind: 'clip', icon: OK_ICON, tone: 'ok', title: 'Clip enregistré', sub: `${c.game || 'NVIDIA'} · ${fmtSize(c.size)}` }, 2600);
   });
+  window.lagon.onClipFailed((f) => {
+    showHud({ kind: 'clip', icon: CLIP_ICON, title: 'Le clip n’a pas été enregistré',
+      sub: f && f.folder === false ? 'Dossier des clips NVIDIA introuvable' : 'Vérifie que la relecture instantanée de NVIDIA est activée' }, 5000);
+  });
+  $('.vc-play').addEventListener('click', () => window.lagon.clipOpen('play'));
+  $('.vc-folder').addEventListener('click', () => window.lagon.clipOpen('folder'));
+  // the newest clip again each time the settings open (clips made by hand count too)
+  $('.gear').addEventListener('click', () => setTimeout(() => { if (page === 'settings') loadLast(); }, 50));
+  loadLast();
   window.lagon.onSettings(() => render());
   $('.vc-test').addEventListener('click', () => window.lagon.clipTest());
   Promise.resolve(window.lagon.voiceState && window.lagon.voiceState()).then((v) => { if (v) voice = v; render(); });

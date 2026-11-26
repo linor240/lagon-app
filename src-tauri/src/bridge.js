@@ -79,6 +79,10 @@
     onVoice: on('voice:state'),
     onVoiceHeard: on('voice:heard'),
     onClip: on('clip:sent'),
+    onClipSaved: on('clip:saved'),
+    onClipFailed: on('clip:failed'),
+    clipLast: () => invoke('clip_last'),
+    clipOpen: (what) => invoke('clip_open', { what }),
   };
 
   // Once the page has registered its listeners, ask for the current state (track, volume…),
