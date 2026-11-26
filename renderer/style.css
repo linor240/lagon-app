@@ -1206,3 +1206,21 @@ svg.dcv .cut { stroke: currentColor; stroke-width: 2.4; }
 .dv-stop { flex: none; width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: var(--faint); }
 .dv-stop:hover { background: rgba(var(--fg), 0.12); color: var(--bad); }
 .dv-stop svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+
+/* arrival in the closed bar: the line sweeps into the house, the bike drops in, the house slides
+   towards the middle and "Arrivée ?" appears next to it (one-off transitions, nothing loops) */
+.dlv .dv-line { transform-origin: right center; transition: transform 0.45s var(--ease), opacity 0.45s var(--ease); }
+.dlv .dv-bike { transition: left 1s linear, transform 0.4s var(--ease), opacity 0.35s var(--ease); }
+.dlv .dv-home { transition: right 0.6s var(--spring) 0.3s, color 0.3s var(--ease); }
+.dv-arrive {
+  position: absolute; left: calc(50% - 20px); top: 0; line-height: 14px;
+  font-size: 11.5px; font-weight: 600; color: var(--good); white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translateX(-8px);
+  transition: opacity 0.35s var(--ease) 0.55s, transform 0.5s var(--spring) 0.55s;
+}
+.dlv .dv-left { max-width: 64px; overflow: hidden; white-space: nowrap; transition: max-width 0.45s var(--ease), opacity 0.25s var(--ease), margin 0.45s var(--ease); }
+.dlv.done .dv-line { transform: scaleX(0); opacity: 0; }
+.dlv.done .dv-bike { transform: translateX(10px) scale(0.4); opacity: 0; }
+.dlv.done .dv-home { right: calc(50% + 24px); }
+.dlv.done .dv-arrive { opacity: 1; transform: none; }
+.dlv.done .dv-left { max-width: 0; opacity: 0; margin-left: -8px; }
