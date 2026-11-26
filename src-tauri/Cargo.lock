@@ -2109,7 +2109,7 @@ dependencies = [
 
 [[package]]
 name = "lagon"
-version = "0.15.2"
+version = "0.15.3"
 dependencies = [
  "chrono",
  "regex",

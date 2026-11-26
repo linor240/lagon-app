@@ -3212,13 +3212,21 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     $('.vc-meta').textContent = `${fmtWhen(last.at)} · ${fmtSize(last.size)}`;
   }
   function loadLast() { Promise.resolve(window.lagon.clipLast && window.lagon.clipLast()).then((c) => { last = c || null; renderLast(); }); }
+  // the result also written in the settings: pop-ups only show on the closed bar (a test made from
+  // the settings, card open, showed nothing at all)
+  const resultEl = $('.vc-result');
+  const at = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function result(text, tone) { resultEl.textContent = text; resultEl.className = 'f-hint vc-result' + (tone ? ' ' + tone : ''); }
+  window.lagon.onClip((c) => { if (c) result(`${at()} : ${c.keys} envoyé à NVIDIA, j’attends le fichier du clip…`); });
   window.lagon.onClipSaved((c) => {
     if (!c) return;
     last = c;
     renderLast();
+    result(`${at()} : clip enregistré par NVIDIA (${fmtSize(c.size)}).`, 'ok');
     showHud({ kind: 'clip', icon: OK_ICON, tone: 'ok', title: 'Clip enregistré', sub: `${c.game || 'NVIDIA'} · ${fmtSize(c.size)}` }, 2600);
   });
   window.lagon.onClipFailed((f) => {
+    result(`${at()} : NVIDIA n’a créé aucun clip. Sa relecture instantanée tourne-t-elle ? (sur le bureau, NVIDIA n’enregistre souvent rien : essaie en jeu)`, 'bad');
     showHud({ kind: 'clip', icon: CLIP_ICON, title: 'Le clip n’a pas été enregistré',
       sub: f && f.folder === false ? 'Dossier des clips NVIDIA introuvable' : 'Vérifie que la relecture instantanée de NVIDIA est activée' }, 5000);
   });

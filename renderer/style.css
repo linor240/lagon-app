@@ -1300,6 +1300,9 @@ svg.rb * { transform-box: fill-box; transform-origin: center; }
 /* ---------- voice clip: the last NVIDIA clip (Settings > Shortcuts) ---------- */
 .vc-last { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(var(--fg), 0.06); }
 .vc-last[hidden] { display: none; }
+.vc-result:empty { display: none; }
+.vc-result.ok { color: var(--good); }
+.vc-result.bad { color: var(--bad); }
 .vc-ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: rgba(var(--fg), 0.08); color: var(--good); }
 .vc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .vc-game { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
