@@ -1267,16 +1267,22 @@ svg.rb * { transform-box: fill-box; transform-origin: center; }
 .rk-step.now span { color: var(--text); }
 
 /* each badge's own one-off animation (.play, ~1.4 s) */
-/* every rank moves the same way (the letter pops, a glint crosses it) with a glow of its colour;
-   S also shifts its holographic colours */
-.rb.play .lt { animation: rb-pop 0.9s var(--spring); }
-.rb.play .gl { animation: rb-glint 1s var(--ease) 0.15s; }
-.rb.play.r1 { animation: rb-glow-silver 1.3s var(--ease); }
-.rb.play.r2 { animation: rb-glow-violet 1.3s var(--ease); }
-.rb.play.r3 { animation: rb-glow-gold 1.3s var(--ease); }
-.rb.play.r4 { animation: rb-glow-ice 1.3s var(--ease); }
-.rb.play.r5 { animation: rb-glow-red 1.3s var(--ease); }
-.rb.play.r6 { animation: rb-holo 1.4s var(--ease); }
+/* the star: its body pops, its sparkles twinkle, then each step its own touch (rays turn, the halo
+   breathes, the ring shines, the burst flares, the black hole's disk shifts colours) */
+.rb.play .bd { animation: rb-pop 0.9s var(--spring); }
+.rb.play .sk { animation: rb-twinkle 1.3s var(--ease); }
+.rb.play.r1 .ry { animation: rb-turn 1.3s var(--ease); }
+.rb.play.r2 .hl { animation: rb-breathe 1.3s var(--ease); }
+.rb.play.r3, .rb.play.r4 { animation: rb-glow-ice 1.3s var(--ease); }
+.rb.play.r4 { animation-name: rb-glow-violet; }
+.rb.play.r5 .bu { animation: rb-flare 1.2s var(--spring); }
+.rb.play.r5 { animation: rb-glow-pink 1.3s var(--ease); }
+.rb.play.r6 { animation: rb-holo 1.6s var(--ease); }
+@keyframes rb-twinkle { 0%, 100% { opacity: 1; } 25% { opacity: 0.15; } 50% { opacity: 1; } 70% { opacity: 0.35; } } /* in place: one path holds every sparkle */
+@keyframes rb-turn { 0% { transform: rotate(0); } 100% { transform: rotate(45deg); } }
+@keyframes rb-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.4; } }
+@keyframes rb-flare { 0%, 100% { transform: scale(1) rotate(0); } 40% { transform: scale(1.18) rotate(12deg); } }
+@keyframes rb-glow-pink { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 3px #ff5fa2); } }
 @keyframes rb-glint { 0%, 100% { opacity: 0; } 35% { opacity: 0.7; } }
 @keyframes rb-glow-silver { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 3px #dfe6f2); } }
 @keyframes rb-glow-violet { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 3px #b47dff); } }

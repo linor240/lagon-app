@@ -3045,47 +3045,82 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
 // badge replaces it (faceStyle "rank"), on hover in the settings, in the rank-up pop-up. Nothing loops.
 (() => {
   const DAY = 864e5;
-  // "rarities" (the user's idea after trading-card rarity stamps): words of our own, drawings of our own
-  // (no card game's logo; "VMAX" was left out: a trademark)
+  // A star that grows up (the user's idea, 0.17.0): one minimalist look (flat bold shapes, a tilted orbit
+  // ring, four-point sparkles, like the reference picture), colours richer at each step.
   const RANKS = [
-    { name: 'Basique', at: 0, label: 'dès le départ' },
-    { name: 'X', at: DAY, label: '1 jour' },
-    { name: 'Méga X', at: 7 * DAY, label: '1 semaine' },
-    { name: 'Turbo', at: 30 * DAY, label: '1 mois' },
-    { name: 'Ultra', at: 91 * DAY, label: '3 mois' },
-    { name: 'MAX', at: 182 * DAY, label: '6 mois' },
-    { name: 'Secrète', at: 365 * DAY, label: '1 an' },
+    { name: 'Étoile naissante', at: 0, label: 'dès le départ' },
+    { name: 'Soleil', at: DAY, label: '1 jour' },
+    { name: 'Étoile blanche', at: 7 * DAY, label: '1 semaine' },
+    { name: 'Géante bleue', at: 30 * DAY, label: '1 mois' },
+    { name: 'Supergéante', at: 91 * DAY, label: '3 mois' },
+    { name: 'Supernova', at: 182 * DAY, label: '6 mois' },
+    { name: 'Trou noir', at: 365 * DAY, label: '1 an' },
   ];
-  const XPATH = 'M5 4.5h4.2L12 8.7l2.8-4.2H19l-4.9 7.5L19 19.5h-4.2L12 15.3l-2.8 4.2H5l4.9-7.5Z';
-  // One look for every rank (the user's pick: the metal X): a thick letter, a light-to-dark gradient,
-  // a dark outline and a white glint (.gl) for the animation. Only the letters and the colours change.
-  const GRAD = [
-    ['#b9bec7', '#7c828c', '#4a4f58', '#2c3036'], // B: dull stone
-    ['#ffffff', '#b9c1cf', '#7d8696', '#4e5663'], // X: metal (kept as it was)
-    ['#f3e8ff', '#b47dff', '#6a2fd6', '#34126f'], // MX: violet
-    ['#fff6c8', '#ffd24a', '#c78a00', '#5e3e00'], // T: gold
-    ['#ecfcff', '#74dcff', '#1f8fd6', '#0b4670'], // U: ice blue
-    ['#ffe0e0', '#ff4b4b', '#b3121f', '#55050f'], // MAX: red
-    null, // S: holographic (its own rainbow)
-  ];
-  const stops = (c) => `<stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/>`;
-  const HOLO = '<stop offset="0" stop-color="#ff7ad9"/><stop offset=".28" stop-color="#ffd66b"/><stop offset=".52" stop-color="#6bffb8"/><stop offset=".76" stop-color="#6bc8ff"/><stop offset="1" stop-color="#b18cff"/>';
-  const FONT = `font-family="Bahnschrift, 'Segoe UI', sans-serif" font-weight="700" text-anchor="middle"`;
-  function letters(i, txt, size, y, spacing = 0) {
-    const c = GRAD[i];
-    const grad = `<defs><linearGradient id="rg${i}" x1="0" y1="0" x2=".35" y2="1">${c ? stops(c) : HOLO}</linearGradient></defs>`;
-    const t = (extra) => `<text x="12" y="${y}" font-size="${size}" letter-spacing="${spacing}" ${FONT} ${extra}>${txt}</text>`;
-    return grad + `<g class="lt">${t(`fill="url(#rg${i})" stroke="${c ? c[3] : '#3d2a6b'}" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"`)}${t('class="gl" fill="#fff" opacity="0"')}</g>`;
-  }
+  // four-point sparkle (concave sides)
+  const spark = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
+  const sparks = (fill, list) => `<path class="sk" d="${list.map((v) => spark(...v)).join('')}" fill="${fill}"/>`;
+  // the orbit ring, tilted 15°: its back half is drawn before the star, its front half after
+  const RING_BACK = 'M1.86 14.72A10.5 2.7 -15 0 1 22.14 9.28';
+  const RING_FRONT = 'M1.86 14.72A10.5 2.7 -15 0 0 22.14 9.28';
+  const grad = (id, stops, radial) => radial
+    ? `<radialGradient id="${id}" cx=".38" cy=".34" r=".75">${stops}</radialGradient>`
+    : `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient>`;
+  const st = (...c) => c.map((col, i) => `<stop offset="${(i / (c.length - 1)).toFixed(2)}" stop-color="${col}"/>`).join('');
+  const body = (r, fill) => `<circle class="bd" cx="12" cy="12" r="${r}" fill="${fill}" stroke="#000" stroke-opacity=".12" stroke-width=".5"/>`;
+  // eight short rays around the sun (a group: it turns in the animation)
+  const rays = (r1, r2, col, w) => {
+    let d = '';
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      d += `M${(12 + r1 * Math.cos(a)).toFixed(2)} ${(12 + r1 * Math.sin(a)).toFixed(2)}L${(12 + r2 * Math.cos(a)).toFixed(2)} ${(12 + r2 * Math.sin(a)).toFixed(2)}`;
+    }
+    return `<path class="ry" d="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  };
+  // the supernova's burst: a sharp eight-point star
+  const burst = (() => {
+    let d = '';
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8 - Math.PI / 2;
+      const r = k % 2 ? 4.2 : 10.6;
+      d += `${k ? 'L' : 'M'}${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`;
+    }
+    return d + 'Z';
+  })();
   const ART = [
-    letters(0, 'B', 20, 19.6),
-    `<defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1">${stops(GRAD[1])}</linearGradient></defs>`
-      + `<g class="lt"><path d="${XPATH}" fill="url(#rg1)" stroke="${GRAD[1][3]}" stroke-width=".9" stroke-linejoin="round"/><path class="gl" d="${XPATH}" fill="#fff" opacity="0"/></g>`,
-    letters(2, 'MX', 16.5, 18.2, -0.7),
-    letters(3, 'T', 20, 19.6),
-    letters(4, 'U', 20, 19.6),
-    letters(5, 'MAX', 12.4, 16.6, -0.5),
-    letters(6, 'S', 20, 19.6),
+    // 0 Étoile naissante: a small pale sun
+    `<defs>${grad('rg0', st('#ffd9b0', '#e8925a', '#a8522a'), true)}</defs>`
+      + body(4.6, 'url(#rg0)') + sparks('#e8b48f', [[18.6, 6.2, 1.6]]),
+    // 1 Soleil: golden, with its rays
+    `<defs>${grad('rg1', st('#fff7c9', '#ffc93a', '#f08a00'), true)}</defs>`
+      + rays(7.2, 9.6, '#ffc93a', 1.5) + body(5.6, 'url(#rg1)') + sparks('#ffe08a', [[19.6, 4.6, 1.7]]),
+    // 2 Étoile blanche: white-hot, a halo
+    `<defs>${grad('rg2', st('#ffffff', '#fff4dc', '#ffd9a0'), true)}</defs>`
+      + `<circle class="hl" cx="12" cy="12" r="8.6" fill="none" stroke="#ffe2a3" stroke-opacity=".75" stroke-width=".8"/>`
+      + body(6, 'url(#rg2)') + sparks('#fff6e0', [[19.8, 4.4, 1.8], [4.4, 19.4, 1.3]]),
+    // 3 Géante bleue: blue, its first orbit ring
+    `<defs>${grad('rg3', st('#eaf6ff', '#5cb4ff', '#1f5fd6'), true)}</defs>`
+      + `<path d="${RING_BACK}" fill="none" stroke="#9fd2ff" stroke-width="1.2" stroke-linecap="round"/>`
+      + body(6.2, 'url(#rg3)')
+      + `<path class="rn" d="${RING_FRONT}" fill="none" stroke="#9fd2ff" stroke-width="1.2" stroke-linecap="round"/>`
+      + sparks('#cfe9ff', [[20, 4.4, 1.8], [4, 19.6, 1.4]]),
+    // 4 Supergéante: violet, a thicker shining ring
+    `<defs>${grad('rg4', st('#f1ebff', '#9a78ff', '#4a26c9'), true)}${grad('rg4r', st('#ffffff', '#c9b6ff', '#7f5cff'))}</defs>`
+      + `<path d="${RING_BACK}" fill="none" stroke="url(#rg4r)" stroke-width="1.8" stroke-linecap="round"/>`
+      + body(6.4, 'url(#rg4)')
+      + `<path class="rn" d="${RING_FRONT}" fill="none" stroke="url(#rg4r)" stroke-width="1.8" stroke-linecap="round"/>`
+      + sparks('#e4dbff', [[20.2, 4.2, 1.9], [4, 19.8, 1.5], [18.6, 19.6, 1.1]]),
+    // 5 Supernova: a magenta and gold burst around a white core
+    `<defs>${grad('rg5', st('#fff2b0', '#ff5fa2', '#8b1fd6'))}${grad('rg5c', st('#ffffff', '#ffe7f3', '#ffb3d6'), true)}</defs>`
+      + `<path class="bu" d="${burst}" fill="url(#rg5)" stroke-linejoin="round"/>`
+      + `<circle class="bd" cx="12" cy="12" r="3.6" fill="url(#rg5c)"/>`
+      + sparks('#ffd2ea', [[20.6, 4.2, 1.6], [3.6, 19.8, 1.4], [20.2, 19.4, 1.1]]),
+    // 6 Trou noir: a black sphere, a golden iridescent disk, a thin light ring
+    `<defs>${grad('rg6', st('#ffe08a', '#ff8ad0', '#7ad8ff', '#ffd25e'))}</defs>`
+      + `<path d="${RING_BACK}" fill="none" stroke="url(#rg6)" stroke-width="2.2" stroke-linecap="round"/>`
+      + `<circle cx="12" cy="12" r="6.4" fill="none" stroke="#ffe7a8" stroke-opacity=".8" stroke-width=".7"/>`
+      + body(5.7, '#07070b')
+      + `<path class="rn" d="${RING_FRONT}" fill="none" stroke="url(#rg6)" stroke-width="2.2" stroke-linecap="round"/>`
+      + sparks('#ffe7a8', [[20.4, 4, 1.9], [3.8, 20, 1.5], [19.4, 20, 1.1]]),
   ];
   // gradient ids made unique per drawing: a url(#id) would otherwise pick the first copy in the page,
   // and a copy inside something hidden (the face's badge) draws nothing (the Secrète star came out empty)
