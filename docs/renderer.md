@@ -144,7 +144,8 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   Stopped by `syncStats` if the bar opens / a pop-up / pause; a lyric line replacing the text stops it.
   It plays again once each time the bar closes (`setOpen(false)`) and after a pop-up that cut it (0.14.2).
 - **Music progress colour** (`drawProgress`, called by `tick`, 0.14.2): `.c-prog` (top 36 px of the
-  closed bar, accent gradient) scaled with `scaleX(position / duration)` in half-pixel steps, **no
+  closed bar, accent gradient) scaled with `scaleX(position / duration)` at each tick (fifth-of-a-pixel steps, own layer
+  `will-change`, 0.14.3), **no
   transition** (a chained transition would redraw at the screen's refresh rate). `#island.prog-on`;
   setting `musicProgress`.
 - **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
