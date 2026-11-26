@@ -3057,41 +3057,36 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     { name: 'Secrète', at: 365 * DAY, label: '1 an' },
   ];
   const XPATH = 'M5 4.5h4.2L12 8.7l2.8-4.2H19l-4.9 7.5L19 19.5h-4.2L12 15.3l-2.8 4.2H5l4.9-7.5Z';
-  const STAR = 'M12 4.2l2.2 4.6 5 .7-3.6 3.5.9 5L12 15.6 7.5 18l.9-5-3.6-3.5 5-.7Z';
-  // each rank: gradients (ids carry the rank number), then the drawing; classes = parts moved by .play
-  const ART = [
-    // Basique: a plain grey card
-    `<rect class="cd" x="4.5" y="3.5" width="15" height="17" rx="3" fill="#3a3a42" stroke="#8b8b95" stroke-width="1.4"/><circle class="dot" cx="12" cy="12" r="2.8" fill="#a3a3ad"/>`,
-    // X: a metal X
-    `<defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#b9c1cf"/><stop offset="1" stop-color="#7d8696"/></linearGradient></defs>`
-      + `<path class="xx" d="${XPATH}" fill="url(#rg1)" stroke="#4e5663" stroke-width=".9" stroke-linejoin="round"/><path class="gl" d="${XPATH}" fill="#fff" opacity="0"/>`,
-    // Méga X: the X, red, in an energy seal
-    `<defs><linearGradient id="rg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0e6"/><stop offset="1" stop-color="#ff3d5a"/></linearGradient></defs>`
-      + `<circle cx="12" cy="12" r="10" fill="#2a0c12"/><circle class="ring" cx="12" cy="12" r="10" fill="none" stroke="#ff3d5a" stroke-width="1.5" stroke-dasharray="4.2 2"/>`
-      // the X drawn smaller here (a transform attribute would be moved by the CSS transform-origin of .rb parts)
-      + `<path class="xx" d="M7.24 6.9h2.86L12 9.76l1.9-2.86h2.86L13.43 12l3.33 5.1H13.9L12 14.24l-1.9 2.86H7.24L10.57 12Z" fill="url(#rg2)" stroke="#7a0d1e" stroke-width=".9" stroke-linejoin="round"/>`,
-    // Turbo: a slanted orange plate, speed lines
-    `<defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffcf6b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>`
-      + `<g class="sp" stroke="#ffb347" stroke-width="1.4" stroke-linecap="round"><path d="M.8 9.2h3.4M.4 12h2.6M.8 14.8h3"/></g>`
-      + `<g class="tb"><path d="M6.6 5.5h16l-2.4 13H4.2Z" fill="url(#rg3)" stroke="#8a3a00" stroke-width=".9" stroke-linejoin="round"/>`
-      + `<path d="M9.6 8h8.6l-.45 2.3h-3.1l-1.35 6.2H10.6l1.35-6.2H9.15Z" fill="#fff"/></g>`,
-    // Ultra: a holographic cut gem
-    `<defs><linearGradient id="rg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b7bff"/><stop offset=".5" stop-color="#3fd6ff"/><stop offset="1" stop-color="#ff6bdc"/></linearGradient></defs>`
-      + `<g class="gem"><path d="M12 2.8 20.5 9 12 21.2 3.5 9Z" fill="url(#rg4)" stroke="#e9e2ff" stroke-width="1" stroke-linejoin="round"/>`
-      + `<path d="M3.5 9h17M8 9l4 12.2L16 9M8 9l4-6.2L16 9" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"/></g>`,
-    // MAX: a red and gold plate
-    `<defs><linearGradient id="rg5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8273d"/><stop offset="1" stop-color="#7a0a18"/></linearGradient>`
-      + `<linearGradient id="rg5t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset="1" stop-color="#ffc83d"/></linearGradient></defs>`
-      + `<g class="mx"><rect x="1.2" y="5.6" width="21.6" height="12.8" rx="3" fill="url(#rg5)" stroke="#ffd76a" stroke-width="1.2"/>`
-      + `<text x="12" y="15.6" text-anchor="middle" font-size="9.4" font-weight="700" font-family="Bahnschrift, 'Segoe UI', sans-serif" fill="url(#rg5t)" stroke="#5a0610" stroke-width=".5" paint-order="stroke">MAX</text></g>`,
-    // Secrète: a gold star in a rainbow ring, sparkles
-    `<defs><linearGradient id="rg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffcf3d"/><stop offset="1" stop-color="#c98a00"/></linearGradient>`
-      + `<linearGradient id="rg6r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5c5c"/><stop offset=".25" stop-color="#ffd23d"/><stop offset=".5" stop-color="#4dff8f"/><stop offset=".75" stop-color="#3fb8ff"/><stop offset="1" stop-color="#c06bff"/></linearGradient></defs>`
-      + `<circle cx="12" cy="12" r="10.2" fill="#1d1606"/><circle class="rr" cx="12" cy="12" r="10.2" fill="none" stroke="url(#rg6r)" stroke-width="1.6"/>`
-      + `<path class="st" d="${STAR}" fill="url(#rg6)" stroke="#7a5200" stroke-width=".7" stroke-linejoin="round"/>`
-      + `<path class="sk" d="M18.6 4.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5Z M5.2 16.8l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4Z" fill="#fff"/>`,
+  // One look for every rank (the user's pick: the metal X): a thick letter, a light-to-dark gradient,
+  // a dark outline and a white glint (.gl) for the animation. Only the letters and the colours change.
+  const GRAD = [
+    ['#b9bec7', '#7c828c', '#4a4f58', '#2c3036'], // B: dull stone
+    ['#ffffff', '#b9c1cf', '#7d8696', '#4e5663'], // X: metal (kept as it was)
+    ['#f3e8ff', '#b47dff', '#6a2fd6', '#34126f'], // MX: violet
+    ['#fff6c8', '#ffd24a', '#c78a00', '#5e3e00'], // T: gold
+    ['#ecfcff', '#74dcff', '#1f8fd6', '#0b4670'], // U: ice blue
+    ['#ffe0e0', '#ff4b4b', '#b3121f', '#55050f'], // MAX: red
+    null, // S: holographic (its own rainbow)
   ];
-  // one SVG string per rank (the app's own drawing: safe for innerHTML)
+  const stops = (c) => `<stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/>`;
+  const HOLO = '<stop offset="0" stop-color="#ff7ad9"/><stop offset=".28" stop-color="#ffd66b"/><stop offset=".52" stop-color="#6bffb8"/><stop offset=".76" stop-color="#6bc8ff"/><stop offset="1" stop-color="#b18cff"/>';
+  const FONT = `font-family="Bahnschrift, 'Segoe UI', sans-serif" font-weight="700" text-anchor="middle"`;
+  function letters(i, txt, size, y, spacing = 0) {
+    const c = GRAD[i];
+    const grad = `<defs><linearGradient id="rg${i}" x1="0" y1="0" x2=".35" y2="1">${c ? stops(c) : HOLO}</linearGradient></defs>`;
+    const t = (extra) => `<text x="12" y="${y}" font-size="${size}" letter-spacing="${spacing}" ${FONT} ${extra}>${txt}</text>`;
+    return grad + `<g class="lt">${t(`fill="url(#rg${i})" stroke="${c ? c[3] : '#3d2a6b'}" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"`)}${t('class="gl" fill="#fff" opacity="0"')}</g>`;
+  }
+  const ART = [
+    letters(0, 'B', 20, 19.6),
+    `<defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1">${stops(GRAD[1])}</linearGradient></defs>`
+      + `<g class="lt"><path d="${XPATH}" fill="url(#rg1)" stroke="${GRAD[1][3]}" stroke-width=".9" stroke-linejoin="round"/><path class="gl" d="${XPATH}" fill="#fff" opacity="0"/></g>`,
+    letters(2, 'MX', 16.5, 18.2, -0.7),
+    letters(3, 'T', 20, 19.6),
+    letters(4, 'U', 20, 19.6),
+    letters(5, 'MAX', 12.4, 16.6, -0.5),
+    letters(6, 'S', 20, 19.6),
+  ];
   // gradient ids made unique per drawing: a url(#id) would otherwise pick the first copy in the page,
   // and a copy inside something hidden (the face's badge) draws nothing (the Secrète star came out empty)
   let uid = 0;
