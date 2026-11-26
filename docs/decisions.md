@@ -16,6 +16,8 @@ Why things are the way they are. Read before "simplifying" something.
 - The Twitch live ticker rolls one stat every 3 s; continuous scrolling was avoided for CPU.
 - Long song names (0.14.1, the user's request): they scroll **once** per song in the closed bar, then
   keep their "…" — not a never-ending marquee (it would redraw the screen the whole time).
+- Music progress colour: half-pixel steps (~2 a second). 8 a second on its own layer (0.14.3) looked the
+  same to the user: back to the lighter one (0.14.4).
 
 - Appearance (0.8.0): the light theme is a set of CSS tokens redefined on `body[data-theme="light"]`
   (`--bg`, `--fg` as "r, g, b" for `rgba(var(--fg), a)` overlays, `--eye`, `--good`…): use the

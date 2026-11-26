@@ -17,7 +17,7 @@ let marqueeSong = null;  // the song whose name already got (or is waiting for) 
 let marqueeFor = null;   // the closed bar's text still to scroll once (null: nothing to do)
 let marqueeTimers = [];  // the running scroll's steps
 let songLine = null;     // "title · artist" of the song playing (the closed bar's text when no lyric line)
-let progPx = -1;         // music progress colour in the closed bar: last width drawn (fifths of a pixel)
+let progPx = -1;         // music progress colour in the closed bar: last width drawn (half pixels)
 let hovering = false;
 let peekTimer = null;
 let settingsLoaded = false; // the saved settings arrived (until then the page uses its defaults)
@@ -300,15 +300,15 @@ function tick() {
   updateLyrics(pos);
 }
 
-// The closed bar fills with the music's colour as the song goes on (musicProgress). Moved at each tick
-// (~8 times a second, steps of a fifth of a pixel: smooth) on its own layer (will-change), without a
-// transition: a never-ending transition would redraw the screen at its refresh rate the whole time.
+// The closed bar fills with the music's colour as the song goes on (musicProgress). Moved in half-pixel
+// steps without a transition (about twice a second for a 3-minute song): a never-ending transition
+// would redraw the screen at its refresh rate the whole time.
 function drawProgress(pos) {
   const on = pos >= 0 && settings.musicProgress !== false && state.durationMs > 0;
   island.classList.toggle('prog-on', on);
   if (!on || island.classList.contains('open')) return;
   const p = Math.min(1, Math.max(0, pos / state.durationMs));
-  const px = Math.round(p * island.offsetWidth * 5); // fifths of a pixel of the bar
+  const px = Math.round(p * island.offsetWidth * 2); // half pixels of the bar
   if (px === progPx) return;
   progPx = px;
   el.prog.style.transform = `scaleX(${p.toFixed(4)})`;
