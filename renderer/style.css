@@ -1259,7 +1259,10 @@ svg.rb * { transform-box: fill-box; transform-origin: center; }
 .rk-step svg { width: 28px; height: 28px; }
 .rk-step span { font-size: 10.5px; font-weight: 600; line-height: 1.15; color: var(--dim); overflow-wrap: anywhere; }
 .rk-step small { font-size: 9.5px; color: var(--faint); }
+.rk-step svg { transition: filter 0.25s var(--ease), opacity 0.25s var(--ease); }
 .rk-step:not(.got) svg { filter: grayscale(1) brightness(0.75); opacity: 0.45; }
+/* a rank not reached yet: its real colours (and its animation) while the pointer is on it */
+.rk-step:not(.got):hover svg { filter: none; opacity: 1; }
 .rk-step.now { background: rgba(var(--fg), 0.12); box-shadow: inset 0 0 0 1px var(--accent); }
 .rk-step.now span { color: var(--text); }
 
