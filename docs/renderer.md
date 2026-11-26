@@ -142,6 +142,11 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   doesn't fit the closed bar, `.ct-in` (span inside `.c-text`) slides once with one CSS transition
   (~30 px/s), then fades back with its "…". Measured when it starts (the bar may still be growing).
   Stopped by `syncStats` if the bar opens / a pop-up / pause; a lyric line replacing the text stops it.
+  It plays again once each time the bar closes (`setOpen(false)`) and after a pop-up that cut it (0.14.2).
+- **Music progress colour** (`drawProgress`, called by `tick`, 0.14.2): `.c-prog` (top 36 px of the
+  closed bar, accent gradient) scaled with `scaleX(position / duration)` in half-pixel steps, **no
+  transition** (a chained transition would redraw at the screen's refresh rate). `#island.prog-on`;
+  setting `musicProgress`.
 - **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
   (Inconnu 0, Repéré 1 day, Fiché 1 week, Recherché 1 month, Ennemi public 3 months, Intouchable 6 months,
   Légende 1 year), original SVG badges built by `badge(i)` (class `rb rN`), one-off animations under

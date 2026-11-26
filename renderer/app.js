@@ -5,7 +5,7 @@ const el = {
   art: $('.art'), title: $('.title'), artist: $('.artist'), source: $('.source'),
   lyrics: $('.lyrics'), lCur: $('.l-cur'), lNext: $('.l-next'),
   pos: $('.t-pos'), dur: $('.t-dur'), bar: $('.bar'), fill: $('.fill'), knob: $('.knob'),
-  eTime: $('.e-time'), eDate: $('.e-date'),
+  eTime: $('.e-time'), eDate: $('.e-date'), prog: $('.c-prog'),
 };
 
 let state = { active: false };
@@ -16,6 +16,8 @@ let compactLine = null;
 let marqueeSong = null;  // the song whose name already got (or is waiting for) its one scroll
 let marqueeFor = null;   // the closed bar's text still to scroll once (null: nothing to do)
 let marqueeTimers = [];  // the running scroll's steps
+let songLine = null;     // "title · artist" of the song playing (the closed bar's text when no lyric line)
+let progPx = -1;         // music progress colour in the closed bar: last width drawn (half pixels)
 let hovering = false;
 let peekTimer = null;
 let settingsLoaded = false; // the saved settings arrived (until then the page uses its defaults)
@@ -50,6 +52,7 @@ function setOpen(open) {
   if (open) hideOsd();
   if (!open) {
     if (quickOn && notesUi) notesUi.quickEnd(false); // closed some other way: no focus juggling
+    if (compactLine && compactLine === songLine) marqueeFor = compactLine; // a long song name scrolls again once closed
     window.lagon.keyboard(false);
     // settings are a detour: next time the island opens on the last real page
     if (page === 'settings') setTimeout(() => { if (!island.classList.contains('open')) setPage(userPage, true); }, 450);
@@ -285,8 +288,9 @@ function currentPos() {
 
 function tick() {
   updateClock();
-  if (!state.active) return;
+  if (!state.active) { drawProgress(-1); return; }
   const pos = currentPos();
+  drawProgress(pos);
   if (island.classList.contains('open')) { // the progress bar is only visible in the open card
     const pct = state.durationMs > 0 ? (pos / state.durationMs) * 100 : 0;
     el.fill.style.width = pct + '%';
@@ -294,6 +298,20 @@ function tick() {
     el.pos.textContent = fmt(pos);
   }
   updateLyrics(pos);
+}
+
+// The closed bar fills with the music's colour as the song goes on (musicProgress). Moved in half-pixel
+// steps without a transition (about twice a second for a 3-minute song): a never-ending transition
+// would redraw the screen at its refresh rate the whole time.
+function drawProgress(pos) {
+  const on = pos >= 0 && settings.musicProgress !== false && state.durationMs > 0;
+  island.classList.toggle('prog-on', on);
+  if (!on || island.classList.contains('open')) return;
+  const p = Math.min(1, Math.max(0, pos / state.durationMs));
+  const px = Math.round(p * island.offsetWidth * 2); // half pixels of the bar
+  if (px === progPx) return;
+  progPx = px;
+  el.prog.style.transform = `scaleX(${p.toFixed(4)})`;
 }
 
 function updateLyrics(pos) {
@@ -329,7 +347,8 @@ function updateLyrics(pos) {
 
   // compact pill: the current lyric line if there is one, otherwise the song
   const hasLine = settings.widgetLyrics && settings.compactLyrics && lyrics && lyrics.synced && lyrics.synced.length && idx >= 0 && lyrics.synced[idx].text;
-  const line = hasLine ? lyrics.synced[idx].text : `${state.title}${state.artist ? ' · ' + state.artist : ''}`;
+  songLine = `${state.title}${state.artist ? ' · ' + state.artist : ''}`;
+  const line = hasLine ? lyrics.synced[idx].text : songLine;
   if (line !== compactLine) {
     compactLine = line;
     el.cText.classList.add('swap');
@@ -704,6 +723,7 @@ let osdBase = 290; // the closed bar's width when the pop-up started
 let calmTimer = null;
 function showHud(h, ms = 1800) {
   if (island.classList.contains('open') || settings.focusMode) return;
+  if (marqueeTimers.length) { marqueeStop(); marqueeFor = compactLine; } // cut by the pop-up: again after it
   hudKind = h.kind;
   if (!island.classList.contains('osd')) osdBase = island.offsetWidth;
   clearTimeout(calmTimer);

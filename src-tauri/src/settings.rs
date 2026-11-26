@@ -52,6 +52,7 @@ pub fn defaults() -> Settings {
         "valoRegion": "eu",
         "valoPlatform": "pc",
         "musicPriority": true,       // a music player (Spotify…) wins over a browser's sound
+        "musicProgress": true,       // the closed bar fills with the music's colour as the song goes on
         "focusMode": false,          // the bar shrinks to a thin line (games…)
         "widgetDiscord": false,      // voice channel, mute / deafen, DM pop-up (Discord app on this PC)
         "discordBadge": true,        // mute / deafen icon in the closed bar
@@ -125,7 +126,7 @@ pub fn valid(key: &str, v: &Value) -> bool {
         "openAtLogin" | "peekOnTrack" | "compactLyrics" | "volumeOsd" | "idleFace" | "widgetMusic"
         | "widgetLyrics" | "widgetSound" | "widgetPc" | "widgetTime" | "hudBrightness" | "hudCaps"
         | "hudLang" | "hudBattery" | "hudWifi" | "hudBluetooth" | "hideInFullscreen"
-        | "gpuAcceleration" | "widgetTwitch" | "twitchTicker" | "widgetValorant" | "musicPriority"
+        | "gpuAcceleration" | "widgetTwitch" | "twitchTicker" | "widgetValorant" | "musicPriority" | "musicProgress"
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
         | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" | "widgetGame" | "fpsCounter"

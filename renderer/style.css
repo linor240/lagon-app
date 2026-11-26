@@ -140,6 +140,13 @@ body[data-attach="floating"] #island.focus:not(.open) { border-radius: 6px; }
 #island:not(.idle) > .halo { opacity: 0.6; }
 #island.open:not(.no-media) > .halo { opacity: 1; }
 #island.osd > .halo { opacity: 0.35; }
+/* the song's progress filling the closed bar with its colour (drawProgress in app.js, no transition) */
+.c-prog {
+  position: absolute; left: 0; top: 0; width: 100%; height: 36px; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 38%, transparent) 94%, color-mix(in srgb, var(--accent) 62%, transparent));
+  transform-origin: left center; transform: scaleX(0); opacity: 0; transition: opacity 0.4s var(--ease);
+}
+#island.prog-on:not(.open):not(.idle):not(.osd):not(.focus) > .c-prog { opacity: 1; }
 
 /* OLED care (oledShift): the closed bar's content moves 1-2 px every 90 s, see app.js */
 .compact, .c-stats, .ticker > * { translate: var(--ox, 0px) var(--oy, 0px); }

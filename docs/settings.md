@@ -25,6 +25,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | widgetMusic / widgetLyrics / widgetSound / widgetPc / widgetTime | true | bool |
 | peekOnTrack, compactLyrics, volumeOsd, idleFace | true | bool |
 | musicPriority | true | bool (music players before browsers) |
+| musicProgress | true | bool (the closed bar fills with the music's colour as the song goes on) |
 | lyricsSize | 16 | 14, 16, 19, 22 |
 | lyricsFont | segoe | segoe, bahnschrift, georgia, consolas, print |
 | faceSleepSeconds | 120 | 20, 60, 120, 300 |

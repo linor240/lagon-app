@@ -10,6 +10,8 @@
   <div id="island" class="idle">
     <!-- colour glows (album / Windows colours); they drift slowly with the "halos" option -->
     <div class="halo" aria-hidden="true"><i class="h1"></i><i class="h2"></i></div>
+    <!-- the music's progress, as a colour filling the closed bar (musicProgress) -->
+    <i class="c-prog" aria-hidden="true"></i>
     <!-- compact pill -->
     <div class="compact">
       <img class="c-art" alt="" />
@@ -417,6 +419,7 @@
                 <span class="s-off-note">Module éteint : allume-le dans la liste au-dessus.</span>
                 <div class="s-body">
                   <label class="sw-row"><span>Priorité au lecteur de musique</span><input type="checkbox" data-setting="musicPriority" /><i class="sw"></i></label>
+                  <label class="sw-row"><span>La barre fermée se remplit au fil du morceau</span><input type="checkbox" data-setting="musicProgress" /><i class="sw"></i></label>
                   <span class="f-hint">Spotify, Deezer… passent avant le son du navigateur (YouTube, Twitch…).</span>
                   <label class="sw-row"><span>S’ouvrir à chaque nouveau morceau</span><input type="checkbox" data-setting="peekOnTrack" /><i class="sw"></i></label>
                   <div class="s-sub" data-needs="widgetLyrics">
