@@ -1283,21 +1283,8 @@ svg.rb * { transform-box: fill-box; transform-origin: center; }
 @keyframes rb-glow-ice { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 3px #74dcff); } }
 @keyframes rb-glow-red { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 3px #ff4b4b); } }
 @keyframes rb-holo { 0%, 100% { filter: none; } 50% { filter: hue-rotate(160deg) saturate(1.3) drop-shadow(0 0 3px #ffd66b); } }
-@keyframes rb-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-20deg); } 40% { transform: rotate(15deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } }
-@keyframes rb-bob { 0%, 100% { transform: none; } 30% { transform: translateY(-1px); } }
-@keyframes rb-blink { 0%, 20%, 40%, 100% { transform: scaleY(1); } 10%, 30% { transform: scaleY(0.1); } }
-@keyframes rb-look { 0%, 100% { transform: none; } 50% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
-@keyframes rb-scan { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 50% { transform: translateY(9px); opacity: 1; } 88% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
-@keyframes rb-spin { 0% { transform: rotate(0) scale(1); } 60% { transform: rotate(360deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
 @keyframes rb-glow-gold { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 3px #f5c542); } }
-@keyframes rb-siren { 0%, 100% { filter: none; } 15%, 45%, 75% { filter: drop-shadow(0 0 3px #ff3b3b); } 30%, 60%, 90% { filter: drop-shadow(0 0 3px #3b82ff); } }
-@keyframes rb-pulse { 0%, 100% { transform: scale(1); } 30% { transform: scale(0.7); } 60% { transform: scale(1.15); } }
-@keyframes rb-hop { 0%, 100% { transform: none; } 25% { transform: translateY(-2px); } 50% { transform: none; } 70% { transform: translateY(-1px); } }
-@keyframes rb-shine { 0% { opacity: 0; transform: translate(-3px, 3px); } 35% { opacity: 0.55; } 100% { opacity: 0; transform: translate(3px, -3px); } }
 @keyframes rb-pop { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.25); } }
-@keyframes rb-flicker { 0%, 100% { transform: scaleY(1); } 20% { transform: scaleY(1.3); } 40% { transform: scaleY(0.85); } 60% { transform: scaleY(1.2); } 80% { transform: scaleY(0.95); } }
-@keyframes rb-crack { 0%, 100% { stroke: #1c1406; } 40%, 60% { stroke: #fff3c4; } }
-@keyframes rb-fire { 0%, 100% { filter: none; } 30%, 70% { filter: drop-shadow(0 0 3px #ff8a2a); } }
 
 /* ---------- voice clip: the last NVIDIA clip (Settings > Shortcuts) ---------- */
 .vc-last { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(var(--fg), 0.06); }

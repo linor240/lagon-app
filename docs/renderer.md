@@ -154,7 +154,7 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   each time the tab is opened.
 - **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
   (0.16.2, card "rarities": Basique 0, X 1 day, Méga X 1 week, Turbo 1 month, Ultra 3 months, MAX 6 months,
-  Secrète 1 year), original SVG drawings `ART[i]` built by `badge(i)` (class `rb rN`; gradient ids get a
+  Secrète 1 year), original SVG drawings `ART[i]` built by `badge(i)` (0.16.4: one look, letters from `letters()` + the X path, colours in `GRAD`) (class `rb rN`; gradient ids get a
   per-drawing suffix: a `url(#id)` pointing to a copy inside a hidden element draws nothing), one-off
   animations under `.rb.play` (`play(host)`, ~1.4 s). No `transform` attribute inside a badge: the CSS
   `transform-origin` given to `.rb` parts moves it. Settings › Général box `.rk-box` (drawn when the settings are open),

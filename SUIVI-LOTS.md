@@ -105,6 +105,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
+| Logos des rangs dans un seul style (0.16.4) | ✅ installé sur ton PC | lettre métallique comme le X : B gris pierre, X métal, MX violet, T doré, U bleu glacier, MAX rouge, S holographique |
 | Rangs d'ancienneté façon raretés de cartes (0.16.2) | ✅ installé et validé par toi | Basique (départ), X (1 jour), Méga X (1 semaine), Turbo (1 mois), Ultra (3 mois), MAX (6 mois), Secrète (1 an) ; nouveaux logos dessinés pour Lagon, chacun avec son animation |
 | Logo d'OBS sur l'onglet OBS (0.16.1) | ✅ installé sur ton PC | à la place de la petite caméra |
 | Module « Clips » (0.16.0) | ✅ installé sur ton PC | à allumer dans Réglages › Modules ; dernier clip NVIDIA (jeu, heure, taille, Regarder, Dossier) + toutes les options du clip à la voix |

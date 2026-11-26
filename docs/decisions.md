@@ -86,6 +86,9 @@ Why things are the way they are. Read before "simplifying" something.
 - 0.16.2: the ranks became card "rarities" (the user's idea after trading-card rarity stamps): Basique,
   X, Méga X, Turbo, Ultra, MAX, Secrète. Common words and our own drawings; "VMAX" was left out (a
   trademark), no card game's logo copied.
+- 0.16.4: testers found the seven drawings didn't share one look. One art direction now, the user's pick
+  (the metal X): a thick letter (B, X, MX, T, U, MAX, S), a light-to-dark gradient, a dark outline and a
+  glint; only the colours change (stone, metal, violet, gold, ice blue, red, holographic).
 
 - Render progress of editing apps (2026-11-26, set aside): After Effects 2025 exposes nothing from outside
   during a render (custom-drawn render queue invisible to UI Automation, fixed title, output file and
