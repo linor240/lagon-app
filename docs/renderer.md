@@ -158,8 +158,9 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   per-drawing suffix: a `url(#id)` pointing to a copy inside a hidden element draws nothing), one-off
   animations under `.rb.play` (`play(host)`, ~1.4 s). No `transform` attribute inside a badge: the CSS
   `transform-origin` given to `.rb` parts moves it. Settings › Général box `.rk-box` (drawn when the settings are open),
-  pop-up once per new rank (`rankSeen`), one timer to the next rank. `faceStyle: 'rank'`: `.rank-badge`
-  inside `.face-in` replaces the eyes (`faceAct` plays the badge instead of blinking; zzz kept).
+  pop-up once per new rank (`rankSeen`), one timer to the next rank. The badge shows top left of the open
+  card (`.rk-corner`, 0.17.2; a click opens Settings › Général). It no longer replaces the face (the user
+  found it a bad idea).
 - **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,
   `renderFps()` (PC tile `.fps-tile`, shown with `.pc.with-fps` as a tall first column; the `.fps-chip`
   bar chip, always shown: a click on it also switches `fpsCounter` on; the status text and the

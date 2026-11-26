@@ -27,7 +27,7 @@ pub fn defaults() -> Settings {
         "accentColor": "cover",      // "cover" (album art) | "windows" (Windows' accent colour)
         "halos": false,              // colour glows drift slowly (open card / music playing)
         "oledShift": false,          // closed bar content moves 1-2 px every 90 s (OLED burn-in)
-        "faceStyle": "classic",      // "classic" | "cat" | "robot" | "cute" | "rank" (the seniority badge)
+        "faceStyle": "classic",      // "classic" | "cat" | "robot" | "cute"
         "since": 0,                  // first launch (ms); 0 = not known yet, filled by load()
         "rankSeen": 0,               // last seniority rank announced with a pop-up (0-6)
         // pop-ups in the closed island (volume is volumeOsd)
@@ -167,7 +167,7 @@ pub fn valid(key: &str, v: &Value) -> bool {
         "glassOpacity" => one_of_num(v, &[30, 45, 60, 75, 90]),
         "theme" => one_of_str(v, &["dark", "light", "auto"]),
         "accentColor" => one_of_str(v, &["cover", "windows"]),
-        "faceStyle" => one_of_str(v, &["classic", "cat", "robot", "cute", "rank"]),
+        "faceStyle" => one_of_str(v, &["classic", "cat", "robot", "cute"]),
         // first launch: 2020-01-01 .. 2100 (ms)
         "since" => v.as_i64().is_some_and(|n| n == 0 || (1_577_836_800_000..4_102_444_800_000).contains(&n)),
         "rankSeen" => v.as_i64().is_some_and(|n| (0..=6).contains(&n)),

@@ -92,6 +92,8 @@ Why things are the way they are. Read before "simplifying" something.
 - 0.17.0: replaced by the user's next idea: one badge that evolves like a star (sun -> white -> blue ->
   violet pulsar (renamed from "supergiant", too close to the blue giant) -> supernova -> black hole), minimalist and premium after a reference picture (flat
   shapes, an orbit ring, four-point sparkles), colours richer at each step.
+- 0.17.2: the badge no longer replaces the little face (the user: a bad idea); it sits top left of the
+  open card instead.
 
 - Render progress of editing apps (2026-11-26, set aside): After Effects 2025 exposes nothing from outside
   during a render (custom-drawn render queue invisible to UI Automation, fixed title, output file and
