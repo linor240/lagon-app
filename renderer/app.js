@@ -3052,7 +3052,7 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     { name: 'Soleil', at: DAY, label: '1 jour' },
     { name: 'Étoile blanche', at: 7 * DAY, label: '1 semaine' },
     { name: 'Géante bleue', at: 30 * DAY, label: '1 mois' },
-    { name: 'Supergéante', at: 91 * DAY, label: '3 mois' },
+    { name: 'Pulsar', at: 91 * DAY, label: '3 mois' },
     { name: 'Supernova', at: 182 * DAY, label: '6 mois' },
     { name: 'Trou noir', at: 365 * DAY, label: '1 an' },
   ];
@@ -3103,12 +3103,11 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
       + body(6.2, 'url(#rg3)')
       + `<path class="rn" d="${RING_FRONT}" fill="none" stroke="#9fd2ff" stroke-width="1.2" stroke-linecap="round"/>`
       + sparks('#cfe9ff', [[20, 4.4, 1.8], [4, 19.6, 1.4]]),
-    // 4 Supergéante: violet, a thicker shining ring
-    `<defs>${grad('rg4', st('#f1ebff', '#9a78ff', '#4a26c9'), true)}${grad('rg4r', st('#ffffff', '#c9b6ff', '#7f5cff'))}</defs>`
-      + `<path d="${RING_BACK}" fill="none" stroke="url(#rg4r)" stroke-width="1.8" stroke-linecap="round"/>`
-      + body(6.4, 'url(#rg4)')
-      + `<path class="rn" d="${RING_FRONT}" fill="none" stroke="url(#rg4r)" stroke-width="1.8" stroke-linecap="round"/>`
-      + sparks('#e4dbff', [[20.2, 4.2, 1.9], [4, 19.8, 1.5], [18.6, 19.6, 1.1]]),
+    // 4 Pulsar: a small violet-white core sending two beams of light (they sweep like a lighthouse)
+    `<defs>${grad('rg4', st('#ffffff', '#cdb8ff', '#6a3fe0'), true)}<radialGradient id="rg4b" cx=".5" cy=".5" r=".5"><stop offset=".2" stop-color="#ffffff"/><stop offset=".55" stop-color="#b79dff" stop-opacity=".95"/><stop offset="1" stop-color="#7f5cff" stop-opacity=".15"/></radialGradient></defs>`
+      + `<path class="bm" d="M12 12 17.3 1.6 22.4 6.7Z M12 12 6.7 22.4 1.6 17.3Z" fill="url(#rg4b)"/>`
+      + `<circle cx="12" cy="12" r="6.6" fill="none" stroke="#c4aaff" stroke-opacity=".6" stroke-width=".8"/>`
+      + body(4.7, 'url(#rg4)') + sparks('#e4dbff', [[4.6, 5, 1.7], [19.6, 19, 1.4], [20.4, 11.4, 1]]),
     // 5 Supernova: a magenta and gold burst around a white core
     `<defs>${grad('rg5', st('#fff2b0', '#ff5fa2', '#8b1fd6'))}${grad('rg5c', st('#ffffff', '#ffe7f3', '#ffb3d6'), true)}</defs>`
       + `<path class="bu" d="${burst}" fill="url(#rg5)" stroke-linejoin="round"/>`

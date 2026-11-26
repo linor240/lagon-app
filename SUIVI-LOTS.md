@@ -105,7 +105,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Rang d'ancienneté = une étoile qui évolue (0.17.0) | ✅ installé sur ton PC | Étoile naissante, Soleil (1 jour), Étoile blanche (1 semaine), Géante bleue (1 mois), Supergéante (3 mois), Supernova (6 mois), Trou noir (1 an) ; style minimaliste avec anneau et étincelles |
+| Rang d'ancienneté = une étoile qui évolue (0.17.0) | ✅ installé sur ton PC | Étoile naissante, Soleil (1 jour), Étoile blanche (1 semaine), Géante bleue (1 mois), Pulsar (3 mois, ex-Supergéante, logo différent de la Géante bleue en 0.17.1), Supernova (6 mois), Trou noir (1 an) ; style minimaliste avec anneau et étincelles |
 | Logos des rangs dans un seul style (0.16.4) | ✅ installé sur ton PC | lettre métallique comme le X : B gris pierre, X métal, MX violet, T doré, U bleu glacier, MAX rouge, S holographique |
 | Rangs d'ancienneté façon raretés de cartes (0.16.2) | ✅ installé et validé par toi | Basique (départ), X (1 jour), Méga X (1 semaine), Turbo (1 mois), Ultra (3 mois), MAX (6 mois), Secrète (1 an) ; nouveaux logos dessinés pour Lagon, chacun avec son animation |
 | Logo d'OBS sur l'onglet OBS (0.16.1) | ✅ installé sur ton PC | à la place de la petite caméra |
