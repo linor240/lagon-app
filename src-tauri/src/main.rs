@@ -524,7 +524,7 @@ fn set_hovered(app: &AppHandle, on: bool) {
 /// state only changes on enter and leave. Also follows the cursor for the little face's eyes.
 fn hover_tick(app: &AppHandle) {
     let Some((px, py)) = win32::cursor() else { return };
-    let shown = win32::cursor_shown();
+    let pointer = win32::cursor_shown();
     let l = lagon(app);
     let mut change = None;
     let mut look = None;
@@ -533,6 +533,9 @@ fn hover_tick(app: &AppHandle) {
         if !s.island.visible {
             return;
         }
+        // Windows hides the pointer while you type ("hide pointer while typing"): while Lagon has the
+        // keyboard that is not a game aiming, the bar must stay open (it closed at every key, 0.12.2)
+        let shown = pointer || s.island.keyboard;
         let position = text(&s.settings, "position").to_string();
         let isl = &mut s.island;
         let (pos, screen) = (isl.win_pos, isl.scale);

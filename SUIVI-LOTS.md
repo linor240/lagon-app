@@ -89,6 +89,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Élément | État | Notes |
 |---|---|---|
 | Notes rapides + calendrier | 🚀 publié le 26/11/2026 (0.12.1) |
+| La barre se refermait à chaque touche en écrivant une note (0.12.2) | ✅ corrigé, installé sur ton PC | Windows cache la souris pendant la frappe, Lagon croyait qu'un jeu l'avait prise |
 | Ctrl+Alt+N cassait la barre (plus d'heure, plus de bonhomme, barre décalée) (0.12.1) | 🚀 publié le 26/11/2026 | le curseur placé dans le champ faisait défiler toute la barre | onglet Notes (calendrier) ; Ctrl+Alt+N en jeu : écrire, Entrée, retour au jeu ; « demain 20h », « vendredi », « le 12 », « 12/12 » placent la note dans le calendrier ; rappel en pop-up le jour même / à l'heure |
 
 ## Autres idées proposées (pas encore dans un lot)

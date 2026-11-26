@@ -39,7 +39,7 @@ Why things are the way they are. Read before "simplifying" something.
   web APIs. Keep it that way. An in-game FPS counter is only acceptable through Windows' own
   measurements (ETW / PresentMon-style, needs admin), never by hooking the game.
 - While a game hides the pointer (aiming), the closed bar ignores the mouse (no opening, click-through):
-  `win32::cursor_shown()`.
+  `win32::cursor_shown()` — except while Lagon itself has the keyboard (Windows hides it while typing).
 - FPS counter (0.10.0): DXGI `Present_Start` events through ETW, read by the helper (PresentMon's way).
   The user chose "once and for all": the account joins **Performance Log Users** after one UAC "Oui"
   (then a new Windows session), rather than running Lagon or a task as admin at every start. Only
@@ -120,6 +120,9 @@ Why things are the way they are. Read before "simplifying" something.
   `#island` (overflow hidden is still scrollable): the whole bar stayed shifted, no clock, no face, a bit
   of the next tab showing. Use `focus({ preventScroll: true })`; `#island` and `.full` reset any scroll
   (0.12.1).
+- Windows' "hide pointer while typing" (on for the user) made `cursor_shown()` false at every key:
+  Lagon took it for a game aiming and closed the bar while typing a note (0.12.2). While Lagon has the
+  keyboard (`island.keyboard`), a hidden pointer counts as shown.
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 
