@@ -53,6 +53,10 @@ function setOpen(open) {
   syncStats();
 }
 
+// The island and the card clip their content (overflow: hidden), but the browser can still scroll
+// them (focusing a field, a key, a wheel): that offset would stay and shift the whole bar. Never.
+[island, $('.full')].forEach((e) => e.addEventListener('scroll', () => { if (e.scrollLeft || e.scrollTop) { e.scrollLeft = 0; e.scrollTop = 0; } }));
+
 // The main process watches the cursor and tells us when it enters / leaves.
 // "Au survol": entering opens. "Au clic": entering only makes it clickable (and grow a bit).
 window.lagon.onHover((on) => {
@@ -2705,7 +2709,7 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     }
   });
   input.addEventListener('blur', (e) => {
-    if (quickOn && e.relatedTarget && sec.contains(e.relatedTarget)) { setTimeout(() => { if (quickOn) input.focus(); }, 0); return; } // a day, a tick… in the card
+    if (quickOn && e.relatedTarget && sec.contains(e.relatedTarget)) { setTimeout(() => { if (quickOn) input.focus({ preventScroll: true }); }, 0); return; } // a day, a tick… in the card
     if (quickOn) quickEnd(false); // clicked somewhere else: leave the focus where it went
     else window.lagon.keyboard(false);
     preview();
@@ -2731,7 +2735,9 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     draw();
     preview();
     // the window has just been given the keyboard; the field takes it once the card is drawn
-    requestAnimationFrame(() => { input.focus(); setTimeout(() => { if (quickOn) input.focus(); }, 120); });
+    // preventScroll: the island is still growing, and focusing would scroll it to show the field
+    // (the whole bar then stayed shifted: no clock, no face, a bit of the next tab showing)
+    requestAnimationFrame(() => { input.focus({ preventScroll: true }); setTimeout(() => { if (quickOn) input.focus({ preventScroll: true }); }, 120); });
   }
   window.lagon.onQuickNote((on) => {
     if (on) quickStart();

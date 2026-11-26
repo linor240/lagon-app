@@ -116,6 +116,10 @@ Why things are the way they are. Read before "simplifying" something.
 - app.js is a classic (non-strict) script: a `function name()` inside a bare `{ }` block leaks to the
   whole file. La Roue's `render()` replaced the music `render()` and the bar never showed music
   (0.11.0). Self-contained sections (the mini-games) are `(() => { … })();` functions.
+- Focusing a field while the island is still growing (quick note, 0.12.0) made the browser scroll
+  `#island` (overflow hidden is still scrollable): the whole bar stayed shifted, no clock, no face, a bit
+  of the next tab showing. Use `focus({ preventScroll: true })`; `#island` and `.full` reset any scroll
+  (0.12.1).
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 
