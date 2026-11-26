@@ -592,6 +592,17 @@
               <span class="f-hint">Clique sur un raccourci puis appuie sur la combinaison voulue : Ctrl, Alt ou Maj + une lettre, un chiffre ou F1–F12. Échap pour annuler, Retour arrière pour le désactiver. Ils marchent partout, même en jeu.</span>
               <span class="f-hint hk-err"></span>
               <div><button class="vl-btn hk-reset">Tout réinitialiser</button></div>
+              <!-- voice clip: "Lagon clip ça" presses the NVIDIA save-replay shortcut (off by default) -->
+              <div class="s-group" data-needs="voiceClip">
+                <span class="s-k">Clip à la voix</span>
+                <label class="sw-row s-main"><span>Dire « Lagon clip ça » pour clipper avec NVIDIA</span><input type="checkbox" data-setting="voiceClip" /><i class="sw"></i></label>
+                <span class="f-hint vc-status"></span>
+                <div class="s-body">
+                  <span class="f-hint vc-heard"></span>
+                  <div><button class="vl-btn vc-test">Tester le clip</button></div>
+                </div>
+                <span class="f-hint">Lagon n’écoute que cette phrase, sur ton PC : rien ne part sur Internet. Il appuie alors à ta place sur ton raccourci NVIDIA « Enregistrer la relecture », comme un Stream Deck. La relecture instantanée de NVIDIA doit être activée. Cette touche simulée passe par le jeu en cours : le risque avec Vanguard est très faible, mais pas nul.</span>
+              </div>
             </div>
           </div>
         </section>

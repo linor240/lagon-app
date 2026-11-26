@@ -14,6 +14,7 @@
 //   fpscheck    -> {"t":"fpsaccess","ok":bool}   (may this account read those events?)
 //   fpsgrant    -> asks Windows (UAC) to add this account to "Performance Log Users", once
 //   LagonHelper.exe grantfps <user SID>   (the elevated side of fpsgrant)
+//   voice <0|1>   (offline "Lagon clip ça" voice command, Windows' speech recognizer; keeps running while paused)
 // Built with the C# compiler that ships with Windows (.NET Framework 4).
 using System;
 using System.Collections.Concurrent;
@@ -744,6 +745,7 @@ namespace Lagon
                         return true;
                     case "stats": statsOn = rest == "1"; return false;
                     case "fps": Fps.On = rest == "1"; return false;
+                    case "voice": Voice.Set(rest == "1"); return false;
                     case "audio": audioOn = rest == "1"; return audioOn;
                     case "fg": fgOn = rest == "1"; if (!fgOn) lastFg = null; return false;
                     case "media": mediaOn = rest == "1"; return false;
@@ -1165,6 +1167,86 @@ namespace Lagon
                 finally { pin.Free(); }
             }
             catch { return 1; }
+        }
+    }
+
+    // ---- "Lagon clip ça": offline voice command (Windows' own speech recognizer, System.Speech) ----
+    // Only a tiny grammar of phrases + a wildcard "garbage" grammar that soaks up every other sentence,
+    // so ordinary talk is not forced into the command. Nothing leaves the PC. Keeps listening while
+    // Lagon is paused (that's when it's needed: in game). Lagon decides on the confidence and what to do.
+    //   voice <0|1>  -> {"t":"voice","state":"on"|"off"|"norecognizer"|"nomic"|"error","lang"}
+    //                   {"t":"voice","cmd":"clip","conf":0.0-1.0}
+    static class Voice
+    {
+        static System.Speech.Recognition.SpeechRecognitionEngine eng;
+        static bool failed; // no mic / recognizer: wait for "voice 0" before trying again
+        static readonly object gate = new object();
+
+        static string[] Phrases(string lang)
+        {
+            if (lang.StartsWith("fr"))
+                return new[] { "Lagon clip \u00e7a", "Lagon clippe \u00e7a", "Lagon clip ce moment", "Lagon clip" }; // \u escapes: the file has no BOM
+            return new[] { "Lagon clip that", "Lagon clip it", "Lagon clip" };
+        }
+
+        public static void Set(bool on)
+        {
+            lock (gate)
+            {
+                if (on && (eng != null || failed)) return; // already listening (or failed): the settings are sent again often
+                if (!on) failed = false;
+                if (!on && eng == null) return;
+                Stop();
+                if (!on) { Program.Emit("{\"t\":\"voice\",\"state\":\"off\"}"); return; }
+                System.Speech.Recognition.RecognizerInfo ri = null;
+                try
+                {
+                    var all = System.Speech.Recognition.SpeechRecognitionEngine.InstalledRecognizers();
+                    string ui = CultureInfo.CurrentUICulture.Name;
+                    foreach (var r in all) if (r.Culture.Name == ui) { ri = r; break; }
+                    if (ri == null) foreach (var r in all) if (r.Culture.Name.StartsWith("fr")) { ri = r; break; }
+                    if (ri == null) foreach (var r in all) if (r.Culture.Name.StartsWith("en")) { ri = r; break; }
+                    if (ri == null && all.Count > 0) ri = all[0];
+                }
+                catch { }
+                if (ri == null) { failed = true; Program.Emit("{\"t\":\"voice\",\"state\":\"norecognizer\"}"); return; }
+                string lang = ri.Culture.Name;
+                try
+                {
+                    var e = new System.Speech.Recognition.SpeechRecognitionEngine(ri);
+                    var cmds = new System.Speech.Recognition.Choices(Phrases(lang));
+                    var gb = new System.Speech.Recognition.GrammarBuilder { Culture = ri.Culture };
+                    gb.Append(cmds);
+                    e.LoadGrammar(new System.Speech.Recognition.Grammar(gb) { Name = "clip" });
+                    var wb = new System.Speech.Recognition.GrammarBuilder { Culture = ri.Culture };
+                    wb.AppendWildcard();
+                    e.LoadGrammar(new System.Speech.Recognition.Grammar(wb) { Name = "garbage" });
+                    try { e.SetInputToDefaultAudioDevice(); }
+                    catch { e.Dispose(); failed = true; Program.Emit("{\"t\":\"voice\",\"state\":\"nomic\",\"lang\":" + Program.Str(lang) + "}"); return; }
+                    e.SpeechRecognized += (s, a) =>
+                    {
+                        if (a.Result == null || a.Result.Grammar == null || a.Result.Grammar.Name != "clip") return;
+                        Program.Emit("{\"t\":\"voice\",\"cmd\":\"clip\",\"conf\":" + a.Result.Confidence.ToString("0.00", CultureInfo.InvariantCulture) + "}");
+                    };
+                    e.RecognizeAsync(System.Speech.Recognition.RecognizeMode.Multiple);
+                    eng = e;
+                    Program.Emit("{\"t\":\"voice\",\"state\":\"on\",\"lang\":" + Program.Str(lang) + "}");
+                }
+                catch (Exception ex)
+                {
+                    Stop();
+                    failed = true;
+                    Program.Emit("{\"t\":\"voice\",\"state\":\"error\",\"m\":" + Program.Str(ex.Message) + "}");
+                }
+            }
+        }
+
+        static void Stop()
+        {
+            if (eng == null) return;
+            try { eng.RecognizeAsyncCancel(); } catch { }
+            try { eng.Dispose(); } catch { }
+            eng = null;
         }
     }
 }

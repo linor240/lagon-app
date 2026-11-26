@@ -74,6 +74,11 @@
     notesSave: (notes) => invoke('notes_save', { notes }),
     noteQuickEnd: (restore) => invoke('note_quick_end', { restore: !!restore }),
     onQuickNote: on('notes:quick'),
+    voiceState: () => invoke('voice_state'),
+    clipTest: () => invoke('clip_test'),
+    onVoice: on('voice:state'),
+    onVoiceHeard: on('voice:heard'),
+    onClip: on('clip:sent'),
   };
 
   // Once the page has registered its listeners, ask for the current state (track, volume…),

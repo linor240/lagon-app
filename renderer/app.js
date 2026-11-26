@@ -3165,3 +3165,40 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     },
   };
 })();
+
+// ---------- voice clip ("Lagon clip ça") ----------
+// The helper listens offline (Windows' speech recognizer); the app presses NVIDIA's own "save instant
+// replay" shortcut, read from NVIDIA's settings. Here: the status in Settings > Shortcuts, the last
+// time the phrase was heard (to see how sure the recognizer was), and a pop-up when a clip is asked.
+(() => {
+  const statusEl = $('.vc-status');
+  const heardEl = $('.vc-heard');
+  const CLIP_ICON = svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.2" fill="currentColor" stroke="none"/>');
+  let voice = null; // {state, lang, keys, nvidia}
+  let heard = null; // {conf, ok, at}
+  const LANG = { fr: 'français', en: 'anglais', de: 'allemand', es: 'espagnol' };
+  function render() {
+    const v = voice || {};
+    const keys = v.keys ? `Raccourci NVIDIA : ${v.keys}${v.nvidia ? '' : ' (celui de base, réglage NVIDIA introuvable)'}.` : '';
+    let msg;
+    if (!settings.voiceClip) msg = keys;
+    else if (v.state === 'on') msg = `En écoute (${LANG[(v.lang || '').slice(0, 2)] || v.lang || '…'}). ${keys}`;
+    else if (v.state === 'nomic') msg = 'Aucun micro trouvé : vérifie ton micro par défaut dans les paramètres son de Windows.';
+    else if (v.state === 'norecognizer') msg = 'La reconnaissance vocale de Windows n’est pas installée (Paramètres › Heure et langue › Voix).';
+    else if (v.state === 'error') msg = 'La reconnaissance vocale n’a pas pu démarrer.';
+    else msg = 'Démarrage de l’écoute…';
+    statusEl.textContent = msg;
+    heardEl.textContent = heard
+      ? `Dernière fois entendu à ${new Date(heard.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} : sûr à ${Math.round(heard.conf * 100)} %${heard.ok ? ', clip envoyé.' : ', pas assez sûr (75 % minimum), pas de clip.'}`
+      : 'Dis « Lagon clip ça » pour essayer.';
+  }
+  window.lagon.onVoice((v) => { if (v) { voice = v; render(); } });
+  window.lagon.onVoiceHeard((h) => { if (h) { heard = { ...h, at: Date.now() }; render(); } });
+  window.lagon.onClip((c) => {
+    if (!c) return;
+    showHud({ kind: 'clip', icon: CLIP_ICON, title: 'Clip !', sub: `${c.keys} envoyé à NVIDIA` }, 1800);
+  });
+  window.lagon.onSettings(() => render());
+  $('.vc-test').addEventListener('click', () => window.lagon.clipTest());
+  Promise.resolve(window.lagon.voiceState && window.lagon.voiceState()).then((v) => { if (v) voice = v; render(); });
+})();

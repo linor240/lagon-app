@@ -90,6 +90,14 @@ Why things are the way they are. Read before "simplifying" something.
   (stdout PROGRESS), or a "finished" pop-up. DaVinci Resolve: external scripting is Studio-only (free
   21.1 removed scripting). AME logs give outcomes only. Taskbar progress of other apps can't be read.
 
+- **Voice clip (0.15.0): the one exception to "no simulated input", chosen by the user** on 2026-11-26
+  after the risk was explained: NVIDIA has no API to save the instant replay (the old GeForce Experience
+  local HTTP API only enabled it and is gone from the NVIDIA app; Stream Deck plugins also simulate the
+  shortcut). Lagon presses **only** the user's NVIDIA save shortcut (read from NVIDIA's registry
+  settings), once per recognised phrase, 4 s cooldown, off by default, the risk written in the settings.
+  OBS replay buffer (official API) was offered; the user prefers NVIDIA (always running, quality). Voice
+  recognition is Windows' offline System.Speech (~0.3 % of a core while listening, measured).
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

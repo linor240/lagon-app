@@ -129,6 +129,8 @@ fn ensure_exe() -> Result<PathBuf, String> {
     for f in ["System.Runtime.dll", "System.Management.dll", "System.Runtime.InteropServices.WindowsRuntime.dll", "System.Runtime.WindowsRuntime.dll"] {
         args.push(format!("/r:{}", fw.join(f).display()));
     }
+    // voice command: System.Speech only lives in the GAC
+    args.push(format!("/r:{}", windir.join(r"Microsoft.NET\assembly\GAC_MSIL\System.Speech\v4.0_4.0.0.0__31bf3856ad364e35\System.Speech.dll").display()));
     args.push(format!("/out:{}", exe.display()));
     args.push(src.display().to_string());
     let out = Command::new(fw.join("csc.exe"))

@@ -16,7 +16,8 @@ if (-not (Test-Path $exe) -or (Get-Item $src).LastWriteTime -gt (Get-Item $exe).
   $fw = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319'
   $winmd = Join-Path $env:SystemRoot 'System32\WinMetadata'
   $refs = @('Media', 'Foundation', 'Storage', 'UI', 'ApplicationModel', 'Networking', 'Devices' | ForEach-Object { "/r:$winmd\Windows.$_.winmd" }) +
-          @('System.Runtime.dll', 'System.Management.dll', 'System.Runtime.InteropServices.WindowsRuntime.dll', 'System.Runtime.WindowsRuntime.dll' | ForEach-Object { "/r:$fw\$_" })
+          @('System.Runtime.dll', 'System.Management.dll', 'System.Runtime.InteropServices.WindowsRuntime.dll', 'System.Runtime.WindowsRuntime.dll' | ForEach-Object { "/r:$fw\$_" }) +
+          @("/r:" + (Join-Path $env:SystemRoot 'Microsoft.NET\assembly\GAC_MSIL\System.Speech\v4.0_4.0.0.0__31bf3856ad364e35\System.Speech.dll')) # voice command (only in the GAC)
   & "$fw\csc.exe" /nologo /optimize+ /target:exe /platform:x64 @refs "/out:$exe" $src
   if ($LASTEXITCODE -ne 0) { throw 'helper build failed' }
   Write-Host "built $exe"

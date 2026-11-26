@@ -48,6 +48,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | discordMuteHotkey | ctrl+alt+m | same |
 | discordDeafHotkey | ctrl+alt+d | same |
 | reloadHotkey | ctrl+alt+r | same |
+| voiceClip | false | bool (« Lagon clip ça » presses NVIDIA's save-replay shortcut; the helper listens offline, even while paused) |
 | noteHotkey | ctrl+alt+n | same (quick note, shows the island even over a fullscreen game) |
 | barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |
 | widgetGame | false | bool (the mini-game tab) |

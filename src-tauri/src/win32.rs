@@ -22,6 +22,8 @@ extern "system" {
     fn GetCursorInfo(ci: *mut CursorInfo) -> i32;
     fn SetForegroundWindow(hwnd: isize) -> i32;
     fn GetForegroundWindow() -> isize;
+    fn keybd_event(vk: u8, scan: u8, flags: u32, extra: usize);
+    fn MapVirtualKeyW(code: u32, map_type: u32) -> u32;
 }
 
 /// Cursor position in physical screen pixels.
@@ -155,6 +157,24 @@ pub fn set_hotkey(thread: u32, id: u32, mods: u32, vk: u32) {
 /// Brings the window to the front (only while typing in a settings field).
 pub fn focus(hwnd: isize) {
     unsafe { SetForegroundWindow(hwnd) };
+}
+
+/// Presses a key combination (modifiers first, then released in reverse), like a Stream Deck does.
+/// Only used for the user's NVIDIA "save instant replay" shortcut (voice clip, the user's choice):
+/// it goes through Windows' normal input, nothing touches a game's process.
+pub fn press_keys(vks: &[u8]) {
+    const KEYUP: u32 = 0x2;
+    for &vk in vks {
+        let scan = unsafe { MapVirtualKeyW(vk as u32, 0) } as u8;
+        unsafe { keybd_event(vk, scan, 0, 0) };
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+    std::thread::sleep(std::time::Duration::from_millis(40));
+    for &vk in vks.iter().rev() {
+        let scan = unsafe { MapVirtualKeyW(vk as u32, 0) } as u8;
+        unsafe { keybd_event(vk, scan, KEYUP, 0) };
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
 }
 
 /// The window in front (0 if none), to give it the focus back after a quick note.

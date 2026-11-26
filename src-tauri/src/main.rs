@@ -168,7 +168,7 @@ fn public_settings(app: &AppHandle) -> Value {
 static FPS_WANTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 fn helper_needed(s: &Settings) -> bool {
-    ["hideInFullscreen", "widgetMusic", "widgetSound", "widgetPc", "widgetTime", "idleFace", "volumeOsd", "fpsCounter"]
+    ["hideInFullscreen", "widgetMusic", "widgetSound", "widgetPc", "widgetTime", "idleFace", "volumeOsd", "fpsCounter", "voiceClip"]
         .iter()
         .chain(HUD_WATCHERS.iter().map(|(k, _)| k))
         .any(|k| flag(s, k))
@@ -193,6 +193,7 @@ fn helper_commands(s: &Settings, paused: bool) -> Vec<String> {
     c.push(format!("faceidle {}", num(s, "faceSleepSeconds")));
     let fps = FPS_WANTED.load(std::sync::atomic::Ordering::Relaxed) && flag(s, "fpsCounter");
     c.push(format!("fps {}", if fps { 1 } else { 0 }));
+    c.push(format!("voice {}", b("voiceClip"))); // keeps listening while paused: that's when it's used
     c
 }
 
@@ -223,6 +224,9 @@ fn on_helper_exit(app: &AppHandle, generation: u64) {
         return; // stopped on purpose
     }
     l.helper.forget();
+    // the voice listener went with it: say so until the new helper reports
+    VOICE.lock().unwrap_or_else(|e| e.into_inner()).state.clear();
+    emit(app, "voice:state", voice_value());
     let app = app.clone();
     thread::spawn(move || {
         thread::sleep(Duration::from_secs(2));
@@ -288,6 +292,7 @@ fn on_helper_line(app: &AppHandle, line: &str) {
                 on_audio(app, a);
             }
         }
+        "voice" => on_voice(app, &msg),
         "fullscreen" => {
             lock(&l).fullscreen = msg["on"].as_bool().unwrap_or(false);
             apply_visibility(app);
@@ -826,6 +831,109 @@ fn on_hotkey(app: &AppHandle, id: i32) {
     }
 }
 
+// ---------------- voice clip ("Lagon clip ça") ----------------
+// The helper recognises the phrase offline; Lagon then presses the user's NVIDIA "save instant replay"
+// shortcut, read from NVIDIA's own settings (the user's choice, see decisions.md: a simulated key,
+// like a Stream Deck; nothing touches the game). One clip at most every 4 s.
+
+struct VoiceState {
+    state: String, // off | on | nomic | norecognizer | error
+    lang: String,
+    last_clip: Option<Instant>,
+}
+static VOICE: Mutex<VoiceState> = Mutex::new(VoiceState { state: String::new(), lang: String::new(), last_clip: None });
+const VOICE_MIN_CONFIDENCE: f64 = 0.75;
+
+/// NVIDIA's "save instant replay" keys (virtual-key codes), from HKCU\...\ShadowPlay\NVSPCAPS
+/// (DVRHKeyCount + DVRHKey0..n, 4-byte little-endian values); NVIDIA's default Alt+F10 otherwise.
+fn nvidia_clip_keys() -> (Vec<u8>, bool) {
+    let read = || -> Option<Vec<u8>> {
+        let k = RegKey::predef(HKEY_CURRENT_USER).open_subkey(r"Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS").ok()?;
+        let num = |name: &str| -> Option<u32> {
+            let b = k.get_raw_value(name).ok()?.bytes;
+            (b.len() >= 4).then(|| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        };
+        let count = num("DVRHKeyCount")?;
+        if count == 0 || count > 4 {
+            return None;
+        }
+        let keys: Option<Vec<u8>> = (0..count).map(|i| num(&format!("DVRHKey{i}")).filter(|v| (1..=0xFE).contains(v)).map(|v| v as u8)).collect();
+        keys.filter(|k| k.iter().any(|&v| !matches!(v, 0x10 | 0x11 | 0x12)))
+    };
+    match read() {
+        Some(k) => (k, true),
+        None => (vec![0x12, 0x79], false), // Alt + F10
+    }
+}
+
+fn keys_label(keys: &[u8]) -> String {
+    keys.iter()
+        .map(|&v| match v {
+            0x10 => "Maj".to_string(),
+            0x11 => "Ctrl".to_string(),
+            0x12 => "Alt".to_string(),
+            0x30..=0x39 | 0x41..=0x5A => (v as char).to_string(),
+            0x70..=0x87 => format!("F{}", v - 0x6F),
+            _ => format!("touche {v:#04x}"),
+        })
+        .collect::<Vec<_>>()
+        .join(" + ")
+}
+
+fn voice_value() -> Value {
+    let (keys, found) = nvidia_clip_keys();
+    let v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
+    json!({ "state": if v.state.is_empty() { "off" } else { v.state.as_str() }, "lang": v.lang, "keys": keys_label(&keys), "nvidia": found })
+}
+
+fn on_voice(app: &AppHandle, msg: &Value) {
+    if let Some(state) = msg["state"].as_str() {
+        {
+            let mut v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
+            v.state = state.to_string();
+            v.lang = msg["lang"].as_str().unwrap_or("").to_string();
+        }
+        emit(app, "voice:state", voice_value());
+        return;
+    }
+    if msg["cmd"].as_str() != Some("clip") {
+        return;
+    }
+    let conf = msg["conf"].as_f64().unwrap_or(0.0);
+    let on = flag(&lock(&lagon(app)).settings, "voiceClip");
+    let ok = on && conf >= VOICE_MIN_CONFIDENCE;
+    emit(app, "voice:heard", json!({ "conf": conf, "ok": ok }));
+    if ok {
+        clip_now(app);
+    }
+}
+
+/// Presses NVIDIA's save-replay shortcut (at most once every 4 s) and tells the page.
+fn clip_now(app: &AppHandle) {
+    {
+        let mut v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
+        if v.last_clip.is_some_and(|t| t.elapsed() < Duration::from_secs(4)) {
+            return;
+        }
+        v.last_clip = Some(Instant::now());
+    }
+    let (keys, _) = nvidia_clip_keys();
+    let label = keys_label(&keys);
+    thread::spawn(move || win32::press_keys(&keys));
+    emit(app, "clip:sent", json!({ "keys": label }));
+}
+
+#[tauri::command]
+async fn voice_state() -> Value {
+    voice_value()
+}
+
+/// "Tester le clip" in the settings: the same keys, without speaking.
+#[tauri::command]
+async fn clip_test(app: AppHandle) {
+    clip_now(&app);
+}
+
 // ---------------- notes ----------------
 
 /// Quick note shortcut: shows the island (even over a fullscreen game), takes the keyboard and
@@ -924,7 +1032,7 @@ fn change_setting(app: &AppHandle, key: String, value: Value) -> Value {
         if key == "display" {
             apply_helper_settings(&app); // fullscreen check follows the screen
         }
-        if key.starts_with("widget") || key.starts_with("hud") || key == "idleFace" || key == "volumeOsd" || key == "hideInFullscreen" {
+        if key.starts_with("widget") || key.starts_with("hud") || key == "idleFace" || key == "volumeOsd" || key == "hideInFullscreen" || key == "voiceClip" {
             apply_widgets(&app);
         }
         if key == "hideInFullscreen" && value == json!(false) {
@@ -1032,6 +1140,7 @@ async fn page_ready(app: AppHandle) {
     discord_send_avatars(&app);
     emit(&app, "obs:state", obs_value(&app));
     emit(&app, "update:state", update_value(&app));
+    emit(&app, "voice:state", voice_value());
 }
 
 // ---------------- Discord ----------------
@@ -2551,7 +2660,9 @@ fn main() {
             update_install,
             notes_get,
             notes_save,
-            note_quick_end
+            note_quick_end,
+            voice_state,
+            clip_test
         ])
         .setup(move |app| {
             let handle = app.handle().clone();

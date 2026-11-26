@@ -27,6 +27,7 @@ Protocol: **one command per line on stdin**, **one JSON object per line on stdou
 | `icon <exe path>` | answers with the app's icon as a PNG data URL |
 | `fps <0\|1>` | FPS counter (ETW session "LagonFps", only while on and not paused) |
 | `fpscheck` | answers `{"t":"fpsaccess","ok"}`: does the token hold Performance Log Users (S-1-5-32-559) or real admin |
+| `voice <0\|1>` | offline voice command « Lagon clip ça » (`Voice` class, System.Speech, fr-FR preferred, phrase grammar + wildcard garbage grammar). Idempotent (settings are re-sent often). **Keeps listening while paused** (in game is when it's used) |
 | `fpsgrant` | re-launches itself elevated (UAC) as `LagonHelper.exe grantfps <user SID>`, which adds that SID to the group (`NetLocalGroupAddMembers`); answers `{"t":"fpsgrant","result":ok\|already\|cancelled\|error}` |
 
 `main.rs` sends the whole command set from the settings (`helper_commands`) at start and when a
@@ -41,6 +42,7 @@ related setting changes.
 - `{"t":"fg", key, name, exe, active, awake}` — foreground app for screen time and the face.
 - `{"t":"fullscreen","on":bool}` — a captionless window covers the monitor, or exclusive D3D.
 - `{"t":"icon", exe, data}` and `{"t":"error", m}`.
+- `{"t":"voice","state":"on"|"off"|"nomic"|"norecognizer"|"error","lang"}` and `{"t":"voice","cmd":"clip","conf":0..1}` (the app decides: 0.75 minimum).
 - `{"t":"fps","state":"ok","fps":N,"app"}` each second while on (`fps` -1 / `app` "": the app in front draws nothing), or `{"state":"denied"}` / `{"state":"error","code"}` (start retried every 30 s).
 
 ## Timing

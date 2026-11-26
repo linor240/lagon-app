@@ -101,6 +101,12 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | La barre fermée se remplit de la couleur de la musique au fil du morceau (0.14.2) | 🚀 publié le 26/11/2026 (0.14.4) | se coupe dans Réglages › Modules › Musique |
 | Rang d'ancienneté (idée : icônes « profil criminel » de GTA 6) | 🚀 publié le 26/11/2026 (0.14.4) | 7 badges dessinés pour Lagon : Inconnu, Repéré (1 jour), Fiché (1 semaine), Recherché (1 mois), Ennemi public (3 mois), Intouchable (6 mois), Légende (1 an) ; Réglages › Général › Ton rang ; badge à la place du petit visage (Apparence › Petit visage › Rang) ; petite animation propre à chaque badge ; pop-up à chaque nouveau rang |
 
+## Nouveautés hors lot (0.15.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| « Lagon clip ça » : clip à la voix avec NVIDIA | 🔧 installé sur ton PC, à tester à la voix | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et
