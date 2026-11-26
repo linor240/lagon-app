@@ -1189,7 +1189,7 @@ svg.dcv .cut { stroke: currentColor; stroke-width: 2.4; }
 .dv-track { position: relative; flex: 1; height: 15px; min-width: 0; }
 .dv-line { position: absolute; left: 2px; right: 8px; top: 11px; height: 2px; border-radius: 1px; background: rgba(var(--fg), 0.16); overflow: hidden; }
 .dv-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width 1s linear; }
-.dv-bike { position: absolute; top: 0; left: calc(var(--p, 0) * (100% - 33px)); width: 21px; height: 14px; color: var(--text); transition: left 1s linear; }
+.dv-bike { position: absolute; top: 2px; left: calc(var(--p, 0) * (100% - 30px)); width: 17px; height: 11.5px; color: var(--text); transition: left 1s linear; }
 .dv-home { position: absolute; right: 0; top: 0; width: 13px; height: 13px; color: var(--dim); }
 .dv-track svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .dv-left { flex: none; }
