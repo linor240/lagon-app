@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.14.4**.
+Dernière version publiée : **0.17.1**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -105,13 +105,13 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Rang d'ancienneté = une étoile qui évolue (0.17.0) | ✅ installé sur ton PC | Étoile naissante, Soleil (1 jour), Étoile blanche (1 semaine), Géante bleue (1 mois), Pulsar (3 mois, ex-Supergéante, logo différent de la Géante bleue en 0.17.1), Supernova (6 mois), Trou noir (1 an) ; style minimaliste avec anneau et étincelles |
-| Logos des rangs dans un seul style (0.16.4) | ✅ installé sur ton PC | lettre métallique comme le X : B gris pierre, X métal, MX violet, T doré, U bleu glacier, MAX rouge, S holographique |
-| Rangs d'ancienneté façon raretés de cartes (0.16.2) | ✅ installé et validé par toi | Basique (départ), X (1 jour), Méga X (1 semaine), Turbo (1 mois), Ultra (3 mois), MAX (6 mois), Secrète (1 an) ; nouveaux logos dessinés pour Lagon, chacun avec son animation |
-| Logo d'OBS sur l'onglet OBS (0.16.1) | ✅ installé sur ton PC | à la place de la petite caméra |
-| Module « Clips » (0.16.0) | ✅ installé sur ton PC | à allumer dans Réglages › Modules ; dernier clip NVIDIA (jeu, heure, taille, Regarder, Dossier) + toutes les options du clip à la voix |
-| Vérifier que le clip est bien enregistré + dernier clip (0.15.2) | ✅ installé sur ton PC | pop-up « Clip enregistré » seulement quand le fichier NVIDIA existe vraiment, sinon « Le clip n'a pas été enregistré » ; Réglages › Raccourcis › Clip à la voix : dernier clip (jeu, heure, taille) avec Regarder et Dossier |
-| « Lagon clip that » : clip à la voix avec NVIDIA | 🔧 installé sur ton PC, à tester à la voix | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
+| Rang d'ancienneté = une étoile qui évolue (0.17.0) | 🚀 publié le 27/11/2026 (0.17.1) | Étoile naissante, Soleil (1 jour), Étoile blanche (1 semaine), Géante bleue (1 mois), Pulsar (3 mois, ex-Supergéante, logo différent de la Géante bleue en 0.17.1), Supernova (6 mois), Trou noir (1 an) ; style minimaliste avec anneau et étincelles |
+| Logos des rangs dans un seul style (0.16.4) | 🚀 publié le 27/11/2026 (0.17.1) | lettre métallique comme le X : B gris pierre, X métal, MX violet, T doré, U bleu glacier, MAX rouge, S holographique |
+| Rangs d'ancienneté façon raretés de cartes (0.16.2) | 🚀 publié le 27/11/2026 (0.17.1) | Basique (départ), X (1 jour), Méga X (1 semaine), Turbo (1 mois), Ultra (3 mois), MAX (6 mois), Secrète (1 an) ; nouveaux logos dessinés pour Lagon, chacun avec son animation |
+| Logo d'OBS sur l'onglet OBS (0.16.1) | 🚀 publié le 27/11/2026 (0.17.1) | à la place de la petite caméra |
+| Module « Clips » (0.16.0) | 🚀 publié le 27/11/2026 (0.17.1) | à allumer dans Réglages › Modules ; dernier clip NVIDIA (jeu, heure, taille, Regarder, Dossier) + toutes les options du clip à la voix |
+| Vérifier que le clip est bien enregistré + dernier clip (0.15.2) | 🚀 publié le 27/11/2026 (0.17.1) | pop-up « Clip enregistré » seulement quand le fichier NVIDIA existe vraiment, sinon « Le clip n'a pas été enregistré » ; Réglages › Raccourcis › Clip à la voix : dernier clip (jeu, heure, taille) avec Regarder et Dossier |
+| « Lagon clip that » : clip à la voix avec NVIDIA | 🚀 publié le 27/11/2026 (0.17.1) | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
 
 ## Autres idées proposées (pas encore dans un lot)
 
