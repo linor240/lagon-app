@@ -27,7 +27,9 @@ pub fn defaults() -> Settings {
         "accentColor": "cover",      // "cover" (album art) | "windows" (Windows' accent colour)
         "halos": false,              // colour glows drift slowly (open card / music playing)
         "oledShift": false,          // closed bar content moves 1-2 px every 90 s (OLED burn-in)
-        "faceStyle": "classic",      // "classic" | "cat" | "robot" | "cute"
+        "faceStyle": "classic",      // "classic" | "cat" | "robot" | "cute" | "rank" (the seniority badge)
+        "since": 0,                  // first launch (ms); 0 = not known yet, filled by load()
+        "rankSeen": 0,               // last seniority rank announced with a pop-up (0-6)
         // pop-ups in the closed island (volume is volumeOsd)
         "hudBrightness": true,
         "hudCaps": true,
@@ -162,7 +164,10 @@ pub fn valid(key: &str, v: &Value) -> bool {
         "glassOpacity" => one_of_num(v, &[30, 45, 60, 75, 90]),
         "theme" => one_of_str(v, &["dark", "light", "auto"]),
         "accentColor" => one_of_str(v, &["cover", "windows"]),
-        "faceStyle" => one_of_str(v, &["classic", "cat", "robot", "cute"]),
+        "faceStyle" => one_of_str(v, &["classic", "cat", "robot", "cute", "rank"]),
+        // first launch: 2020-01-01 .. 2100 (ms)
+        "since" => v.as_i64().is_some_and(|n| n == 0 || (1_577_836_800_000..4_102_444_800_000).contains(&n)),
+        "rankSeen" => v.as_i64().is_some_and(|n| (0..=6).contains(&n)),
         "faceSleepSeconds" => one_of_num(v, &[20, 60, 120, 300]),
         "idleMinutes" => one_of_num(v, &[2, 5, 10, 15]),
         "lyricsSize" => one_of_num(v, &[14, 16, 19, 22]),
@@ -220,6 +225,16 @@ pub fn load() -> Settings {
         // settings saved by an older version: not a first launch, no welcome screen
         if !saved.contains_key("welcomeDone") {
             s.insert("welcomeDone".into(), Value::Bool(true));
+        }
+    }
+    // seniority: first launch = when Lagon's data folder was created (older installs keep their
+    // real age); a new install gets "now". Saved with the next settings change.
+    if s.get("since").and_then(Value::as_i64).unwrap_or(0) == 0 {
+        let now = std::time::SystemTime::now();
+        let created = fs::metadata(data_dir()).and_then(|m| m.created()).unwrap_or(now);
+        let ms = created.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+        if valid("since", &json!(ms)) {
+            s.insert("since".into(), json!(ms));
         }
     }
     s

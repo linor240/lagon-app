@@ -16,7 +16,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | accentColor | cover | cover (album art), windows (Windows' accent colour) |
 | halos | false | bool (colour glows drift slowly, ~15 fps, only while shown) |
 | oledShift | false | bool (closed bar content moves 1 px every 90 s) |
-| faceStyle | classic | classic, cat, robot, cute |
+| faceStyle | classic | classic, cat, robot, cute, rank (the seniority badge instead of the face) |
 | display | primary | primary or `\\.\DISPLAYn` |
 | focusMode | false | bool |
 | lastPage | music | music, sound, pc, time, notes, twitch, obs, valorant, discord, game |
@@ -51,6 +51,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |
 | widgetGame | false | bool (the mini-game tab) |
 | widgetNotes | true | bool (notes + calendar tab; the quick note shortcut does nothing while off) |
+| since | 0 | first launch in ms (0 or 2020–2100); `load()` fills a 0 from the creation date of `%APPDATA%\Lagon` (else now). Gives the seniority rank |
+| rankSeen | 0 | 0–6: last rank announced with a pop-up |
 | notesReminders | true | bool (pop-up on a note's day / at its time) |
 | delivery | null | null or `{start, end, told}` (ms; end − start ≤ 5 h; `told` = arrival pop-up shown): the delivery timer, set by the page |
 | gameBest | 0 | integer 0–100 000 000 (mini-game record) |

@@ -93,6 +93,12 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | La barre se refermait à chaque touche en écrivant une note (0.12.2) | 🚀 publié le 26/11/2026 (dans la 0.13.2) | Windows cache la souris pendant la frappe, Lagon croyait qu'un jeu l'avait prise |
 | Ctrl+Alt+N cassait la barre (plus d'heure, plus de bonhomme, barre décalée) (0.12.1) | 🚀 publié le 26/11/2026 | le curseur placé dans le champ faisait défiler toute la barre | onglet Notes (calendrier) ; Ctrl+Alt+N en jeu : écrire, Entrée, retour au jeu ; « demain 20h », « vendredi », « le 12 », « 12/12 » placent la note dans le calendrier ; rappel en pop-up le jour même / à l'heure |
 
+## Nouveautés hors lot (0.14.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Rang d'ancienneté (idée : icônes « profil criminel » de GTA 6) | ✅ fait, installé sur ton PC | 7 badges dessinés pour Lagon : Inconnu, Repéré (1 jour), Fiché (1 semaine), Recherché (1 mois), Ennemi public (3 mois), Intouchable (6 mois), Légende (1 an) ; Réglages › Général › Ton rang ; badge à la place du petit visage (Apparence › Petit visage › Rang) ; petite animation propre à chaque badge ; pop-up à chaque nouveau rang |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

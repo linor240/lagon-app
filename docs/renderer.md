@@ -138,6 +138,12 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   `sendSizes` adds both rows); Notes: strip `.nt-dlv` (+5 min, stop). The bike (`--p`) moves every
   15 s only while shown; one timer to the arrival pop-up (held while paused / open / focus mode);
   cleared 10 min after the time.
+- **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
+  (Inconnu 0, Repéré 1 day, Fiché 1 week, Recherché 1 month, Ennemi public 3 months, Intouchable 6 months,
+  Légende 1 year), original SVG badges built by `badge(i)` (class `rb rN`), one-off animations under
+  `.rb.play` (`play(host)`, ~1.4 s). Settings › Général box `.rk-box` (drawn when the settings are open),
+  pop-up once per new rank (`rankSeen`), one timer to the next rank. `faceStyle: 'rank'`: `.rank-badge`
+  inside `.face-in` replaces the eyes (`faceAct` plays the badge instead of blinking; zzz kept).
 - **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,
   `renderFps()` (PC tile `.fps-tile`, shown with `.pc.with-fps` as a tall first column; the `.fps-chip`
   bar chip, always shown: a click on it also switches `fpsCounter` on; the status text and the

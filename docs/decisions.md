@@ -75,6 +75,11 @@ Why things are the way they are. Read before "simplifying" something.
   Direct); using the user's Uber session against their private API was ruled out (terms, fragile,
   a secret to keep). The user types the arrival time from their app instead: a bike timer.
 
+- Seniority rank (0.14.0, the user's idea after GTA 6's « profil criminel » icons): the badges are
+  **Lagon's own drawings** (Rockstar's icons can't be shipped in a public app), names of our own
+  (a growing « casier »), thresholds fast at first (1 day, 1 week) because Lagon is new, then
+  Nitro-like. Age = creation date of `%APPDATA%\Lagon` for older installs.
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

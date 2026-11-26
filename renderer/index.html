@@ -25,6 +25,7 @@
           <i class="cheek l"></i><i class="cheek r"></i>
           <!-- only drawn by some styles (data-look): cat ears, robot antenna, mouth -->
           <i class="ear l"></i><i class="ear r"></i><i class="ant"></i><i class="mouth"></i>
+          <i class="rank-badge"></i>
           <span class="zzz"><b>z</b><b>z</b><b>z</b></span>
         </div>
       </div>
@@ -290,6 +291,16 @@
                 <span class="up-text">Version</span>
                 <button class="vl-btn up-btn">Vérifier</button>
               </div>
+              <!-- seniority rank: the badge grows with the time you've had Lagon -->
+              <div class="s-group rk-box" hidden>
+                <span class="s-k">Ton rang</span>
+                <div class="rk-head">
+                  <span class="rk-big"></span>
+                  <div class="rk-info"><b class="rk-name"></b><span class="rk-since"></span><div class="rk-bar"><i class="rk-fill"></i></div><span class="rk-next"></span></div>
+                </div>
+                <div class="rk-ladder"></div>
+                <span class="f-hint">Plus tu gardes Lagon, plus ton casier grossit. Passe la souris sur un badge pour le voir bouger. Tu peux mettre ton badge à la place du petit visage : Apparence › Petit visage › Rang.</span>
+              </div>
               <div class="s-group">
                 <span class="s-k">Barre</span>
                 <label class="sw-row"><span>Mode focus</span><input type="checkbox" data-setting="focusMode" /><i class="sw"></i></label>
@@ -377,6 +388,7 @@
                     <button data-v="cat"><span class="mini-face" data-look="cat"><span class="face-in"><i class="eye l"></i><i class="eye r"></i><i class="cheek l"></i><i class="cheek r"></i><i class="ear l"></i><i class="ear r"></i><i class="ant"></i><i class="mouth"></i></span></span>Chat</button>
                     <button data-v="robot"><span class="mini-face" data-look="robot"><span class="face-in"><i class="eye l"></i><i class="eye r"></i><i class="cheek l"></i><i class="cheek r"></i><i class="ear l"></i><i class="ear r"></i><i class="ant"></i><i class="mouth"></i></span></span>Robot</button>
                     <button data-v="cute"><span class="mini-face" data-look="cute"><span class="face-in"><i class="eye l"></i><i class="eye r"></i><i class="cheek l"></i><i class="cheek r"></i><i class="ear l"></i><i class="ear r"></i><i class="ant"></i><i class="mouth"></i></span></span>Mignon</button>
+                    <button data-v="rank"><span class="mini-face" data-look="rank"><span class="face-in"><i class="rank-badge"></i></span></span>Rang</button>
                   </div>
                   <span class="f-k">S’endort après</span>
                   <div class="seg" data-setting="faceSleepSeconds" data-type="num">
