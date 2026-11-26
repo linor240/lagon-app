@@ -70,6 +70,10 @@
     updateInstall: () => invoke('update_install'),
     onUpdate: on('update:state'),
     onUpdateAvailable: on('update:available'),
+    notesGet: () => invoke('notes_get'),
+    notesSave: (notes) => invoke('notes_save', { notes }),
+    noteQuickEnd: (restore) => invoke('note_quick_end', { restore: !!restore }),
+    onQuickNote: on('notes:quick'),
   };
 
   // Once the page has registered its listeners, ask for the current state (track, volume…),

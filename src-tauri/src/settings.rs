@@ -59,6 +59,8 @@ pub fn defaults() -> Settings {
         "obsAlerts": true,           // pop-ups: live started / ended, frames dropped
         "obsMicBadge": true,         // icon in the closed bar while live with OBS's mic muted
         "widgetGame": false,         // the one-key mini-game tab
+        "widgetNotes": true,         // notes + calendar tab, quick note shortcut
+        "notesReminders": true,      // pop-up on a note's day / at its time
         "gameBest": 0,               // best score of the mini-game
         "gameMode": "jump",          // "jump" (Saut de gravité) | "wheel" (la Roue)
         "wheelCoins": 100,           // la Roue: chips in the bank (play money, nothing real)
@@ -70,9 +72,10 @@ pub fn defaults() -> Settings {
         "discordMuteHotkey": "ctrl+alt+m",
         "discordDeafHotkey": "ctrl+alt+d",
         "reloadHotkey": "ctrl+alt+r",
+        "noteHotkey": "ctrl+alt+n",   // quick note, even in game
         "lastPage": "music",         // the tab Lagon opens on, kept across restarts
         // order of the tabs (dragged in Settings > Modules): every page once
-        "tabOrder": ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord", "game"],
+        "tabOrder": ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game"],
         "welcomeDone": false,        // the first-launch screen (pick your modules) was closed
         // stats always shown in the closed bar
         "barCpu": false,
@@ -111,7 +114,7 @@ fn one_of_num(v: &Value, options: &[i64]) -> bool {
 }
 
 /// The tabs of the open card (settings excluded).
-const PAGES: [&str; 9] = ["music", "sound", "pc", "time", "twitch", "obs", "valorant", "discord", "game"];
+const PAGES: [&str; 10] = ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game"];
 
 /// Only these keys and values are accepted from the page.
 pub fn valid(key: &str, v: &Value) -> bool {
@@ -123,14 +126,16 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
         | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" | "widgetGame" | "fpsCounter"
-        | "barFps" => v.is_boolean(),
+        | "barFps" | "widgetNotes" | "notesReminders" => v.is_boolean(),
         "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
         "wheelCoins" | "wheelBest" => v.as_i64().is_some_and(|n| (0..=1_000_000_000_000).contains(&n)),
         "gameMode" => one_of_str(v, &["jump", "wheel"]),
         "tabOrder" => v.as_array().is_some_and(|a| {
             a.len() == PAGES.len() && PAGES.iter().all(|p| a.iter().filter(|x| x.as_str() == Some(p)).count() == 1)
         }),
-        "focusHotkey" | "discordMuteHotkey" | "discordDeafHotkey" | "reloadHotkey" => v.as_str().is_some_and(hotkey_ok),
+        "focusHotkey" | "discordMuteHotkey" | "discordDeafHotkey" | "reloadHotkey" | "noteHotkey" => {
+            v.as_str().is_some_and(hotkey_ok)
+        }
         "lastPage" => one_of_str(v, &PAGES),
         "valoRiotId" => v.as_str().is_some_and(|s| {
             s.is_empty()

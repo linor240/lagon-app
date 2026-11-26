@@ -9,6 +9,7 @@
 mod discord;
 mod helper;
 mod lyrics;
+mod notes;
 mod obs;
 mod settings;
 mod twitch;
@@ -81,6 +82,10 @@ struct State {
     fullscreen: bool,
     paused: bool,
     quitting: bool,
+    // quick note (shortcut): the island shows and takes the keyboard even over a fullscreen game,
+    // then gives the focus back to the window that had it
+    note_mode: bool,
+    note_prev: isize,
 }
 
 struct Lagon {
@@ -667,7 +672,7 @@ fn apply_visibility(app: &AppHandle) {
     let l = lagon(app);
     let (hide, visible, hovered) = {
         let s = lock(&l);
-        (flag(&s.settings, "hideInFullscreen") && s.fullscreen, s.island.visible, s.island.hovered)
+        (flag(&s.settings, "hideInFullscreen") && s.fullscreen && !s.note_mode, s.island.visible, s.island.hovered)
     };
     let Some(w) = main_window(app) else { return };
     if hide && visible {
@@ -749,7 +754,8 @@ fn hotkey_spec(spec: &str) -> (u32, u32) {
     if mods == 0 || vk == 0 { (0, 0) } else { (mods, vk) }
 }
 
-const HOTKEYS: [(u32, &str); 4] = [(1, "focusHotkey"), (2, "discordMuteHotkey"), (3, "discordDeafHotkey"), (4, "reloadHotkey")];
+const HOTKEYS: [(u32, &str); 5] =
+    [(1, "focusHotkey"), (2, "discordMuteHotkey"), (3, "discordDeafHotkey"), (4, "reloadHotkey"), (5, "noteHotkey")];
 
 /// Registers the shortcuts chosen in the settings (focus mode, Discord mic, Discord deafen).
 fn apply_hotkey(app: &AppHandle) {
@@ -812,8 +818,78 @@ fn on_hotkey(app: &AppHandle, id: i32) {
         2 => discord_toggle(app, false),
         3 => discord_toggle(app, true),
         4 => reload_page(app),
+        5 => quick_note(app),
         _ => {}
     }
+}
+
+// ---------------- notes ----------------
+
+/// Quick note shortcut: shows the island (even over a fullscreen game), takes the keyboard and
+/// opens the note field; pressed again, it closes. The window that had the focus gets it back.
+fn quick_note(app: &AppHandle) {
+    let me = main_window(app).and_then(|w| hwnd(&w)).unwrap_or(0);
+    let prev = win32::foreground();
+    let start = {
+        let l = lagon(app);
+        let mut s = lock(&l);
+        if !flag(&s.settings, "widgetNotes") {
+            return;
+        }
+        if s.note_mode {
+            false
+        } else {
+            s.note_mode = true;
+            s.note_prev = if prev == me { 0 } else { prev };
+            true
+        }
+    };
+    if start {
+        apply_visibility(app);
+        set_keyboard(app, true);
+        // set_keyboard does nothing if a settings field already had the keyboard: take the focus anyway
+        if me != 0 {
+            win32::focus(me);
+        }
+        emit(app, "notes:quick", json!(true));
+    } else {
+        note_end(app, true);
+        emit(app, "notes:quick", json!(false));
+    }
+}
+
+/// End of a quick note: keyboard released, focus back to the game (`restore`), hidden again if a
+/// fullscreen app is in front.
+fn note_end(app: &AppHandle, restore: bool) {
+    let prev = {
+        let l = lagon(app);
+        let mut s = lock(&l);
+        if !s.note_mode {
+            return;
+        }
+        s.note_mode = false;
+        std::mem::take(&mut s.note_prev)
+    };
+    set_keyboard(app, false);
+    if restore && prev != 0 {
+        win32::focus(prev);
+    }
+    apply_visibility(app);
+}
+
+#[tauri::command]
+async fn note_quick_end(app: AppHandle, restore: bool) {
+    note_end(&app, restore);
+}
+
+#[tauri::command]
+async fn notes_get() -> Value {
+    notes::load()
+}
+
+#[tauri::command]
+async fn notes_save(notes: Value) -> bool {
+    notes::save(&notes)
 }
 
 fn change_setting(app: &AppHandle, key: String, value: Value) -> Value {
@@ -928,6 +1004,7 @@ async fn relaunch(app: AppHandle) {
 /// The page registered its listeners: send it what it missed (like Electron's did-finish-load).
 #[tauri::command]
 async fn page_ready(app: AppHandle) {
+    note_end(&app, false); // reloaded in the middle of a quick note: don't stay shown over the game
     let (state, audio) = {
         let l = lagon(&app);
         let s = lock(&l);
@@ -2364,6 +2441,8 @@ fn main() {
         fullscreen: false,
         paused: false,
         quitting: false,
+        note_mode: false,
+        note_prev: 0,
     };
 
     tauri::Builder::default()
@@ -2466,7 +2545,10 @@ fn main() {
             obs_toggle_mic,
             update_state,
             update_check,
-            update_install
+            update_install,
+            notes_get,
+            notes_save,
+            note_quick_end
         ])
         .setup(move |app| {
             let handle = app.handle().clone();

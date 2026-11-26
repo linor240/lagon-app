@@ -19,8 +19,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | faceStyle | classic | classic, cat, robot, cute |
 | display | primary | primary or `\\.\DISPLAYn` |
 | focusMode | false | bool |
-| lastPage | music | music, sound, pc, time, twitch, obs, valorant, discord, game |
-| tabOrder | music, sound, pc, time, twitch, obs, valorant, discord, game | array with each of these 9 pages exactly once (dragged in Réglages › Modules); `load()` appends pages missing from an older saved order |
+| lastPage | music | music, sound, pc, time, notes, twitch, obs, valorant, discord, game |
+| tabOrder | music, sound, pc, time, notes, twitch, obs, valorant, discord, game | array with each of these 10 pages exactly once (dragged in Réglages › Modules); `load()` appends pages missing from an older saved order |
 | welcomeDone | false | bool; `load()` sets it to true when a settings file from an older version exists (no welcome screen for them) |
 | widgetMusic / widgetLyrics / widgetSound / widgetPc / widgetTime | true | bool |
 | peekOnTrack, compactLyrics, volumeOsd, idleFace | true | bool |
@@ -47,8 +47,11 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | discordMuteHotkey | ctrl+alt+m | same |
 | discordDeafHotkey | ctrl+alt+d | same |
 | reloadHotkey | ctrl+alt+r | same |
+| noteHotkey | ctrl+alt+n | same (quick note, shows the island even over a fullscreen game) |
 | barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |
 | widgetGame | false | bool (the mini-game tab) |
+| widgetNotes | true | bool (notes + calendar tab; the quick note shortcut does nothing while off) |
+| notesReminders | true | bool (pop-up on a note's day / at its time) |
 | gameBest | 0 | integer 0–100 000 000 (mini-game record) |
 | gameMode | jump | jump (Saut de gravité), wheel (la Roue) |
 | wheelCoins / wheelBest | 100 | integer 0–10¹² (la Roue: play chips in the bank / best bank) |

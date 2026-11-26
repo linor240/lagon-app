@@ -21,6 +21,7 @@ extern "system" {
     fn GetCursorPos(p: *mut Point) -> i32;
     fn GetCursorInfo(ci: *mut CursorInfo) -> i32;
     fn SetForegroundWindow(hwnd: isize) -> i32;
+    fn GetForegroundWindow() -> isize;
 }
 
 /// Cursor position in physical screen pixels.
@@ -154,6 +155,11 @@ pub fn set_hotkey(thread: u32, id: u32, mods: u32, vk: u32) {
 /// Brings the window to the front (only while typing in a settings field).
 pub fn focus(hwnd: isize) {
     unsafe { SetForegroundWindow(hwnd) };
+}
+
+/// The window in front (0 if none), to give it the focus back after a quick note.
+pub fn foreground() -> isize {
+    unsafe { GetForegroundWindow() }
 }
 
 // ---- DPAPI: data only this Windows account can decrypt (used for the Twitch tokens) ----

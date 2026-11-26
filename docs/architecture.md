@@ -62,6 +62,6 @@ Twitch, OBS, Valorant, Discord) and settings.
 ## Data on disk
 
 `%APPDATA%\Lagon\` (resolved with `SHGetKnownFolderPath`, see decisions.md): `settings.json`,
-`usage.json` (30 days of screen time), `twitch.dat`, `valorant.dat`, `discord.dat`, `obs.dat`.
+`usage.json` (30 days of screen time), `notes.json` (Notes tab), `twitch.dat`, `valorant.dat`, `discord.dat`, `obs.dat`.
 Installed app: `%LOCALAPPDATA%\Lagon\Lagon.exe` + `LagonHelper.exe`, started at logon by the HKCU Run
 key "Lagon".

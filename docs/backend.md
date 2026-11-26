@@ -17,6 +17,7 @@ Line numbers are approximate (2026-11-22, v0.7.6); search for the section commen
 | `valorant.rs` | HenrikDev `v3/mmr`, `v2/mmr-history`, `v4/match`, agent portraits (valorant-api.com), `valorant.dat` |
 | `discord.rs` | named pipe `\\.\pipe\discord-ipc-0..9` (non-blocking via `PeekNamedPipe`), scopes, relay exchange/refresh, avatars (cdn.discordapp.com only), `discord.dat` |
 | `obs.rs` | obs-websocket v5 client (tungstenite, sha2 auth), `obs.dat` |
+| `notes.rs` | `notes.json` (the Notes tab): `load()`, `save()` keep only well-formed notes (id, text ≤ 300 chars, date `YYYY-MM-DD`, time `HH:MM`, done, rem, at), 500 max |
 | `bridge.js` | injected before the page: builds `window.lagon` on `__TAURI__` (invoke / listen), then calls `page_ready` |
 
 `tauri.conf.json`: window created in code (`windows: []`), `frontendDist: ../renderer`, bundle NSIS
@@ -55,7 +56,7 @@ fullscreen, paused, quitting), `twitch`, `valo`, `discord`, `obs`, `update` (one
 | Loop | Period | Notes |
 |---|---|---|
 | `watch_hover` | 30 ms (+ `place_window` every 2 s) | hover, click-through, face eyes; every 2 s (not paused) reads Windows' mode + accent colour (`windows_theme_value`, registry) and emits `theme:windows` on change |
-| hotkey thread | messages | `RegisterHotKey` ids 1–4 (focus, Discord mic, Discord deafen, reload) |
+| hotkey thread | messages | `RegisterHotKey` ids 1–5 (focus, Discord mic, Discord deafen, reload, quick note) |
 | `twitch_loop` | 5 s tick; fetch every 60 s | offline: light "live?" check, full numbers every ~5 min; token validated hourly |
 | `valorant_loop` | 5 s tick; MMR every 180 s | history + match details only for a new game |
 | `discord_loop` | retries every 10 s | `discord_sign_in` then `discord_session` (events, 5 s channel re-check) |
@@ -74,7 +75,13 @@ shortcuts: `hotkeys_state`, `hotkeys_pause` · Twitch: `twitch_status`, `twitch_
 `valorant_open_dashboard` · Discord: `discord_state`, `discord_connect`, `discord_disconnect`,
 `discord_toggle_cmd`, `discord_reauthorize` · OBS: `obs_state`, `obs_set_password`,
 `obs_clear_password`, `obs_scene`, `obs_toggle_mic` · updates: `update_state`, `update_check`,
-`update_install`.
+`update_install` · notes: `notes_get`, `notes_save`, `note_quick_end(restore)`.
+
+**Quick note** (`quick_note`, shortcut id 5, section `// ---- notes ----`): remembers the window in
+front (`win32::foreground`), sets `note_mode` (`apply_visibility` then shows the island even over a
+fullscreen app), `set_keyboard(true)`, emits `notes:quick` true. Pressed again: `note_end` + `notes:quick`
+false. `note_end(restore)`: keyboard off, focus back to the remembered window if `restore`, visibility
+re-applied (hidden again over the game).
 
 Every command needs: the function, an entry in `generate_handler!`, a wrapper in `bridge.js`.
 
@@ -83,7 +90,7 @@ Every command needs: the function, an entry in `generate_handler!`, a wrapper in
 `media:state`, `media:lyrics`, `sys:audio`, `sys:stats`, `sys:fps` (helper's fps / fpsaccess / fpsgrant lines), `sys:hud`, `face:away`, `face:look`,
 `island:hover`, `island:paused`, `theme:windows`, `settings:changed`, `hotkeys:state`, `twitch:status`, `twitch:stats`,
 `valorant:state`, `discord:state`, `discord:dm`, `discord:voice`, `discord:voiceset`,
-`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`.
+`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`, `notes:quick`.
 
 ## Features in short
 

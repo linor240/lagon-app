@@ -58,6 +58,19 @@ Why things are the way they are. Read before "simplifying" something.
 - La Roue (0.11.0, the user's idea): roulette-like double or nothing with **play chips only** (no
   money, nothing to buy). Red / black ×2, green ×14 on 15 cases. Tarot was also suggested: not done yet.
 
+## Notes (0.12.0)
+
+- The user's request: note something in game without Alt+Tab, and put things on a date so they
+  aren't forgotten. A shortcut (Ctrl+Alt+N) shows the island over the game, takes the keyboard,
+  Entrée saves and gives the focus back to the game (`SetForegroundWindow` on the remembered window,
+  nothing touches the game's process). Works with borderless (« plein écran fenêtré »); an
+  **exclusive** fullscreen game may minimise when Lagon takes the focus: Windows' rule, not fixable
+  without hooking the game (forbidden).
+- Dates are read from the text the user types (no date picker to click in game); the preview line
+  under the field says what was understood. The text is kept as typed.
+- Reminders are page-side timers (no polling), date-only notes at midnight of their day, held while
+  Lagon is hidden over a fullscreen game (shown when it leaves).
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

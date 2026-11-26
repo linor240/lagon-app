@@ -70,8 +70,8 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 ## Things that must stay in sync
 
 - `PAGES` order = order of `section.page` in index.html (both rearranged by `applyTabOrder`);
-  `.pages { width: calc(var(--open-w) * 10) }` (the 10 = number of pages). The welcome grid has 5
-  columns (9 modules on 2 rows). Adding a page: tab button,
+  `.pages { width: calc(var(--open-w) * 11) }` (the 11 = number of pages). The welcome grid has 5
+  columns (10 modules on 2 rows). Adding a page: tab button,
   section, `PAGES`, the `* N` in CSS, `WIDGET_OF_PAGE`, `MODULES`, `PAGES` in settings.rs (`lastPage`,
   `tabOrder` default).
 - `sendSizes()` widths/heights = CSS: `#island` 290 (+`--xw`), `.idle` 132, `.idle.face-mode` 184,
@@ -120,6 +120,17 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   (`ORDER`: 1 green, 7 red, 7 black) moved by **one** CSS transition per spin; result from
   `crypto.getRandomValues`, decided before the strip moves, applied by a 4.3 s timer (not
   `transitionend`). The stake leaves `wheelCoins` before the spin; at 0 the bank goes back to 100.
+- **Notes** (last block of app.js, an `(() => { … })()` that sets `notesUi = { sync, quickEnd }`; `quickOn` at
+  the top): `.page.notes` = `.nt-cal` (month grid, 42 `.nt-day` buttons made once, Monday first) +
+  `.nt-main` (field `.nt-in`, preview `.nt-when`, `.nt-list`). The page owns the list and sends it whole
+  (`notesSave`). `parseWhen` reads French dates / times from the text (demain, après-demain, weekdays =
+  the next one, `le 12`, `12/12`, `5 décembre`, `20h`, `20h30`, `20:30`; an hour < 6 needs « à »: « 1h de
+  ranked » is a duration). A lone time = today, or tomorrow if already past. Reminders: one `setTimeout`
+  to the next due note (max 6 h), pop-up `showHud({kind:'note'})`, held while `paused`, retried while open
+  (4 s) or in focus mode (60 s); missed for more than a day = dropped silently. Quick note:
+  `onQuickNote(true)` opens the card on Notes with the field focused (`.notes.quick`); Entrée saves and
+  calls `noteQuickEnd(true)` (focus back to the game), Échap the same without saving, blur ends without
+  giving focus back; `setOpen(false)` ends it too.
 - **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,
   `renderFps()` (PC tile `.fps-tile`, shown with `.pc.with-fps` as a tall first column; the `.fps-chip`
   bar chip, always shown: a click on it also switches `fpsCounter` on; the status text and the

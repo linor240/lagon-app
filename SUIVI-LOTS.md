@@ -84,6 +84,12 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Musique (Spotify…) plus affichée dans la barre depuis la 0.11.0 (0.11.1) | 🚀 publié le 24/11/2026 | bug introduit par la Roue, corrigé |
 | Jeu de tarot | ⏳ idée | plus long à faire (78 cartes, règles) |
 
+## Nouveautés hors lot (0.12.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Notes rapides + calendrier | ✅ fait, pas encore publié | onglet Notes (calendrier) ; Ctrl+Alt+N en jeu : écrire, Entrée, retour au jeu ; « demain 20h », « vendredi », « le 12 », « 12/12 » placent la note dans le calendrier ; rappel en pop-up le jour même / à l'heure |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et
