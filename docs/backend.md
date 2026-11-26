@@ -75,13 +75,16 @@ shortcuts: `hotkeys_state`, `hotkeys_pause` · Twitch: `twitch_status`, `twitch_
 `valorant_open_dashboard` · Discord: `discord_state`, `discord_connect`, `discord_disconnect`,
 `discord_toggle_cmd`, `discord_reauthorize` · OBS: `obs_state`, `obs_set_password`,
 `obs_clear_password`, `obs_scene`, `obs_toggle_mic` · updates: `update_state`, `update_check`,
-`update_install` · notes: `notes_get`, `notes_save`, `note_quick_end(restore)` · voice clip: `voice_state`, `clip_test`.
+`update_install` · notes: `notes_get`, `notes_save`, `note_quick_end(restore)` · voice clip: `voice_state`, `clip_test`, `clip_last`, `clip_open("play"|"folder")` (the path never comes from the page).
 
 **Voice clip** (section `// ---- voice clip ----`, 0.15.0): the helper's `voice` messages → `on_voice`; a
 phrase heard with confidence ≥ 0.75 while `voiceClip` is on → `clip_now` (4 s cooldown) presses NVIDIA's
 "save instant replay" keys read from `HKCU\Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS`
 (`DVRHKeyCount` + `DVRHKey0..n`, 4-byte LE virtual-key codes; Alt+F10 if missing) with `win32::press_keys`
-(keybd_event). Events `voice:state`, `voice:heard`, `clip:sent`.
+(keybd_event). Events `voice:state`, `voice:heard`, `clip:sent`. Then `watch_clip` (0.15.2) polls NVIDIA's
+folder (`DefaultPathW` in the same registry key, else Videos\NVIDIA; the folder and one level of game
+folders) every 0.7 s for 15 s: a newer .mp4 whose size stopped growing -> `clip:saved {game, name, at, size}`,
+else `clip:failed`: the pop-up only says "Clip enregistré" once the file is really there.
 
 **Quick note** (`quick_note`, shortcut id 5, section `// ---- notes ----`): remembers the window in
 front (`win32::foreground`), sets `note_mode` (`apply_visibility` then shows the island even over a
@@ -96,7 +99,7 @@ Every command needs: the function, an entry in `generate_handler!`, a wrapper in
 `media:state`, `media:lyrics`, `sys:audio`, `sys:stats`, `sys:fps` (helper's fps / fpsaccess / fpsgrant lines), `sys:hud`, `face:away`, `face:look`,
 `island:hover`, `island:paused`, `theme:windows`, `settings:changed`, `hotkeys:state`, `twitch:status`, `twitch:stats`,
 `valorant:state`, `discord:state`, `discord:dm`, `discord:voice`, `discord:voiceset`,
-`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`, `notes:quick`, `voice:state`, `voice:heard`, `clip:sent`.
+`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`, `notes:quick`, `voice:state`, `voice:heard`, `clip:sent`, `clip:saved`, `clip:failed`.
 
 ## Features in short
 

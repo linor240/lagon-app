@@ -105,6 +105,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
+| Vérifier que le clip est bien enregistré + dernier clip (0.15.2) | ✅ installé sur ton PC | pop-up « Clip enregistré » seulement quand le fichier NVIDIA existe vraiment, sinon « Le clip n'a pas été enregistré » ; Réglages › Raccourcis › Clip à la voix : dernier clip (jeu, heure, taille) avec Regarder et Dossier |
 | « Lagon clip that » : clip à la voix avec NVIDIA | 🔧 installé sur ton PC, à tester à la voix | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
 
 ## Autres idées proposées (pas encore dans un lot)
