@@ -153,9 +153,11 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   is bound by hand (data-setting only binds inside the settings). `clipsUi.sync` reloads the newest clip
   each time the tab is opened.
 - **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
-  (Inconnu 0, Repéré 1 day, Fiché 1 week, Recherché 1 month, Ennemi public 3 months, Intouchable 6 months,
-  Légende 1 year), original SVG badges built by `badge(i)` (class `rb rN`), one-off animations under
-  `.rb.play` (`play(host)`, ~1.4 s). Settings › Général box `.rk-box` (drawn when the settings are open),
+  (0.16.2, card "rarities": Basique 0, X 1 day, Méga X 1 week, Turbo 1 month, Ultra 3 months, MAX 6 months,
+  Secrète 1 year), original SVG drawings `ART[i]` built by `badge(i)` (class `rb rN`; gradient ids get a
+  per-drawing suffix: a `url(#id)` pointing to a copy inside a hidden element draws nothing), one-off
+  animations under `.rb.play` (`play(host)`, ~1.4 s). No `transform` attribute inside a badge: the CSS
+  `transform-origin` given to `.rb` parts moves it. Settings › Général box `.rk-box` (drawn when the settings are open),
   pop-up once per new rank (`rankSeen`), one timer to the next rank. `faceStyle: 'rank'`: `.rank-badge`
   inside `.face-in` replaces the eyes (`faceAct` plays the badge instead of blinking; zzz kept).
 - **FPS** (section after the pinned stats): `fpsNow` / `fpsAccess` / `fpsGrant` at the top of the file,

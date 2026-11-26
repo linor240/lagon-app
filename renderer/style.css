@@ -1264,23 +1264,30 @@ svg.rb * { transform-box: fill-box; transform-origin: center; }
 .rk-step.now span { color: var(--text); }
 
 /* each badge's own one-off animation (.play, ~1.4 s) */
-.rb .scan { opacity: 0; }
 .rb .fl { transform-origin: center bottom; }
-.rb.play.r0 .q { animation: rb-wobble 1.2s var(--ease); }
-.rb.play.r0 .hd { animation: rb-bob 1.2s var(--ease); }
-.rb.play.r1 .lid { animation: rb-blink 1.3s var(--ease); }
-.rb.play.r1 .pu { animation: rb-look 1.3s var(--ease); }
-.rb.play.r2 .scan { animation: rb-scan 1.4s var(--ease); }
-.rb.play.r3 .st { animation: rb-spin 1.1s var(--spring); }
-.rb.play.r3 { animation: rb-glow-gold 1.2s var(--ease); }
-.rb.play.r4 { animation: rb-siren 1.4s linear; }
-.rb.play.r4 .ring { animation: rb-pulse 1s var(--ease); }
-.rb.play.r5 .cr { animation: rb-hop 1.1s var(--spring); }
-.rb.play.r5 .sh { animation: rb-shine 1s var(--ease) 0.15s; }
-.rb.play.r6 .st { animation: rb-pop 0.9s var(--spring); }
-.rb.play.r6 .fl { animation: rb-flicker 1.4s linear; }
-.rb.play.r6 .ck { animation: rb-crack 1.4s var(--ease); }
-.rb.play.r6 { animation: rb-fire 1.4s var(--ease); }
+.rb.play.r0 .dot { animation: rb-pulse 1s var(--ease); }
+.rb.play.r0 .cd { animation: rb-hop 1.1s var(--spring); }
+.rb.play.r1 .xx { animation: rb-pop 0.9s var(--spring); }
+.rb.play.r1 .gl { animation: rb-glint 1s var(--ease) 0.15s; }
+.rb.play.r2 .ring { animation: rb-spin 1.3s var(--ease); }
+.rb.play.r2 .xx { animation: rb-pop 0.9s var(--spring) 0.2s; }
+.rb.play.r2 { animation: rb-glow-red 1.4s var(--ease); }
+.rb.play.r3 .tb { animation: rb-dash 1s var(--spring); }
+.rb.play.r3 .sp { animation: rb-lines 1s var(--ease); }
+.rb.play.r4 .gem { animation: rb-pop 1s var(--spring); }
+.rb.play.r4 { animation: rb-holo 1.4s var(--ease); }
+.rb.play.r5 .mx { animation: rb-pop 0.9s var(--spring); }
+.rb.play.r5 { animation: rb-glow-gold 1.3s var(--ease); }
+.rb.play.r6 .st { animation: rb-spin 1.2s var(--spring); }
+.rb.play.r6 .rr { animation: rb-holo 1.4s var(--ease); }
+.rb.play.r6 .sk { animation: rb-twinkle 1.4s var(--ease); }
+.rb.play.r6 { animation: rb-glow-gold 1.4s var(--ease); }
+@keyframes rb-glint { 0%, 100% { opacity: 0; } 35% { opacity: 0.75; } }
+@keyframes rb-glow-red { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 3px #ff3d5a); } }
+@keyframes rb-dash { 0% { transform: translateX(0); } 25% { transform: translateX(-3px); } 55% { transform: translateX(2px); } 100% { transform: none; } }
+@keyframes rb-lines { 0%, 100% { opacity: 1; transform: none; } 30% { opacity: 0.2; transform: translateX(2px); } 60% { opacity: 1; transform: translateX(-2px); } }
+@keyframes rb-holo { 0%, 100% { filter: none; } 50% { filter: hue-rotate(150deg) saturate(1.3); } }
+@keyframes rb-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 30% { opacity: 0.2; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.4); } }
 @keyframes rb-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-20deg); } 40% { transform: rotate(15deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } }
 @keyframes rb-bob { 0%, 100% { transform: none; } 30% { transform: translateY(-1px); } }
 @keyframes rb-blink { 0%, 20%, 40%, 100% { transform: scaleY(1); } 10%, 30% { transform: scaleY(0.1); } }

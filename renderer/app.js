@@ -3045,30 +3045,59 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
 // badge replaces it (faceStyle "rank"), on hover in the settings, in the rank-up pop-up. Nothing loops.
 (() => {
   const DAY = 864e5;
+  // "rarities" (the user's idea after trading-card rarity stamps): words of our own, drawings of our own
+  // (no card game's logo; "VMAX" was left out: a trademark)
   const RANKS = [
-    { name: 'Inconnu', at: 0, label: 'dès le départ' },
-    { name: 'Repéré', at: DAY, label: '1 jour' },
-    { name: 'Fiché', at: 7 * DAY, label: '1 semaine' },
-    { name: 'Recherché', at: 30 * DAY, label: '1 mois' },
-    { name: 'Ennemi public', at: 91 * DAY, label: '3 mois' },
-    { name: 'Intouchable', at: 182 * DAY, label: '6 mois' },
-    { name: 'Légende', at: 365 * DAY, label: '1 an' },
+    { name: 'Basique', at: 0, label: 'dès le départ' },
+    { name: 'X', at: DAY, label: '1 jour' },
+    { name: 'Méga X', at: 7 * DAY, label: '1 semaine' },
+    { name: 'Turbo', at: 30 * DAY, label: '1 mois' },
+    { name: 'Ultra', at: 91 * DAY, label: '3 mois' },
+    { name: 'MAX', at: 182 * DAY, label: '6 mois' },
+    { name: 'Secrète', at: 365 * DAY, label: '1 an' },
   ];
-  const SHIELD = 'M12 2.5 19.5 5.2v6c0 4.8-3.2 8.4-7.5 10.3C7.7 19.6 4.5 16 4.5 11.2v-6Z';
-  // fill, outline, then the symbol of each rank (classes = the parts that move in .play)
+  const XPATH = 'M5 4.5h4.2L12 8.7l2.8-4.2H19l-4.9 7.5L19 19.5h-4.2L12 15.3l-2.8 4.2H5l4.9-7.5Z';
+  const STAR = 'M12 4.2l2.2 4.6 5 .7-3.6 3.5.9 5L12 15.6 7.5 18l.9-5-3.6-3.5 5-.7Z';
+  // each rank: gradients (ids carry the rank number), then the drawing; classes = parts moved by .play
   const ART = [
-    ['#34343b', '#8b8b95', '<circle class="hd" cx="12" cy="10.3" r="3.6" fill="#8b8b95"/><path d="M7.4 17.6c.9-2.4 2.6-3.6 4.6-3.6s3.7 1.2 4.6 3.6" fill="none" stroke="#8b8b95" stroke-width="1.6" stroke-linecap="round"/><text class="q" x="12" y="12.4" font-size="5.6" font-weight="800" text-anchor="middle" fill="#34343b" font-family="Segoe UI, sans-serif">?</text>'],
-    ['#1f3350', '#6fa8ff', '<g class="lid"><path d="M6.6 11.6C8.1 9.1 9.9 8 12 8s3.9 1.1 5.4 3.6C15.9 14.1 14.1 15.2 12 15.2s-3.9-1.1-5.4-3.6Z" fill="#e3ecff"/><circle class="pu" cx="12" cy="11.6" r="2.2" fill="#2f6fe0"/><circle class="pu" cx="12.7" cy="10.9" r=".6" fill="#fff"/></g>'],
-    ['#153a3b', '#3fd3c0', '<g fill="none" stroke="#9ff5ea" stroke-width="1.15" stroke-linecap="round"><path d="M8.3 15.6c-.6-1.1-.9-2.3-.9-3.7a4.6 4.6 0 0 1 9.2 0c0 1.6-.3 2.9-.8 4"/><path d="M10.3 16.6c-.5-1.3-.8-2.7-.8-4.6a2.5 2.5 0 0 1 5 0c0 2-.3 3.4-.9 4.7"/><path d="M12 12.1v5.2"/></g><rect class="scan" x="6.2" y="7" width="11.6" height="1.3" rx=".6" fill="#3fd3c0"/>'],
-    ['#4a3812', '#f5c542', '<path class="st" d="M12 6.4l1.7 3.5 3.8.5-2.8 2.6.7 3.8L12 15l-3.4 1.8.7-3.8-2.8-2.6 3.8-.5Z" fill="#f5c542"/>'],
-    ['#4a1a14', '#ff6a3d', '<g fill="none" stroke="#ffb59e" stroke-width="1.3" stroke-linecap="round"><circle class="ring" cx="12" cy="12" r="4.4"/><path d="M12 5.8v2.4M12 15.8v2.4M5.8 12h2.4M15.8 12h2.4"/></g><circle cx="12" cy="12" r="1.3" fill="#ff6a3d"/>'],
-    ['#2d1a4a', '#b98bff', '<path class="cr" d="M7 15.6h10l1-6.4-3.3 2.5L12 7.4l-2.7 4.3L6 9.2Z" fill="#dcc2ff"/><circle cx="12" cy="13.4" r="1" fill="#2d1a4a"/><path class="sh" d="M9 15 15 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0"/>'],
-    ['#1c1406', '#ffd76a', '<path class="st" d="M12 6.2l1.8 3.6 4 .6-2.9 2.8.7 4L12 15.3l-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#ffd76a"/><path class="ck" d="M13.6 3.4l-1.3 3.4 1.6 2.1-1.3 2.8 1 2.4" fill="none" stroke="#1c1406" stroke-width="1"/><path class="fl" d="M8.6 21c-1.1-1.4-.6-2.7.3-3.6.1.9.6 1.3 1.1 1.5-.1-1.3.4-2.4 1.4-3.2 0 1.3.6 2.1 1.4 2.6.3-.6.3-1.1.1-1.6 1.1.9 1.6 2.3.8 4.3" fill="#ff8a2a" opacity=".9"/>'],
+    // Basique: a plain grey card
+    `<rect class="cd" x="4.5" y="3.5" width="15" height="17" rx="3" fill="#3a3a42" stroke="#8b8b95" stroke-width="1.4"/><circle class="dot" cx="12" cy="12" r="2.8" fill="#a3a3ad"/>`,
+    // X: a metal X
+    `<defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#b9c1cf"/><stop offset="1" stop-color="#7d8696"/></linearGradient></defs>`
+      + `<path class="xx" d="${XPATH}" fill="url(#rg1)" stroke="#4e5663" stroke-width=".9" stroke-linejoin="round"/><path class="gl" d="${XPATH}" fill="#fff" opacity="0"/>`,
+    // Méga X: the X, red, in an energy seal
+    `<defs><linearGradient id="rg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0e6"/><stop offset="1" stop-color="#ff3d5a"/></linearGradient></defs>`
+      + `<circle cx="12" cy="12" r="10" fill="#2a0c12"/><circle class="ring" cx="12" cy="12" r="10" fill="none" stroke="#ff3d5a" stroke-width="1.5" stroke-dasharray="4.2 2"/>`
+      // the X drawn smaller here (a transform attribute would be moved by the CSS transform-origin of .rb parts)
+      + `<path class="xx" d="M7.24 6.9h2.86L12 9.76l1.9-2.86h2.86L13.43 12l3.33 5.1H13.9L12 14.24l-1.9 2.86H7.24L10.57 12Z" fill="url(#rg2)" stroke="#7a0d1e" stroke-width=".9" stroke-linejoin="round"/>`,
+    // Turbo: a slanted orange plate, speed lines
+    `<defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffcf6b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>`
+      + `<g class="sp" stroke="#ffb347" stroke-width="1.4" stroke-linecap="round"><path d="M.8 9.2h3.4M.4 12h2.6M.8 14.8h3"/></g>`
+      + `<g class="tb"><path d="M6.6 5.5h16l-2.4 13H4.2Z" fill="url(#rg3)" stroke="#8a3a00" stroke-width=".9" stroke-linejoin="round"/>`
+      + `<path d="M9.6 8h8.6l-.45 2.3h-3.1l-1.35 6.2H10.6l1.35-6.2H9.15Z" fill="#fff"/></g>`,
+    // Ultra: a holographic cut gem
+    `<defs><linearGradient id="rg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b7bff"/><stop offset=".5" stop-color="#3fd6ff"/><stop offset="1" stop-color="#ff6bdc"/></linearGradient></defs>`
+      + `<g class="gem"><path d="M12 2.8 20.5 9 12 21.2 3.5 9Z" fill="url(#rg4)" stroke="#e9e2ff" stroke-width="1" stroke-linejoin="round"/>`
+      + `<path d="M3.5 9h17M8 9l4 12.2L16 9M8 9l4-6.2L16 9" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"/></g>`,
+    // MAX: a red and gold plate
+    `<defs><linearGradient id="rg5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8273d"/><stop offset="1" stop-color="#7a0a18"/></linearGradient>`
+      + `<linearGradient id="rg5t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset="1" stop-color="#ffc83d"/></linearGradient></defs>`
+      + `<g class="mx"><rect x="1.2" y="5.6" width="21.6" height="12.8" rx="3" fill="url(#rg5)" stroke="#ffd76a" stroke-width="1.2"/>`
+      + `<text x="12" y="15.6" text-anchor="middle" font-size="9.4" font-weight="700" font-family="Bahnschrift, 'Segoe UI', sans-serif" fill="url(#rg5t)" stroke="#5a0610" stroke-width=".5" paint-order="stroke">MAX</text></g>`,
+    // Secrète: a gold star in a rainbow ring, sparkles
+    `<defs><linearGradient id="rg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffcf3d"/><stop offset="1" stop-color="#c98a00"/></linearGradient>`
+      + `<linearGradient id="rg6r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5c5c"/><stop offset=".25" stop-color="#ffd23d"/><stop offset=".5" stop-color="#4dff8f"/><stop offset=".75" stop-color="#3fb8ff"/><stop offset="1" stop-color="#c06bff"/></linearGradient></defs>`
+      + `<circle cx="12" cy="12" r="10.2" fill="#1d1606"/><circle class="rr" cx="12" cy="12" r="10.2" fill="none" stroke="url(#rg6r)" stroke-width="1.6"/>`
+      + `<path class="st" d="${STAR}" fill="url(#rg6)" stroke="#7a5200" stroke-width=".7" stroke-linejoin="round"/>`
+      + `<path class="sk" d="M18.6 4.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5Z M5.2 16.8l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4Z" fill="#fff"/>`,
   ];
-  // one SVG string per rank (app's own drawing: safe for innerHTML)
+  // one SVG string per rank (the app's own drawing: safe for innerHTML)
+  // gradient ids made unique per drawing: a url(#id) would otherwise pick the first copy in the page,
+  // and a copy inside something hidden (the face's badge) draws nothing (the Secrète star came out empty)
+  let uid = 0;
   const badge = (i, extra = '') => {
-    const [fill, line, body] = ART[i];
-    return `<svg class="rb r${i}${extra}" viewBox="0 0 24 24" aria-hidden="true"><path class="sd" d="${SHIELD}" fill="${fill}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>${body}</svg>`;
+    const u = ++uid;
+    return `<svg class="rb r${i}${extra}" viewBox="0 0 24 24" aria-hidden="true">${ART[i].replace(/(id="|url\(#)(rg\w+)/g, `$1$2-${u}`)}</svg>`;
   };
   const rankAt = (age) => { let r = 0; RANKS.forEach((k, i) => { if (age >= k.at) r = i; }); return r; };
   const since = () => Number(settings.since) || 0;

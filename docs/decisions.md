@@ -83,6 +83,9 @@ Why things are the way they are. Read before "simplifying" something.
   **Lagon's own drawings** (Rockstar's icons can't be shipped in a public app), names of our own
   (a growing « casier »), thresholds fast at first (1 day, 1 week) because Lagon is new, then
   Nitro-like. Age = creation date of `%APPDATA%\Lagon` for older installs.
+- 0.16.2: the ranks became card "rarities" (the user's idea after trading-card rarity stamps): Basique,
+  X, Méga X, Turbo, Ultra, MAX, Secrète. Common words and our own drawings; "VMAX" was left out (a
+  trademark), no card game's logo copied.
 
 - Render progress of editing apps (2026-11-26, set aside): After Effects 2025 exposes nothing from outside
   during a render (custom-drawn render queue invisible to UI Automation, fixed title, output file and
