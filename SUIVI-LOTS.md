@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.17.1**.
+Dernière version publiée : **0.17.2**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -105,7 +105,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Rang affiché en haut à gauche de la barre ouverte, plus d'option « Rang » pour le petit visage (0.17.2) | ✅ installé sur ton PC | un clic sur l'étoile ouvre Réglages › Général › Ton rang |
+| Rang affiché en haut à gauche de la barre ouverte, plus d'option « Rang » pour le petit visage (0.17.2) | 🚀 publié le 27/11/2026 | un clic sur l'étoile ouvre Réglages › Général › Ton rang |
 | Rang d'ancienneté = une étoile qui évolue (0.17.0) | 🚀 publié le 27/11/2026 (0.17.1) | Étoile naissante, Soleil (1 jour), Étoile blanche (1 semaine), Géante bleue (1 mois), Pulsar (3 mois, ex-Supergéante, logo différent de la Géante bleue en 0.17.1), Supernova (6 mois), Trou noir (1 an) ; style minimaliste avec anneau et étincelles |
 | Logos des rangs dans un seul style (0.16.4) | 🚀 publié le 27/11/2026 (0.17.1) | lettre métallique comme le X : B gris pierre, X métal, MX violet, T doré, U bleu glacier, MAX rouge, S holographique |
 | Rangs d'ancienneté façon raretés de cartes (0.16.2) | 🚀 publié le 27/11/2026 (0.17.1) | Basique (départ), X (1 jour), Méga X (1 semaine), Turbo (1 mois), Ultra (3 mois), MAX (6 mois), Secrète (1 an) ; nouveaux logos dessinés pour Lagon, chacun avec son animation |
