@@ -249,6 +249,7 @@ namespace Lagon
                 else if (!mediaOn && mediaMgr != null) { mediaMgr = null; mediaKey = null; lastMedia = ""; }
                 if (!paused) { try { CheckHuds(now); } catch { } }
                 if (fsOn && now >= nextFs) { nextFs = now + 500; try { CheckFullscreen(); } catch { } }
+                try { Voice.Check(now); } catch { }
                 // nothing fast to watch: wake up less often
                 Thread.Sleep(paused ? 250 : audioOn ? 80 : mediaOn ? 100 : 250);
             }
@@ -1202,8 +1203,15 @@ namespace Lagon
     static class Voice
     {
         static System.Speech.Recognition.SpeechRecognitionEngine eng;
-        static bool failed; // no mic / recognizer: wait for "voice 0" before trying again
+        static bool failed; // no mic / recognizer: Check() tries again every 15 s
         static readonly object gate = new object();
+        // 0.19.1: the recognizer used to go deaf for good when Windows took the mic away from it (default
+        // mic changed, headset asleep / plugged again, device lost): it stopped without a word. Now the
+        // main loop calls Check() every 3 s: recognition ended, or another default mic -> started again.
+        static bool wanted;
+        static volatile bool ended;
+        static string micId;
+        static long nextCheck, nextRetry;
 
         // The commands and their phrases (\u escapes: this file has no BOM). Measured with Windows' French
         // voice (0.19.0): every phrase 0.86-0.93; look-alikes ("il met la musique fort" 0.53, "baisse la tete"
@@ -1250,11 +1258,57 @@ namespace Lagon
         {
             lock (gate)
             {
+                wanted = on;
                 if (on && (eng != null || failed)) return; // already listening (or failed): the settings are sent again often
                 if (!on) failed = false;
                 if (!on && eng == null) return;
                 Stop();
                 if (!on) { Program.Emit("{\"t\":\"voice\",\"state\":\"off\"}"); return; }
+                Start();
+            }
+        }
+
+        /// The main loop, every 3 s while wanted (paused too): starts the recognizer again if it ended,
+        /// if Windows' default mic is another one, or (every 15 s) if it could not start.
+        public static void Check(long now)
+        {
+            if (!wanted || now < nextCheck) return;
+            nextCheck = now + 3000;
+            lock (gate)
+            {
+                if (!wanted) return;
+                string why = null;
+                if (eng != null && ended) why = "ended";
+                else if (eng != null && DefaultMic() != micId) why = "mic";
+                else if (eng == null && failed && now >= nextRetry) { nextRetry = now + 15000; why = "retry"; }
+                if (why == null) return;
+                Stop();
+                failed = false;
+                Program.Emit("{\"t\":\"voice\",\"restart\":" + Program.Str(why) + "}");
+                Start();
+            }
+        }
+
+        /// Id of Windows' default recording device (what SetInputToDefaultAudioDevice opens), null if none.
+        static string DefaultMic()
+        {
+            try
+            {
+                var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCo();
+                IMMDevice dev;
+                en.GetDefaultAudioEndpoint(1 /*capture*/, 0 /*console*/, out dev);
+                string id;
+                dev.GetId(out id);
+                return id;
+            }
+            catch { return null; }
+        }
+
+        static void Start()
+        {
+            {
+                ended = false;
+                micId = DefaultMic();
                 System.Speech.Recognition.RecognizerInfo ri = null;
                 try
                 {
@@ -1294,6 +1348,8 @@ namespace Lagon
                         Program.Emit("{\"t\":\"voice\",\"cmd\":" + Program.Str(cmd) + ",\"direct\":" + (direct ? "true" : "false")
                             + ",\"conf\":" + a.Result.Confidence.ToString("0.00", CultureInfo.InvariantCulture) + "}");
                     };
+                    // the engine stops by itself when its audio goes away: Check() starts a new one
+                    e.RecognizeCompleted += (s, a) => { if (ReferenceEquals(s, eng)) ended = true; };
                     e.RecognizeAsync(System.Speech.Recognition.RecognizeMode.Multiple);
                     eng = e;
                     Program.Emit("{\"t\":\"voice\",\"state\":\"on\",\"lang\":" + Program.Str(lang) + "}");

@@ -124,6 +124,11 @@ Why things are the way they are. Read before "simplifying" something.
   <command> » in one go also works. « Lagoune clip moi ça » stays direct (no waiting in a clutch). The
   little sounds are made by the helper (no sound file shipped), the user wanted to know Lagon listens
   without looking at the screen. Over a fullscreen game the bar stays hidden: only the sound tells.
+- **Bug not to bring back (0.19.1)**: System.Speech's engine stops for good, without any message, when
+  its audio input goes away (default mic changed, headset asleep or plugged again). The user saw « au
+  début ça marchait, maintenant ça marche plus ». The helper now watches `RecognizeCompleted` and the
+  default capture device id every 3 s and starts a new engine; the settings show the last phrase heard
+  with its score and the last restart, so a miss can be explained.
 
 ## Accounts and keys
 

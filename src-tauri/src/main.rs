@@ -845,11 +845,22 @@ struct VoiceState {
     last_clip: Option<Instant>,
     listening: bool, // the assistant's window is open
     listen_gen: u64, // bumped on each open / close: an old timer does nothing
+    last: Value,     // the last phrase heard {cmd, direct, conf, why, min, at}, shown in the settings
+    restart: Value,  // the helper's last restart of the listener {why: ended|mic|retry, at}
 }
-static VOICE: Mutex<VoiceState> =
-    Mutex::new(VoiceState { state: String::new(), lang: String::new(), last_clip: None, listening: false, listen_gen: 0 });
+static VOICE: Mutex<VoiceState> = Mutex::new(VoiceState {
+    state: String::new(),
+    lang: String::new(),
+    last_clip: None,
+    listening: false,
+    listen_gen: 0,
+    last: Value::Null,
+    restart: Value::Null,
+});
 const VOICE_MIN_CONFIDENCE: f64 = 0.75; // "Lagoune <command>", "Lagoune clip moi ça"
-const WAKE_MIN_CONFIDENCE: f64 = 0.82; // "Lagoune t'es là" (Windows' voice 0.92, "la gourde est là" 0.80)
+// "Lagoune t'es là": Windows' voice 0.92, "la gourde est là" 0.80; 0.82 in 0.19.0, lowered in 0.19.1
+// (a real voice with a headset mic scores lower than Windows' own voice; a wrong wake only beeps)
+const WAKE_MIN_CONFIDENCE: f64 = 0.78;
 const LISTEN_MIN_CONFIDENCE: f64 = 0.70; // a command alone, only inside the window (look-alikes 0.62 at most)
 const LISTEN_SECS: u64 = 6;
 
@@ -892,7 +903,27 @@ fn keys_label(keys: &[u8]) -> String {
 fn voice_value() -> Value {
     let (keys, found) = nvidia_clip_keys();
     let v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
-    json!({ "state": if v.state.is_empty() { "off" } else { v.state.as_str() }, "lang": v.lang, "keys": keys_label(&keys), "nvidia": found })
+    json!({
+        "state": if v.state.is_empty() { "off" } else { v.state.as_str() },
+        "lang": v.lang, "keys": keys_label(&keys), "nvidia": found,
+        "last": v.last, "restart": v.restart,
+    })
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// Keeps the last phrase heard for the settings (why: ok | low = not sure enough | closed = a command
+/// alone outside the window | off = its setting is off) and tells the page. Noise (low scores) is skipped.
+fn note_heard(app: &AppHandle, cmd: &str, direct: bool, conf: f64, why: &str, min: f64) {
+    let keep = if why == "closed" { conf >= LISTEN_MIN_CONFIDENCE } else { conf >= 0.5 };
+    if !keep {
+        return;
+    }
+    VOICE.lock().unwrap_or_else(|e| e.into_inner()).last =
+        json!({ "cmd": cmd, "direct": direct, "conf": conf, "why": why, "min": min, "at": now_ms() });
+    emit(app, "voice:state", voice_value());
 }
 
 fn on_voice(app: &AppHandle, msg: &Value) {
@@ -905,6 +936,11 @@ fn on_voice(app: &AppHandle, msg: &Value) {
         emit(app, "voice:state", voice_value());
         return;
     }
+    if let Some(why) = msg["restart"].as_str() {
+        // the helper started the listener again (it had stopped, or another default mic)
+        VOICE.lock().unwrap_or_else(|e| e.into_inner()).restart = json!({ "why": why, "at": now_ms() });
+        return; // its "on" state follows
+    }
     let Some(cmd) = msg["cmd"].as_str() else { return };
     let conf = msg["conf"].as_f64().unwrap_or(0.0);
     // an older helper only sends {"cmd":"clip"} for "Lagoune clip moi ça": direct
@@ -915,7 +951,9 @@ fn on_voice(app: &AppHandle, msg: &Value) {
         (flag(&s.settings, "voiceClip"), flag(&s.settings, "voiceAssistant"), flag(&s.settings, "voiceChime"))
     };
     if cmd == "wake" {
-        if assist_on && conf >= WAKE_MIN_CONFIDENCE {
+        let why = if !assist_on { "off" } else if conf < WAKE_MIN_CONFIDENCE { "low" } else { "ok" };
+        note_heard(app, cmd, false, conf, why, WAKE_MIN_CONFIDENCE);
+        if why == "ok" {
             listen_open(app, chime_on);
         }
         return;
@@ -923,6 +961,9 @@ fn on_voice(app: &AppHandle, msg: &Value) {
     let listening = VOICE.lock().unwrap_or_else(|e| e.into_inner()).listening;
     let heard = if direct { conf >= VOICE_MIN_CONFIDENCE } else { listening && conf >= LISTEN_MIN_CONFIDENCE };
     let allowed = if cmd == "clip" { clip_on } else { assist_on };
+    let min = if direct { VOICE_MIN_CONFIDENCE } else { LISTEN_MIN_CONFIDENCE };
+    let why = if !direct && !listening { "closed" } else if !heard { "low" } else if !allowed { "off" } else { "ok" };
+    note_heard(app, cmd, direct, conf, why, min);
     if cmd == "clip" && (direct || listening) {
         emit(app, "voice:heard", json!({ "conf": conf, "ok": heard && allowed }));
     }

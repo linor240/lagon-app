@@ -3304,6 +3304,22 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
     else if (v.state === 'on') va = (v.lang || '').startsWith('fr') ? 'En écoute.' : 'L’assistant ne comprend que le français : il faut la reconnaissance vocale de Windows en français.';
     else if (v.state === 'nomic' || v.state === 'norecognizer' || v.state === 'error') va = msg;
     else va = 'Démarrage de l’écoute…';
+    // what the recognizer heard last, and how sure it was (to see why a phrase did nothing)
+    const PHRASE = { wake: 'Lagoune t’es là', clip: 'clip moi ça', play: 'mets la musique', pause: 'coupe la musique', next: 'musique suivante',
+      prev: 'musique précédente', up: 'monte le son', down: 'baisse le son', cancel: 'laisse tomber' };
+    const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const l = v.last;
+    if (settings.voiceAssistant && l && PHRASE[l.cmd]) {
+      const said = (l.direct && l.cmd !== 'wake' ? 'Lagoune ' : '') + PHRASE[l.cmd];
+      const WHY = { ok: 'compris.', low: `pas assez sûr (${Math.round(l.min * 100)} % minimum).`, closed: 'dit en dehors des 6 secondes d’écoute.',
+        off: l.cmd === 'clip' ? 'le clip à la voix est éteint.' : 'l’assistant est éteint.' };
+      va += ` Dernière phrase entendue à ${hm(l.at)} : « ${said} », sûr à ${Math.round(l.conf * 100)} % : ${WHY[l.why] || ''}`;
+    }
+    const r = v.restart;
+    if (settings.voiceAssistant && r) {
+      va += r.why === 'mic' ? ` Micro par défaut changé : écoute relancée à ${hm(r.at)}.`
+        : ` L’écoute s’était coupée : relancée à ${hm(r.at)}.`;
+    }
     all('.va-status', (e) => { e.textContent = va; });
     all('.cl-switch', (e) => { e.checked = !!settings.voiceClip; });
     const heardText = heard

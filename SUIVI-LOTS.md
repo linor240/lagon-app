@@ -125,7 +125,8 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Assistant vocal « Lagoune t'es là ? » (mini Jarvis) | ✅ fait, à installer et essayer | ton idée ; Réglages › Raccourcis › Assistant vocal (éteint par défaut). Petit son mignon + petit visage au centre avec un « ? », puis 6 s pour dire : mets / coupe la musique, musique suivante / précédente, monte / baisse le son, clip moi ça, laisse tomber. Aussi d'un coup : « Lagoune coupe la musique ». Hors ligne, sur ton PC. « Hé Lagoune » écarté : il partait sur « eh la gonzesse » |
+| Assistant vocal « Lagoune t'es là ? » (mini Jarvis) | ✅ installé (0.19.1), à essayer | ton idée ; Réglages › Raccourcis › Assistant vocal (éteint par défaut). Petit son mignon + petit visage au centre avec un « ? », puis 6 s pour dire : mets / coupe la musique, musique suivante / précédente, monte / baisse le son, clip moi ça, laisse tomber. Aussi d'un coup : « Lagoune coupe la musique ». Hors ligne, sur ton PC. « Hé Lagoune » écarté : il partait sur « eh la gonzesse » |
+| L'assistant arrêtait d'écouter au bout d'un moment (0.19.1) | ✅ installé, à essayer | le moteur de Windows se coupait sans rien dire quand le micro changeait ou se reconnectait ; maintenant Lagon le relance tout seul (vérifié toutes les 3 s). Réglages › Assistant vocal montre la dernière phrase entendue et son score, et quand l'écoute a été relancée ; « Lagoune t'es là » un peu moins exigeant (78 % au lieu de 82 %) |
 
 ## Autres idées proposées (pas encore dans un lot)
 
