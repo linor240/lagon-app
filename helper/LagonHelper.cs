@@ -14,7 +14,7 @@
 //   fpscheck    -> {"t":"fpsaccess","ok":bool}   (may this account read those events?)
 //   fpsgrant    -> asks Windows (UAC) to add this account to "Performance Log Users", once
 //   LagonHelper.exe grantfps <user SID>   (the elevated side of fpsgrant)
-//   voice <0|1>   (offline "Lagon clip that" voice command, Windows' speech recognizer; keeps running while paused)
+//   voice <0|1>   (offline "Lagoune clip moi ca" voice command, Windows' speech recognizer; keeps running while paused)
 // Built with the C# compiler that ships with Windows (.NET Framework 4).
 using System;
 using System.Collections.Concurrent;
@@ -1170,7 +1170,7 @@ namespace Lagon
         }
     }
 
-    // ---- "Lagon clip that": offline voice command (Windows' own speech recognizer, System.Speech) ----
+    // ---- "Lagoune clip moi ca": offline voice command (Windows' own speech recognizer, System.Speech) ----
     // Only a tiny grammar of phrases + a wildcard "garbage" grammar that soaks up every other sentence,
     // so ordinary talk is not forced into the command. Nothing leaves the PC. Keeps listening while
     // Lagon is paused (that's when it's needed: in game). Lagon decides on the confidence and what to do.
@@ -1185,10 +1185,11 @@ namespace Lagon
         static string[] Phrases(string lang)
         {
             if (lang.StartsWith("fr"))
-                // the English words spelled the way a French speaker says them, and "Lagon" said the English way
-                // too ("Lagoune"); tested with Windows' French voice: 0.90+, look-alike sentences below 0.55
-                return new[] { "Lagon clip that", "Lagon clip zat", "Lagon clip dat", "Lagon clippe that", "Lagoune clip that", "Lagoune clip zat" };
-            return new[] { "Lagon clip that", "Lagoon clip that" };
+                // "Lagoune clip moi ca" (0.18.1, the user's choice: all French words for the French recognizer).
+                // Tested with Windows' French voice: 0.92; look-alike sentences 0.59 at most, "regarde-moi ca" is
+                // garbage. \u00e7 escapes: this file has no BOM.
+                return new[] { "Lagoune clip moi \u00e7a", "Lagoune clippe moi \u00e7a", "Lagon clip moi \u00e7a", "Lagoune clip moi sa" };
+            return new[] { "Lagoon clip me that", "Lagoon clip moi sa" };
         }
 
         public static void Set(bool on)

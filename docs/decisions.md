@@ -114,6 +114,8 @@ Why things are the way they are. Read before "simplifying" something.
   recognition is Windows' offline System.Speech (~0.3 % of a core while listening, measured).
   The phrase is « Lagon clip that » (0.15.1, the user's choice, like Medal), with French-accent spellings
   (zat, dat) and « Lagoune »; an American accent is not understood by the French recognizer.
+  0.18.1: the phrase became « Lagoune clip moi ça » (the user's choice after misses in game: an English
+  word is guessed by the French recognizer). Windows' French voice: 0.92, look-alikes 0.59 at most.
 
 ## Accounts and keys
 

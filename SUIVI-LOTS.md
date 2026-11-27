@@ -112,6 +112,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Logo d'OBS sur l'onglet OBS (0.16.1) | 🚀 publié le 27/11/2026 (0.17.1) | à la place de la petite caméra |
 | Module « Clips » (0.16.0) | 🚀 publié le 27/11/2026 (0.17.1) | à allumer dans Réglages › Modules ; dernier clip NVIDIA (jeu, heure, taille, Regarder, Dossier) + toutes les options du clip à la voix |
 | Vérifier que le clip est bien enregistré + dernier clip (0.15.2) | 🚀 publié le 27/11/2026 (0.17.1) | pop-up « Clip enregistré » seulement quand le fichier NVIDIA existe vraiment, sinon « Le clip n'a pas été enregistré » ; Réglages › Raccourcis › Clip à la voix : dernier clip (jeu, heure, taille) avec Regarder et Dossier |
+| Nouvelle phrase pour le clip à la voix : « Lagoune clip moi ça » (0.18.1) | ✅ installé sur ton PC | que des mots français pour le moteur français : 92 % au test, les phrases qui ressemblent restent sous 60 % |
 | « Lagon clip that » : clip à la voix avec NVIDIA | 🚀 publié le 27/11/2026 (0.17.1) | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
 
 ## Nouveautés hors lot (0.18.0)

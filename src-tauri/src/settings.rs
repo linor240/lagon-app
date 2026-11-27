@@ -78,7 +78,7 @@ pub fn defaults() -> Settings {
         "discordDeafHotkey": "ctrl+alt+d",
         "reloadHotkey": "ctrl+alt+r",
         "noteHotkey": "ctrl+alt+n",   // quick note, even in game
-        "voiceClip": false,          // "Lagon clip that": presses NVIDIA's save-replay shortcut (off by default)
+        "voiceClip": false,          // "Lagoune clip moi ça": presses NVIDIA's save-replay shortcut (off by default)
         "lastPage": "music",         // the tab Lagon opens on, kept across restarts
         // order of the tabs (dragged in Settings > Modules): every page once
         "tabOrder": ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game", "clips"],

@@ -831,7 +831,7 @@ fn on_hotkey(app: &AppHandle, id: i32) {
     }
 }
 
-// ---------------- voice clip ("Lagon clip that") ----------------
+// ---------------- voice clip ("Lagoune clip moi ça") ----------------
 // The helper recognises the phrase offline; Lagon then presses the user's NVIDIA "save instant replay"
 // shortcut, read from NVIDIA's own settings (the user's choice, see decisions.md: a simulated key,
 // like a Stream Deck; nothing touches the game). One clip at most every 4 s.
