@@ -14,15 +14,12 @@ Why things are the way they are. Read before "simplifying" something.
   as CSS animations they made the screen redraw at its refresh rate (+2 % CPU).
 - PC stats (CPU/GPU…) are only collected while shown (PC page open, or pinned to the closed bar).
 - The Twitch live ticker rolls one stat every 3 s; continuous scrolling was avoided for CPU.
-- Text that doesn't fit the closed bar (0.18.0, testers' feedback; replaces the 0.14.1 "scroll once"):
-  never a "…". The song name loops (rest ~2.6 s at its start, slide at 30 px/s until a copy of it takes
-  its place) while the music plays; a lyric line slides once to its end at the speed that reaches it
-  before the next line, then stays. Resizing the bar for each lyric line was rejected (a window resize
-  per line, a jumpy bar); instead the bar grows **once per song**, when its synced lyrics arrive, to fit
-  the longest line (`syncLyricWidth`, `--lx`, capped like the pop-ups: 520 px at 100 % scale), so most
-  lines fit and only longer ones scroll (the user's idea). Moved from JS at ~30 fps in whole pixels (crisp text, ~30 redraws a second
-  only while moving, none during the rests), not a CSS animation; stopped while open, pop-up, music
-  paused, fullscreen or focus mode.
+- Long song names in the closed bar (0.18.0, testers' feedback; replaces the 0.14.1 "scroll once"):
+  no "…", the name loops (rest ~2.6 s at its start, slide at 30 px/s until a copy of it takes its
+  place) while the music plays. Moved from JS at ~30 fps in whole pixels (crisp text, ~30 redraws a
+  second only while moving, none during the rests), not a CSS animation; stopped while open, pop-up,
+  music paused, fullscreen or focus mode. Lyric lines keep their "…" and don't move: scrolling them
+  and widening the bar once per song for the longest line were both tried and dropped by the user.
 - Music progress colour: half-pixel steps (~2 a second). 8 a second on its own layer (0.14.3) looked the
   same to the user: back to the lighter one (0.14.4).
 

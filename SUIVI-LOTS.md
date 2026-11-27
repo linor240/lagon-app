@@ -118,7 +118,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Plus de « … » dans la barre fermée : le titre défile en boucle, les paroles longues défilent (0.18.0) | ✅ installé sur ton PC le 27/11/2026 | retour d’un testeur ; la barre s'élargit une fois par morceau pour que la plus longue ligne de paroles rentre (jusqu'à 520 px) ; titre + artiste : pause au début, défilement doux, recommence sans fin tant que la musique joue ; ligne de paroles trop longue : glisse une fois jusqu'au bout avant la ligne suivante ; rien ne bouge si le texte rentre, en pause, barre ouverte ou en plein écran |
+| Titre de la musique trop long : il défile en boucle tant qu'il n'y a pas de paroles (0.18.0) | ✅ installé sur ton PC le 27/11/2026 | retour d'un testeur ; plus de « … » sur le titre : pause au début, défilement doux, recommence sans fin tant que la musique joue ; s'arrête en pause, barre ouverte, pop-up ou plein écran ; les paroles restent comme avant (défilement des paroles et barre élargie essayés puis retirés) |
 
 ## Autres idées proposées (pas encore dans un lot)
 
