@@ -18,7 +18,9 @@ Why things are the way they are. Read before "simplifying" something.
   never a "…". The song name loops (rest ~2.6 s at its start, slide at 30 px/s until a copy of it takes
   its place) while the music plays; a lyric line slides once to its end at the speed that reaches it
   before the next line, then stays. Resizing the bar for each lyric line was rejected (a window resize
-  per line, a jumpy bar). Moved from JS at ~30 fps in whole pixels (crisp text, ~30 redraws a second
+  per line, a jumpy bar); instead the bar grows **once per song**, when its synced lyrics arrive, to fit
+  the longest line (`syncLyricWidth`, `--lx`, capped like the pop-ups: 520 px at 100 % scale), so most
+  lines fit and only longer ones scroll (the user's idea). Moved from JS at ~30 fps in whole pixels (crisp text, ~30 redraws a second
   only while moving, none during the rests), not a CSS animation; stopped while open, pop-up, music
   paused, fullscreen or focus mode.
 - Music progress colour: half-pixel steps (~2 a second). 8 a second on its own layer (0.14.3) looked the

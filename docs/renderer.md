@@ -147,6 +147,12 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   stays. One `setTimeout` chain (`marquee.timer`, ~30 fps, whole pixels). `marqueeSync` (from
   `syncStats`, `render`, `hideOsd`, `renderBarStats`) stops it unless `marqueeShown()` (closed, no
   pop-up, not idle, music playing, not paused / focus) and restarts it from the beginning otherwise.
+  `marqueeAfter`: no measuring before that time (bar changing size).
+  **Room for lyrics** (`syncLyricWidth`, after `onLyrics`): once per song (lyrics arrive, song change,
+  `applySettings`, bar stats change) the longest synced line is measured on a canvas (font read from a
+  hidden `span.c-text.lyric`) and the closed bar grows by `lyricXw` (`--lx` in `#island`'s width, `+ lyricXw`
+  in `sendSizes`; not in the idle sizes), capped at the pop-ups' max width. `barRest` = bar width minus
+  the text box (84 px), re-measured in `marqueeRun`.
 - **Music progress colour** (`drawProgress`, called by `tick`, 0.14.2): `.c-prog` (top 36 px of the
   closed bar, accent gradient) scaled with `scaleX(position / duration)` in half-pixel steps, **no
   transition** (a chained transition would redraw at the screen's refresh rate). `#island.prog-on`;

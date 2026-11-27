@@ -16,6 +16,9 @@ let compactLine = null;
 let marquee = null;      // the closed bar's text scrolling, or waiting to (see marqueeCheck): { timer }
 let ctEnd = 0;           // the closed bar shows a lyric line until this song time (ms); 0 = the song name
 let marqueeAfter = 0;    // don't measure the closed bar's text before this time (the bar is changing size)
+let lyricXw = 0;         // extra width of the closed bar so the song's longest lyric line fits (syncLyricWidth)
+let barRest = 84;        // closed bar width minus its text box (art, equalizer, gaps), measured in marqueeRun
+let lyricMeasure = null; // canvas used to measure lyric lines (made on first use)
 let songLine = null;     // "title · artist" of the song playing (the closed bar's text when no lyric line)
 let progPx = -1;         // music progress colour in the closed bar: last width drawn (half pixels)
 let hovering = false;
@@ -92,7 +95,7 @@ island.addEventListener('click', () => {
 let sentSizes = '';
 function sendSizes(idle) {
   const focus = !!settings.focusMode;
-  const w = focus ? 64 : (!idle ? 290 : settings.idleFace ? 184 : 132) + barXw;
+  const w = focus ? 64 : (!idle ? 290 + lyricXw : settings.idleFace ? 184 : 132) + barXw;
   const gap = settings.islandAttach === 'floating' ? 8 : 0; // floating: the island starts 8px lower
   // rows under the closed island: live ticker, delivery timer (22 px each, see style.css)
   const tickerRow = (island.classList.contains('ticker-on') ? 22 : 0) + (island.classList.contains('dlv-on') ? 22 : 0);
@@ -213,6 +216,7 @@ window.lagon.onState((s) => {
   if (key !== prevKey) {
     lyrics = null;
     lyricIdx = -2;
+    syncLyricWidth();
     if (key) peek();
   }
   render();
@@ -222,8 +226,41 @@ window.lagon.onLyrics((l) => {
   if (l.key !== trackKey(state)) return;
   lyrics = l;
   lyricIdx = -2;
+  syncLyricWidth();
   tick();
 });
+
+// The closed bar grows once per song (when its synced lyrics arrive) so its longest line fits, up to
+// the widest the window allows (same limit as the pop-ups); longer lines still scroll (marqueeRun).
+// One resize per song, not one per line: the bar doesn't jump at every line.
+function syncLyricWidth() {
+  let lx = 0;
+  const L = lyrics && lyrics.synced;
+  if (settings.widgetLyrics && settings.compactLyrics && L && L.length) {
+    if (!lyricMeasure) {
+      lyricMeasure = document.createElement('canvas').getContext('2d');
+      // a hidden copy of the closed bar's text with the lyrics font (.c-text.lyric), to read its font
+      lyricMeasure.probe = document.createElement('span');
+      lyricMeasure.probe.className = 'c-text lyric';
+      lyricMeasure.probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0';
+      document.body.append(lyricMeasure.probe);
+    }
+    const cs = getComputedStyle(lyricMeasure.probe);
+    lyricMeasure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    let widest = 0;
+    L.forEach((x) => { if (x.text) widest = Math.max(widest, lyricMeasure.measureText(x.text).width); });
+    const need = Math.ceil(widest) + 6 - (290 - barRest);
+    const maxW = Math.floor(Math.min(520, 588 / ((Number(settings.islandScale) || 100) / 100)) / 20) * 20;
+    if (need > 0) lx = Math.max(0, Math.min(Math.ceil(need / 8) * 8, maxW - 290 - barXw));
+  }
+  if (lx === lyricXw) return;
+  lyricXw = lx;
+  island.style.setProperty('--lx', lx + 'px');
+  sendSizes(island.classList.contains('idle'));
+  marqueeStop(); // more / less room: the text is measured again once the bar has its new size
+  marqueeAfter = Date.now() + 600;
+  setTimeout(marqueeSync, 600);
+}
 
 // "Idle" = nothing is actually playing: no media at all, or paused for a few seconds
 // (a paused Spotify keeps its session open). The closed notch then shows the clock and the face;
@@ -428,6 +465,11 @@ function marqueeRun(m) {
   if (marquee !== m) return;
   if (!marqueeShown()) { marqueeStop(); return; }
   const inner = el.cText.firstElementChild;
+  const box = el.cText.clientWidth;
+  if (box) {
+    const rest = island.offsetWidth - barXw - box; // the same during a width change (the text box is flex)
+    if (rest > 40 && rest < 200 && Math.abs(rest - barRest) > 1) { barRest = rest; syncLyricWidth(); }
+  }
   const dist = marqueeFit();
   if (!dist) { m.timer = 0; return; } // fits: stays still until the text or the bar changes
   if (ctEnd) {
@@ -1229,6 +1271,7 @@ function applySettings(s) {
   root.setProperty('--lyric-font', `var(--font-${s.lyricsFont})`);
 
   compactLine = null; // re-evaluate the compact text (lyrics on/off)
+  syncLyricWidth(); // lyrics on/off or another lyrics font: the bar's room for the longest line
   tick();
 }
 window.lagon.getSettings().then(applySettings);
@@ -2044,6 +2087,7 @@ function renderBarStats() {
     marqueeStop(); // less / more room for the text: measured again once the bar has its new size
     marqueeAfter = Date.now() + 450;
     setTimeout(marqueeSync, 450);
+    syncLyricWidth(); // the widest the bar may grow for lyrics depends on the stats' room
   }
   // FPS needs the FPS counter: lit only when both are on
   settingsPage.querySelectorAll('.bar-stats button').forEach((b) => b.classList.toggle('on', !!settings[b.dataset.k] && (b.dataset.k !== 'barFps' || !!settings.fpsCounter)));
