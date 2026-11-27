@@ -37,7 +37,9 @@ Twitch, OBS, Valorant, Discord) and settings.
 - One transparent, undecorated, always-on-top, non-focusable, taskbar-less window of 800×456 (room for
   the big 720×420 card of the settings / welcome screen) at the
   top of the chosen screen (`place_window`, re-checked every 2 s). The page is zoomed by the island
-  size setting.
+  size setting divided by the Windows "Text size" (Accessibility, registry `TextScaleFactor`):
+  WebView2 multiplies the page by that text size on top of the screen scale, so without the division
+  the card overflowed the window and the hover zone was off (0.19.2).
 - **Click-through** except over the island: a 30 ms cursor poll (`hover_tick`, no mouse hook) compares
   the cursor with the island's shape (sizes sent by the page with `set_sizes`) and toggles
   `set_ignore_cursor_events`; it emits `island:hover`. When a game hides the pointer, the island

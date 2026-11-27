@@ -422,10 +422,15 @@ input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:active::-we
 .apps-empty { font-size: 12px; color: var(--faint); padding: 8px 0; }
 
 /* ---------- pc page ---------- */
-.pc { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 8px; padding: 4px 18px 16px; }
-/* FPS counter on: a tall FPS tile on the left, the six others beside it */
-.fps-tile { display: none; }
-.pc.with-fps { grid-template-columns: 0.8fr repeat(3, 1fr); }
+/* overflow-y: safety net, if the tiles ever don't fit (bigger Windows text) the page scrolls instead of hiding them */
+.pc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 1fr); gap: 8px; padding: 4px 18px 16px; overflow-x: hidden; overflow-y: auto; }
+.pc::-webkit-scrollbar { width: 4px; }
+.pc::-webkit-scrollbar-thumb { background: rgba(var(--fg), 0.18); border-radius: 2px; }
+/* FPS counter on: a tall FPS tile on the left, the six others beside it.
+   Counter off: hidden. The selector must beat ".tile { display: flex }" further down: a plain
+   ".fps-tile" lost, the empty FPS tile took a place and pushed Ping out of the card (0.19.2) */
+.pc:not(.with-fps) .fps-tile { display: none; }
+.pc.with-fps { grid-template-columns: minmax(0, 0.8fr) repeat(3, minmax(0, 1fr)); }
 .pc.with-fps .fps-tile { display: flex; grid-row: span 2; }
 .fps-tile .v { font-size: 30px; }
 .fps-bar-note { display: flex; flex-direction: column; gap: 6px; }

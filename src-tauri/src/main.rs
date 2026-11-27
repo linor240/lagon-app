@@ -68,7 +68,8 @@ struct Island {
     // to ask Tauri (each request goes through the main thread); refreshed by place_window
     win_pos: (f64, f64),
     scale: f64,
-    zoom: f64, // island size setting (1.0 = 100 %)
+    zoom: f64,      // island size setting (1.0 = 100 %)
+    page_zoom: f64, // zoom given to the webview: island size / Windows text size (see place_window)
 }
 
 struct State {
@@ -488,9 +489,14 @@ fn place_window(app: &AppHandle) {
     if w.outer_size().ok().map(|z| (z.width as f64, z.height as f64)) != Some((ww, wh)) {
         let _ = w.set_size(tauri::PhysicalSize::new(ww as u32, wh as u32));
     }
-    let cur_zoom = lock(&lagon(app)).island.zoom;
-    if (cur_zoom - zoom).abs() > f64::EPSILON || !ZOOM_SET.swap(true, std::sync::atomic::Ordering::SeqCst) {
-        let _ = w.set_zoom(zoom);
+    // WebView2 multiplies the page by the Windows "Text size" (Accessibility) on top of the screen
+    // scale: at 125 % the card no longer fit the window (Settings cut) and the hover zone (computed
+    // with the screen scale only) no longer matched the island. Dividing it out keeps the page at
+    // exactly island size x screen scale, whatever the text size.
+    let page_zoom = zoom / text_scale();
+    let cur_zoom = lock(&lagon(app)).island.page_zoom;
+    if (cur_zoom - page_zoom).abs() > 1e-6 || !ZOOM_SET.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        let _ = w.set_zoom(page_zoom);
     }
     let x = match pos.as_str() {
         "left" => mx,
@@ -506,6 +512,16 @@ fn place_window(app: &AppHandle) {
     s.island.win_pos = (target.x as f64, target.y as f64);
     s.island.scale = scale;
     s.island.zoom = zoom;
+    s.island.page_zoom = page_zoom;
+}
+
+/// Windows "Text size" (Settings > Accessibility), 1.0 to 2.25; 1.0 when never changed.
+fn text_scale() -> f64 {
+    RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Microsoft\Accessibility")
+        .and_then(|k| k.get_value::<u32, _>("TextScaleFactor"))
+        .map(|v| (v as f64 / 100.0).clamp(1.0, 2.25))
+        .unwrap_or(1.0)
 }
 
 static ZOOM_SET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -2795,6 +2811,7 @@ fn main() {
             win_pos: (0.0, 0.0),
             scale: 1.0,
             zoom: 1.0,
+            page_zoom: 1.0,
         },
         fullscreen: false,
         paused: false,

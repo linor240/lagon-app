@@ -98,6 +98,9 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 - Pinned stats: `.c-stats` lives outside `.compact`; the island grows by `--xw` (rounded to 8 px)
   and `.compact` gets `right: var(--xw)` so its content stays centred.
 - Tiles: `.tile { min-width: 0 }` so long text ends with "…" instead of widening the grid.
+- PC tab: 6 tiles in 3×2; with `fpsCounter` on, `.pc.with-fps` adds the tall FPS tile (4 columns).
+  Hide the FPS tile with `.pc:not(.with-fps) .fps-tile` (a plain `.fps-tile` loses to `.tile`'s
+  `display: flex`); `.pc` has `overflow-y: auto` as a safety net.
 - Safety: network text with `textContent`; `innerHTML` only for the app's own SVG strings; images
   only `data:image/…` from the app.
 - Keyboard: call `window.lagon.keyboard(true)` before typing (the window refuses focus otherwise) and

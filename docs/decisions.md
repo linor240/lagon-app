@@ -182,6 +182,13 @@ Why things are the way they are. Read before "simplifying" something.
 - Windows' "hide pointer while typing" (on for the user) made `cursor_shown()` false at every key:
   Lagon took it for a game aiming and closed the bar while typing a note (0.12.2). While Lagon has the
   keyboard (`island.keyboard`), a hidden pointer counts as shown.
+- PC tab, FPS counter off (the default): `.fps-tile { display: none }` lost to the later
+  `.tile { display: flex }`, the empty FPS tile took a place and pushed Ping onto a third row outside
+  the card (a tester saw only some tiles, the user — counter on, 4 columns — saw all). The rule is now
+  `.pc:not(.with-fps) .fps-tile`, and `.pc` scrolls if the tiles ever don't fit (0.19.2).
+- Windows "Text size" above 100 %: WebView2 scales the page by it, but the window and the hover zone
+  only follow the screen scale. `place_window` sets the webview zoom to island size / text size
+  (`text_scale()`, re-read every 2 s), so Lagon keeps its size whatever the text size (0.19.2).
 - `let` variables used before their declaration line throw (TDZ) during the first `render()`: declare
   shared state at the top of app.js.
 
