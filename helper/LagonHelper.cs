@@ -15,6 +15,9 @@
 //   fpsgrant    -> asks Windows (UAC) to add this account to "Performance Log Users", once
 //   LagonHelper.exe grantfps <user SID>   (the elevated side of fpsgrant)
 //   voice <0|1>   (offline "Lagoune clip moi ca" voice command, Windows' speech recognizer; keeps running while paused)
+//                 also the voice assistant: "Lagoune t'es la" then a command (the app decides what is allowed)
+//   mplay | mpause   (music: play / pause, for the voice assistant) | vol <up|down>   (system volume +-10 %)
+//   chime <wake|ok|bye|no>   (the assistant's little sounds, made here, played with winmm)
 // Built with the C# compiler that ships with Windows (.NET Framework 4).
 using System;
 using System.Collections.Concurrent;
@@ -391,12 +394,19 @@ namespace Lagon
 
         static void MediaCommand(string what, long ms)
         {
+            // the voice assistant may ask while the music widget is off: get the manager on demand
+            if (mediaMgr == null && (what == "play" || what == "pause" || what == "next" || what == "prev"))
+            {
+                try { mediaMgr = Await(GlobalSystemMediaTransportControlsSessionManager.RequestAsync()); } catch { return; }
+            }
             if (mediaMgr == null) return;
             var s = PickSession();
             if (s == null) return;
             switch (what)
             {
                 case "toggle": Await(s.TryTogglePlayPauseAsync()); break;
+                case "play": Await(s.TryPlayAsync()); break;
+                case "pause": Await(s.TryPauseAsync()); break;
                 case "next": Await(s.TrySkipNextAsync()); break;
                 case "prev": Await(s.TrySkipPreviousAsync()); break;
                 case "seek": Await(s.TryChangePlaybackPositionAsync(ms * 10000)); break;
@@ -721,7 +731,7 @@ namespace Lagon
         static bool Handle(string cmd)
         {
             var inv = CultureInfo.InvariantCulture;
-            if (cmd == "mtoggle" || cmd == "mnext" || cmd == "mprev") { MediaCommand(cmd.Substring(1), 0); return false; }
+            if (cmd == "mtoggle" || cmd == "mnext" || cmd == "mprev" || cmd == "mplay" || cmd == "mpause") { MediaCommand(cmd.Substring(1), 0); return false; }
             if (cmd == "fpscheck") { Emit("{\"t\":\"fpsaccess\",\"ok\":" + (Fps.Allowed() ? "true" : "false") + "}"); return false; }
             if (cmd == "fpsgrant") { Fps.AskGrant(); return false; }
             int sp = cmd.IndexOf(' ');
@@ -746,6 +756,19 @@ namespace Lagon
                     case "stats": statsOn = rest == "1"; return false;
                     case "fps": Fps.On = rest == "1"; return false;
                     case "voice": Voice.Set(rest == "1"); return false;
+                    case "chime": Chime.Play(rest); return false;
+                    case "vol":
+                    {
+                        // voice assistant: "monte le son" / "baisse le son". The device is opened on demand
+                        // (the main loop lets it go again if the sound widget is off).
+                        if (endpoint == null) OpenDevice();
+                        float cur;
+                        endpoint.GetMasterVolumeLevelScalar(out cur);
+                        float next = Clamp((float)Math.Round(cur * 10 + (rest == "up" ? 1 : -1)) / 10f);
+                        endpoint.SetMasterVolumeLevelScalar(next, ref Ctx);
+                        if (rest == "up") endpoint.SetMute(false, ref Ctx);
+                        return false;
+                    }
                     case "audio": audioOn = rest == "1"; return audioOn;
                     case "fg": fgOn = rest == "1"; if (!fgOn) lastFg = null; return false;
                     case "media": mediaOn = rest == "1"; return false;
@@ -1182,14 +1205,45 @@ namespace Lagon
         static bool failed; // no mic / recognizer: wait for "voice 0" before trying again
         static readonly object gate = new object();
 
-        static string[] Phrases(string lang)
+        // The commands and their phrases (\u escapes: this file has no BOM). Measured with Windows' French
+        // voice (0.19.0): every phrase 0.86-0.93; look-alikes ("il met la musique fort" 0.53, "baisse la tete"
+        // 0.54, "monte le A" 0.62) stay under the app's 0.70. "He Lagoune" was dropped as a wake phrase:
+        // "eh la gonzesse" gave 0.89 and "Lagoune" alone 0.82.
+        static readonly string[][] FrCommands = {
+            new[] { "clip", "clip moi \u00e7a", "clippe moi \u00e7a", "clip moi sa" },
+            new[] { "play", "mets la musique", "remets la musique", "lance la musique" },
+            new[] { "pause", "coupe la musique", "arr\u00eate la musique", "mets en pause" },
+            new[] { "next", "musique suivante", "chanson suivante", "suivant" },
+            new[] { "prev", "musique pr\u00e9c\u00e9dente", "chanson pr\u00e9c\u00e9dente" },
+            new[] { "up", "monte le son" },
+            new[] { "down", "baisse le son" },
+            new[] { "cancel", "laisse tomber", "c'est bon", "merci" },
+        };
+
+        /// (grammar name, phrases): "wake", "c:<cmd>" = the command alone (the app takes it only while
+        /// listening), "d:<cmd>" = "Lagoune <command>" (any time). "Lagoune clip moi ca" (0.18.1, the
+        /// user's choice) is d:clip: 0.92, look-alike sentences 0.59 at most, "regarde-moi ca" is garbage.
+        static List<KeyValuePair<string, string[]>> Grammars(string lang)
         {
-            if (lang.StartsWith("fr"))
-                // "Lagoune clip moi ca" (0.18.1, the user's choice: all French words for the French recognizer).
-                // Tested with Windows' French voice: 0.92; look-alike sentences 0.59 at most, "regarde-moi ca" is
-                // garbage. \u00e7 escapes: this file has no BOM.
-                return new[] { "Lagoune clip moi \u00e7a", "Lagoune clippe moi \u00e7a", "Lagon clip moi \u00e7a", "Lagoune clip moi sa" };
-            return new[] { "Lagoon clip me that", "Lagoon clip moi sa" };
+            var g = new List<KeyValuePair<string, string[]>>();
+            if (!lang.StartsWith("fr"))
+            {
+                g.Add(new KeyValuePair<string, string[]>("d:clip", new[] { "Lagoon clip me that", "Lagoon clip moi sa" }));
+                return g;
+            }
+            // "Lagoune t'es la ?" (0.19.0, the user's choice): 0.92; "la gourde est la" 0.80 (the app wants 0.82)
+            g.Add(new KeyValuePair<string, string[]>("wake", new[] { "Lagoune t'es l\u00e0", "Lagoune tu es l\u00e0", "Lagon t'es l\u00e0" }));
+            foreach (var c in FrCommands)
+            {
+                var alone = new string[c.Length - 1];
+                Array.Copy(c, 1, alone, 0, alone.Length);
+                g.Add(new KeyValuePair<string, string[]>("c:" + c[0], alone));
+                if (c[0] == "cancel") continue; // "Lagoune merci" means nothing on its own
+                var direct = new List<string>();
+                foreach (var a in alone) { direct.Add("Lagoune " + a); direct.Add("Lagon " + a); }
+                g.Add(new KeyValuePair<string, string[]>("d:" + c[0], direct.ToArray()));
+            }
+            return g;
         }
 
         public static void Set(bool on)
@@ -1217,10 +1271,12 @@ namespace Lagon
                 try
                 {
                     var e = new System.Speech.Recognition.SpeechRecognitionEngine(ri);
-                    var cmds = new System.Speech.Recognition.Choices(Phrases(lang));
-                    var gb = new System.Speech.Recognition.GrammarBuilder { Culture = ri.Culture };
-                    gb.Append(cmds);
-                    e.LoadGrammar(new System.Speech.Recognition.Grammar(gb) { Name = "clip" });
+                    foreach (var kv in Grammars(lang))
+                    {
+                        var gb = new System.Speech.Recognition.GrammarBuilder { Culture = ri.Culture };
+                        gb.Append(new System.Speech.Recognition.Choices(kv.Value));
+                        e.LoadGrammar(new System.Speech.Recognition.Grammar(gb) { Name = kv.Key });
+                    }
                     var wb = new System.Speech.Recognition.GrammarBuilder { Culture = ri.Culture };
                     wb.AppendWildcard();
                     e.LoadGrammar(new System.Speech.Recognition.Grammar(wb) { Name = "garbage" });
@@ -1228,8 +1284,15 @@ namespace Lagon
                     catch { e.Dispose(); failed = true; Program.Emit("{\"t\":\"voice\",\"state\":\"nomic\",\"lang\":" + Program.Str(lang) + "}"); return; }
                     e.SpeechRecognized += (s, a) =>
                     {
-                        if (a.Result == null || a.Result.Grammar == null || a.Result.Grammar.Name != "clip") return;
-                        Program.Emit("{\"t\":\"voice\",\"cmd\":\"clip\",\"conf\":" + a.Result.Confidence.ToString("0.00", CultureInfo.InvariantCulture) + "}");
+                        if (a.Result == null || a.Result.Grammar == null) return;
+                        string name = a.Result.Grammar.Name ?? "";
+                        string cmd; bool direct;
+                        if (name == "wake") { cmd = "wake"; direct = false; }
+                        else if (name.StartsWith("d:")) { cmd = name.Substring(2); direct = true; }
+                        else if (name.StartsWith("c:")) { cmd = name.Substring(2); direct = false; }
+                        else return; // garbage
+                        Program.Emit("{\"t\":\"voice\",\"cmd\":" + Program.Str(cmd) + ",\"direct\":" + (direct ? "true" : "false")
+                            + ",\"conf\":" + a.Result.Confidence.ToString("0.00", CultureInfo.InvariantCulture) + "}");
                     };
                     e.RecognizeAsync(System.Speech.Recognition.RecognizeMode.Multiple);
                     eng = e;
@@ -1250,6 +1313,81 @@ namespace Lagon
             try { eng.RecognizeAsyncCancel(); } catch { }
             try { eng.Dispose(); } catch { }
             eng = null;
+        }
+    }
+    // ---- the voice assistant's little sounds: made here (soft sine "bubbles"), played by winmm ----
+    //   chime wake  rising "pi-ding": Lagon listens      chime ok   two quick bright dings: done
+    //   chime bye   falling, softer: stopped listening   chime no   two low blips: not allowed
+    // Each sound is built once (a few KB of 16-bit mono WAV) and kept in unmanaged memory: PlaySound
+    // with SND_ASYNC reads it after the call returns, so it must never move.
+    static class Chime
+    {
+        [DllImport("winmm.dll")] static extern bool PlaySound(IntPtr sound, IntPtr module, uint flags);
+        const uint SND_ASYNC = 0x1, SND_NODEFAULT = 0x2, SND_MEMORY = 0x4;
+        static readonly Dictionary<string, IntPtr> made = new Dictionary<string, IntPtr>();
+
+        // (start Hz, end Hz, start ms, length ms, loudness 0..1)
+        static double[][] Notes(string kind)
+        {
+            switch (kind)
+            {
+                case "wake": return new[] { new double[] { 620, 1040, 0, 110, 0.55 }, new double[] { 1568, 1600, 95, 330, 0.5 } };
+                case "ok": return new[] { new double[] { 1318, 1330, 0, 130, 0.45 }, new double[] { 1760, 1780, 80, 260, 0.45 } };
+                case "bye": return new[] { new double[] { 1175, 1150, 0, 150, 0.35 }, new double[] { 784, 760, 110, 300, 0.32 } };
+                case "no": return new[] { new double[] { 392, 380, 0, 110, 0.45 }, new double[] { 370, 360, 150, 170, 0.45 } };
+            }
+            return null;
+        }
+
+        static IntPtr Make(double[][] notes)
+        {
+            const int rate = 22050;
+            double endMs = 0;
+            foreach (var n in notes) endMs = Math.Max(endMs, n[2] + n[3]);
+            int count = (int)(rate * (endMs + 20) / 1000);
+            var mix = new double[count];
+            foreach (var n in notes)
+            {
+                int start = (int)(rate * n[2] / 1000), len = (int)(rate * n[3] / 1000);
+                double phase = 0;
+                for (int i = 0; i < len && start + i < count; i++)
+                {
+                    double t = (double)i / len;
+                    double f = n[0] + (n[1] - n[0]) * Math.Min(1, t * 2.5); // quick glide, then held
+                    phase += 2 * Math.PI * f / rate;
+                    double env = Math.Min(1, i / (rate * 0.006)) * Math.Exp(-4.2 * t) * Math.Min(1, (len - i) / (rate * 0.008));
+                    mix[start + i] += n[4] * env * (Math.Sin(phase) + 0.18 * Math.Sin(2 * phase)); // a touch of bell
+                }
+            }
+            var ms = new MemoryStream();
+            var w = new BinaryWriter(ms);
+            int data = count * 2;
+            w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + data); w.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
+            w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
+            w.Write(Encoding.ASCII.GetBytes("data")); w.Write(data);
+            for (int i = 0; i < count; i++) w.Write((short)Math.Max(-32767, Math.Min(32767, mix[i] * 0.42 * 32767)));
+            w.Flush();
+            byte[] bytes = ms.ToArray();
+            IntPtr p = Marshal.AllocHGlobal(bytes.Length);
+            Marshal.Copy(bytes, 0, p, bytes.Length);
+            return p;
+        }
+
+        public static void Play(string kind)
+        {
+            try
+            {
+                IntPtr p;
+                if (!made.TryGetValue(kind, out p))
+                {
+                    var notes = Notes(kind);
+                    if (notes == null) return;
+                    p = Make(notes);
+                    made[kind] = p;
+                }
+                PlaySound(p, IntPtr.Zero, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+            }
+            catch { }
         }
     }
 }

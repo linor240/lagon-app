@@ -116,6 +116,14 @@ Why things are the way they are. Read before "simplifying" something.
   (zat, dat) and « Lagoune »; an American accent is not understood by the French recognizer.
   0.18.1: the phrase became « Lagoune clip moi ça » (the user's choice after misses in game: an English
   word is guessed by the French recognizer). Windows' French voice: 0.92, look-alikes 0.59 at most.
+- **Voice assistant (0.19.0, the user's idea, "a mini Jarvis")**: fixed French phrases, no AI / no
+  internet (free speech would need an online model: heavier, paid, the user's voice leaving the PC).
+  Wake phrase « Lagoune t'es là ? », the user's choice: « Ok Lagoune » / « Dis Lagoune » felt like a
+  company assistant; « Hé Lagoune » was measured and dropped (« eh la gonzesse » 0.89, « Lagoune » alone
+  0.82). Two steps (wake, then 6 s for a command) so that words said to the team don't act; « Lagoune
+  <command> » in one go also works. « Lagoune clip moi ça » stays direct (no waiting in a clutch). The
+  little sounds are made by the helper (no sound file shipped), the user wanted to know Lagon listens
+  without looking at the screen. Over a fullscreen game the bar stays hidden: only the sound tells.
 
 ## Accounts and keys
 

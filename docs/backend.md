@@ -86,6 +86,16 @@ folder (`DefaultPathW` in the same registry key, else Videos\NVIDIA; the folder 
 folders) every 0.7 s for 15 s: a newer .mp4 whose size stopped growing -> `clip:saved {game, name, at, size}`,
 else `clip:failed`: the pop-up only says "Clip enregistré" once the file is really there.
 
+**Voice assistant** (same section, 0.19.0, setting `voiceAssistant`): `wake` ≥ 0.82 → `listen_open`
+(`chime wake`, `voice:listen {on:true}`, a 6 s timer that only acts if `listen_gen` is unchanged →
+`chime bye`, `voice:listen {on:false}`). A command alone (`direct:false`) counts only inside the window
+and ≥ 0.70; « Lagoune <command> » (`direct:true`) any time, ≥ 0.75. `clip` needs `voiceClip`, the others
+`voiceAssistant`; refused inside the window → `chime no` + `voice:listen {on:false, cmd, ok:false}`
+(said directly while the window is closed: ignored silently). A clip within 4 s of the last one does
+nothing (no sound). Turning `voiceAssistant` off closes the window (`listen_stop`). Done → helper `mplay`
+`mpause` `mnext` `mprev` `vol up|down` or `clip_now`, then `listen_close` (`chime ok`, `bye` for cancel)
+and `voice:listen {on:false, cmd, ok:true}`. Sounds only with `voiceChime`.
+
 **Quick note** (`quick_note`, shortcut id 5, section `// ---- notes ----`): remembers the window in
 front (`win32::foreground`), sets `note_mode` (`apply_visibility` then shows the island even over a
 fullscreen app), `set_keyboard(true)`, emits `notes:quick` true. Pressed again: `note_end` + `notes:quick`
@@ -99,7 +109,7 @@ Every command needs: the function, an entry in `generate_handler!`, a wrapper in
 `media:state`, `media:lyrics`, `sys:audio`, `sys:stats`, `sys:fps` (helper's fps / fpsaccess / fpsgrant lines), `sys:hud`, `face:away`, `face:look`,
 `island:hover`, `island:paused`, `theme:windows`, `settings:changed`, `hotkeys:state`, `twitch:status`, `twitch:stats`,
 `valorant:state`, `discord:state`, `discord:dm`, `discord:voice`, `discord:voiceset`,
-`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`, `notes:quick`, `voice:state`, `voice:heard`, `clip:sent`, `clip:saved`, `clip:failed`.
+`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`, `notes:quick`, `voice:state`, `voice:heard`, `voice:listen`, `clip:sent`, `clip:saved`, `clip:failed`.
 
 ## Features in short
 

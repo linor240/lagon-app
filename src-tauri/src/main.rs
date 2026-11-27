@@ -168,7 +168,7 @@ fn public_settings(app: &AppHandle) -> Value {
 static FPS_WANTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 fn helper_needed(s: &Settings) -> bool {
-    ["hideInFullscreen", "widgetMusic", "widgetSound", "widgetPc", "widgetTime", "idleFace", "volumeOsd", "fpsCounter", "voiceClip"]
+    ["hideInFullscreen", "widgetMusic", "widgetSound", "widgetPc", "widgetTime", "idleFace", "volumeOsd", "fpsCounter", "voiceClip", "voiceAssistant"]
         .iter()
         .chain(HUD_WATCHERS.iter().map(|(k, _)| k))
         .any(|k| flag(s, k))
@@ -193,7 +193,8 @@ fn helper_commands(s: &Settings, paused: bool) -> Vec<String> {
     c.push(format!("faceidle {}", num(s, "faceSleepSeconds")));
     let fps = FPS_WANTED.load(std::sync::atomic::Ordering::Relaxed) && flag(s, "fpsCounter");
     c.push(format!("fps {}", if fps { 1 } else { 0 }));
-    c.push(format!("voice {}", b("voiceClip"))); // keeps listening while paused: that's when it's used
+    // keeps listening while paused: that's when it's used
+    c.push(format!("voice {}", if flag(s, "voiceClip") || flag(s, "voiceAssistant") { 1 } else { 0 }));
     c
 }
 
@@ -831,18 +832,26 @@ fn on_hotkey(app: &AppHandle, id: i32) {
     }
 }
 
-// ---------------- voice clip ("Lagoune clip moi ça") ----------------
-// The helper recognises the phrase offline; Lagon then presses the user's NVIDIA "save instant replay"
-// shortcut, read from NVIDIA's own settings (the user's choice, see decisions.md: a simulated key,
-// like a Stream Deck; nothing touches the game). One clip at most every 4 s.
+// ---------------- voice clip ("Lagoune clip moi ça") and voice assistant ("Lagoune t'es là ?") ----------------
+// The helper recognises the phrases offline; for a clip Lagon presses the user's NVIDIA "save instant
+// replay" shortcut, read from NVIDIA's own settings (the user's choice, see decisions.md: a simulated
+// key, like a Stream Deck; nothing touches the game). One clip at most every 4 s.
+// Assistant (0.19.0): "Lagoune t'es là" opens a 6 s window (sound + face in the middle with a "?") in
+// which a command alone is taken ("mets la musique"…); "Lagoune <command>" works any time.
 
 struct VoiceState {
     state: String, // off | on | nomic | norecognizer | error
     lang: String,
     last_clip: Option<Instant>,
+    listening: bool, // the assistant's window is open
+    listen_gen: u64, // bumped on each open / close: an old timer does nothing
 }
-static VOICE: Mutex<VoiceState> = Mutex::new(VoiceState { state: String::new(), lang: String::new(), last_clip: None });
-const VOICE_MIN_CONFIDENCE: f64 = 0.75;
+static VOICE: Mutex<VoiceState> =
+    Mutex::new(VoiceState { state: String::new(), lang: String::new(), last_clip: None, listening: false, listen_gen: 0 });
+const VOICE_MIN_CONFIDENCE: f64 = 0.75; // "Lagoune <command>", "Lagoune clip moi ça"
+const WAKE_MIN_CONFIDENCE: f64 = 0.82; // "Lagoune t'es là" (Windows' voice 0.92, "la gourde est là" 0.80)
+const LISTEN_MIN_CONFIDENCE: f64 = 0.70; // a command alone, only inside the window (look-alikes 0.62 at most)
+const LISTEN_SECS: u64 = 6;
 
 /// NVIDIA's "save instant replay" keys (virtual-key codes), from HKCU\...\ShadowPlay\NVSPCAPS
 /// (DVRHKeyCount + DVRHKey0..n, 4-byte little-endian values); NVIDIA's default Alt+F10 otherwise.
@@ -896,24 +905,108 @@ fn on_voice(app: &AppHandle, msg: &Value) {
         emit(app, "voice:state", voice_value());
         return;
     }
-    if msg["cmd"].as_str() != Some("clip") {
+    let Some(cmd) = msg["cmd"].as_str() else { return };
+    let conf = msg["conf"].as_f64().unwrap_or(0.0);
+    // an older helper only sends {"cmd":"clip"} for "Lagoune clip moi ça": direct
+    let direct = msg["direct"].as_bool().unwrap_or(cmd == "clip");
+    let (clip_on, assist_on, chime_on) = {
+        let l = lagon(app);
+        let s = lock(&l);
+        (flag(&s.settings, "voiceClip"), flag(&s.settings, "voiceAssistant"), flag(&s.settings, "voiceChime"))
+    };
+    if cmd == "wake" {
+        if assist_on && conf >= WAKE_MIN_CONFIDENCE {
+            listen_open(app, chime_on);
+        }
         return;
     }
-    let conf = msg["conf"].as_f64().unwrap_or(0.0);
-    let on = flag(&lock(&lagon(app)).settings, "voiceClip");
-    let ok = on && conf >= VOICE_MIN_CONFIDENCE;
-    emit(app, "voice:heard", json!({ "conf": conf, "ok": ok }));
-    if ok {
-        clip_now(app);
+    let listening = VOICE.lock().unwrap_or_else(|e| e.into_inner()).listening;
+    let heard = if direct { conf >= VOICE_MIN_CONFIDENCE } else { listening && conf >= LISTEN_MIN_CONFIDENCE };
+    let allowed = if cmd == "clip" { clip_on } else { assist_on };
+    if cmd == "clip" && (direct || listening) {
+        emit(app, "voice:heard", json!({ "conf": conf, "ok": heard && allowed }));
     }
+    if !heard {
+        return; // not sure enough, or a command alone outside the window: ignored
+    }
+    if !allowed {
+        // e.g. "clip moi ça" asked to the assistant while the voice clip is off
+        if listening {
+            listen_close(app, if chime_on { "no" } else { "" }, json!({ "on": false, "cmd": cmd, "ok": false }));
+        }
+        return;
+    }
+    match cmd {
+        "clip" => {
+            if !clip_now(app) {
+                // asked again within 4 s: no new clip, so no "done" either (the window stays open)
+                return;
+            }
+        }
+        "play" => send_helper(app, "mplay"),
+        "pause" => send_helper(app, "mpause"),
+        "next" => send_helper(app, "mnext"),
+        "prev" => send_helper(app, "mprev"),
+        "up" => send_helper(app, "vol up"),
+        "down" => send_helper(app, "vol down"),
+        "cancel" => {}
+        _ => return, // unknown (newer helper): nothing
+    }
+    let sound = if !chime_on { "" } else if cmd == "cancel" { "bye" } else { "ok" };
+    listen_close(app, sound, json!({ "on": false, "cmd": cmd, "ok": true }));
+}
+
+/// "Lagoune t'es là": sound, face in the middle, and LISTEN_SECS to say a command (said again: restarts).
+fn listen_open(app: &AppHandle, chime: bool) {
+    let gen = {
+        let mut v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
+        v.listening = true;
+        v.listen_gen += 1;
+        v.listen_gen
+    };
+    if chime {
+        send_helper(app, "chime wake");
+    }
+    emit(app, "voice:listen", json!({ "on": true }));
+    let app = app.clone();
+    thread::spawn(move || {
+        thread::sleep(Duration::from_secs(LISTEN_SECS));
+        let expired = {
+            let mut v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
+            let mine = v.listening && v.listen_gen == gen;
+            if mine {
+                v.listening = false;
+            }
+            mine
+        };
+        if expired {
+            if flag(&lock(&lagon(&app)).settings, "voiceChime") {
+                send_helper(&app, "chime bye");
+            }
+            emit(&app, "voice:listen", json!({ "on": false }));
+        }
+    });
+}
+
+/// Ends the window (if open) after a command: its sound ("" = none) and what the page shows.
+fn listen_close(app: &AppHandle, sound: &str, page: Value) {
+    {
+        let mut v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
+        v.listening = false;
+        v.listen_gen += 1;
+    }
+    if !sound.is_empty() {
+        send_helper(app, &format!("chime {sound}"));
+    }
+    emit(app, "voice:listen", page);
 }
 
 /// Presses NVIDIA's save-replay shortcut (at most once every 4 s) and tells the page.
-fn clip_now(app: &AppHandle) {
+fn clip_now(app: &AppHandle) -> bool {
     {
         let mut v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
         if v.last_clip.is_some_and(|t| t.elapsed() < Duration::from_secs(4)) {
-            return;
+            return false;
         }
         v.last_clip = Some(Instant::now());
     }
@@ -923,6 +1016,7 @@ fn clip_now(app: &AppHandle) {
     thread::spawn(move || win32::press_keys(&keys));
     emit(app, "clip:sent", json!({ "keys": label }));
     watch_clip(app.clone(), before);
+    true
 }
 
 /// Where NVIDIA saves its clips: DefaultPathW in its settings (UTF-16), else Videos\NVIDIA.
@@ -1028,6 +1122,20 @@ async fn clip_test(app: AppHandle) {
     clip_now(&app);
 }
 
+/// The assistant turned off while it listens: the "?" goes away at once.
+fn listen_stop(app: &AppHandle) {
+    let was = {
+        let mut v = VOICE.lock().unwrap_or_else(|e| e.into_inner());
+        let was = v.listening;
+        v.listening = false;
+        v.listen_gen += 1;
+        was
+    };
+    if was {
+        emit(app, "voice:listen", json!({ "on": false }));
+    }
+}
+
 // ---------------- notes ----------------
 
 /// Quick note shortcut: shows the island (even over a fullscreen game), takes the keyboard and
@@ -1126,8 +1234,11 @@ fn change_setting(app: &AppHandle, key: String, value: Value) -> Value {
         if key == "display" {
             apply_helper_settings(&app); // fullscreen check follows the screen
         }
-        if key.starts_with("widget") || key.starts_with("hud") || key == "idleFace" || key == "volumeOsd" || key == "hideInFullscreen" || key == "voiceClip" {
+        if key.starts_with("widget") || key.starts_with("hud") || key == "idleFace" || key == "volumeOsd" || key == "hideInFullscreen" || key == "voiceClip" || key == "voiceAssistant" {
             apply_widgets(&app);
+        }
+        if key == "voiceAssistant" && value == json!(false) {
+            listen_stop(&app);
         }
         if key == "hideInFullscreen" && value == json!(false) {
             lock(&l).fullscreen = false;

@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.18.0**.
+Dernière version publiée : **0.18.1**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -120,6 +120,12 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Élément | État | Notes |
 |---|---|---|
 | Titre de la musique trop long : il défile en boucle tant qu'il n'y a pas de paroles (0.18.0) | 🚀 publié le 27/11/2026 | retour d'un testeur ; plus de « … » sur le titre : pause au début, défilement doux, recommence sans fin tant que la musique joue ; s'arrête en pause, barre ouverte, pop-up ou plein écran ; les paroles restent comme avant (défilement des paroles et barre élargie essayés puis retirés) |
+
+## Nouveautés hors lot (0.19.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Assistant vocal « Lagoune t'es là ? » (mini Jarvis) | ✅ fait, à installer et essayer | ton idée ; Réglages › Raccourcis › Assistant vocal (éteint par défaut). Petit son mignon + petit visage au centre avec un « ? », puis 6 s pour dire : mets / coupe la musique, musique suivante / précédente, monte / baisse le son, clip moi ça, laisse tomber. Aussi d'un coup : « Lagoune coupe la musique ». Hors ligne, sur ton PC. « Hé Lagoune » écarté : il partait sur « eh la gonzesse » |
 
 ## Autres idées proposées (pas encore dans un lot)
 

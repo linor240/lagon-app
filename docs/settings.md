@@ -50,6 +50,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | reloadHotkey | ctrl+alt+r | same |
 | widgetClips | false | bool (the Clips tab: newest NVIDIA clip + the voice clip options) |
 | voiceClip | false | bool (« Lagoune clip moi ça » presses NVIDIA's save-replay shortcut; the helper listens offline, even while paused) |
+| voiceAssistant | false | bool (« Lagoune t'es là ? » then a command: music, volume, clip; the listener runs if this or voiceClip is on) |
+| voiceChime | true | bool (the assistant's little sounds: listening, done, stopped, not allowed) |
 | noteHotkey | ctrl+alt+n | same (quick note, shows the island even over a fullscreen game) |
 | barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |
 | widgetGame | false | bool (the mini-game tab) |

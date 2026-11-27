@@ -78,6 +78,7 @@
     clipTest: () => invoke('clip_test'),
     onVoice: on('voice:state'),
     onVoiceHeard: on('voice:heard'),
+    onListen: on('voice:listen'),
     onClip: on('clip:sent'),
     onClipSaved: on('clip:saved'),
     onClipFailed: on('clip:failed'),
