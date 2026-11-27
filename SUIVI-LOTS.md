@@ -114,6 +114,12 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Vérifier que le clip est bien enregistré + dernier clip (0.15.2) | 🚀 publié le 27/11/2026 (0.17.1) | pop-up « Clip enregistré » seulement quand le fichier NVIDIA existe vraiment, sinon « Le clip n'a pas été enregistré » ; Réglages › Raccourcis › Clip à la voix : dernier clip (jeu, heure, taille) avec Regarder et Dossier |
 | « Lagon clip that » : clip à la voix avec NVIDIA | 🚀 publié le 27/11/2026 (0.17.1) | Réglages › Raccourcis › Clip à la voix ; écoute hors ligne ; appuie sur ton raccourci NVIDIA (Alt + Z) comme un Stream Deck ; éteint par défaut |
 
+## Nouveautés hors lot (0.18.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Plus de « … » dans la barre fermée : le titre défile en boucle, les paroles longues défilent (0.18.0) | ✅ installé sur ton PC le 27/11/2026 | retour d’un testeur ; titre + artiste : pause au début, défilement doux, recommence sans fin tant que la musique joue ; ligne de paroles trop longue : glisse une fois jusqu'au bout avant la ligne suivante ; rien ne bouge si le texte rentre, en pause, barre ouverte ou en plein écran |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

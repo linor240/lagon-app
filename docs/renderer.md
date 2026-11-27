@@ -138,11 +138,15 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   `sendSizes` adds both rows); Notes: strip `.nt-dlv` (+5 min, stop). The bike (`--p`) moves every
   15 s only while shown; one timer to the arrival pop-up (held while paused / open / focus mode);
   cleared 10 min after the time.
-- **Long song names** (`marqueeCheck`, before `updateClock`, 0.14.1): at each new song, if "title · artist"
-  doesn't fit the closed bar, `.ct-in` (span inside `.c-text`) slides once with one CSS transition
-  (~30 px/s), then fades back with its "…". Measured when it starts (the bar may still be growing).
-  Stopped by `syncStats` if the bar opens / a pop-up / pause; a lyric line replacing the text stops it.
-  It plays again once each time the bar closes (`setOpen(false)`) and after a pop-up that cut it (0.14.2).
+- **Closed bar text that doesn't fit** (`marqueeFit` / `marqueeCheck` / `marqueeRun` / `marqueeMove`, before
+  `updateClock`, 0.18.0): no "…". `marqueeFit` measures `.ct-in` (span inside `.c-text`) with a Range,
+  sets `.c-text.over` (soft right fade; `.moving` fades both edges) and, for the song name, appends a
+  copy `.ct-dup` 44 px after it. `ctEnd` = song time when the lyric line shown ends (0 = song name).
+  Song name: loops (rest `MQ_REST`, then 30 px/s until the copy is where the name started, reset to 0).
+  Lyric line: slides once, speed = distance / time left before the next line (30–140 px/s), then
+  stays. One `setTimeout` chain (`marquee.timer`, ~30 fps, whole pixels). `marqueeSync` (from
+  `syncStats`, `render`, `hideOsd`, `renderBarStats`) stops it unless `marqueeShown()` (closed, no
+  pop-up, not idle, music playing, not paused / focus) and restarts it from the beginning otherwise.
 - **Music progress colour** (`drawProgress`, called by `tick`, 0.14.2): `.c-prog` (top 36 px of the
   closed bar, accent gradient) scaled with `scaleX(position / duration)` in half-pixel steps, **no
   transition** (a chained transition would redraw at the screen's refresh rate). `#island.prog-on`;
