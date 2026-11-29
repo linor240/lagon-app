@@ -129,6 +129,13 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | L'assistant arrêtait d'écouter au bout d'un moment (0.19.1) | 🚀 publié le 27/11/2026 (0.19.2) | le moteur de Windows se coupait sans rien dire quand le micro changeait ou se reconnectait ; maintenant Lagon le relance tout seul (vérifié toutes les 3 s). Réglages › Assistant vocal montre la dernière phrase entendue et son score, et quand l'écoute a été relancée ; « Lagoune t'es là » un peu moins exigeant (78 % au lieu de 82 %) |
 | Onglet PC : un ami ne voyait pas toutes les cases (0.19.2) | 🚀 publié le 27/11/2026 | retour d'un testeur. Quand le compteur de FPS est éteint (réglage de base), la case FPS vide restait affichée et poussait la case Ping hors de la carte ; chez toi le compteur est allumé, donc tout tenait. Corrigé, et l'onglet défile si un jour les cases ne tiennent pas. En plus : Lagon garde sa taille si la « Taille du texte » de Windows est agrandie (avant, la carte et les Réglages débordaient) |
 
+## Nouveautés hors lot (0.20.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Plus aucune commande vocale (0.20.0) | 🔨 fait, à installer | ta demande : « Lagoune t'es là ? », « Lagoune clip moi ça » et tout l'assistant vocal sont retirés (Lagon n'écoute plus le micro du tout). L'onglet Clips reste : dernier clip NVIDIA, Regarder, Dossier, bouton « Tester le clip » |
+| Ton nom retiré des fichiers (0.20.0) | 🔨 fait, à installer | plus aucune trace de ton nom de famille dans le code, la doc ni le programme compilé (avant, le Lagon.exe publié contenait ton nom d'utilisateur Windows dans des chemins internes) |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

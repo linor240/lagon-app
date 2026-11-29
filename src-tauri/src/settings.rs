@@ -63,7 +63,7 @@ pub fn defaults() -> Settings {
         "obsMicBadge": true,         // icon in the closed bar while live with OBS's mic muted
         "widgetGame": false,         // the one-key mini-game tab
         "widgetNotes": true,         // notes + calendar tab, quick note shortcut
-        "widgetClips": false,        // "Clips" tab: last NVIDIA clip + the voice clip options
+        "widgetClips": false,        // "Clips" tab: last NVIDIA clip + a test button
         "notesReminders": true,      // pop-up on a note's day / at its time
         "delivery": null,            // delivery timer: {start, end (ms), told} or null
         "gameBest": 0,               // best score of the mini-game
@@ -78,9 +78,6 @@ pub fn defaults() -> Settings {
         "discordDeafHotkey": "ctrl+alt+d",
         "reloadHotkey": "ctrl+alt+r",
         "noteHotkey": "ctrl+alt+n",   // quick note, even in game
-        "voiceClip": false,          // "Lagoune clip moi ça": presses NVIDIA's save-replay shortcut (off by default)
-        "voiceAssistant": false,     // "Lagoune t'es là ?" then a command: music, volume, clip (off by default)
-        "voiceChime": true,          // the assistant's little sounds (listening / done / stopped)
         "lastPage": "music",         // the tab Lagon opens on, kept across restarts
         // order of the tabs (dragged in Settings > Modules): every page once
         "tabOrder": ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game", "clips"],
@@ -134,7 +131,7 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
         | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" | "widgetGame" | "fpsCounter"
-        | "barFps" | "widgetNotes" | "notesReminders" | "voiceClip" | "widgetClips" | "voiceAssistant" | "voiceChime" => v.is_boolean(),
+        | "barFps" | "widgetNotes" | "notesReminders" | "widgetClips" => v.is_boolean(),
         "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
         "wheelCoins" | "wheelBest" => v.as_i64().is_some_and(|n| (0..=1_000_000_000_000).contains(&n)),
         "gameMode" => one_of_str(v, &["jump", "wheel"]),

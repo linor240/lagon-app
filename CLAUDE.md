@@ -109,7 +109,7 @@ installed or published, or a new request joins a batch.
 
 ## Quick facts
 
-- Project: `C:\Users\kasmi\Desktop\Lagon app` · installed copy `%LOCALAPPDATA%\Lagon\Lagon.exe` ·
+- Project: `%USERPROFILE%\Desktop\Lagon app` · installed copy `%LOCALAPPDATA%\Lagon\Lagon.exe` ·
   data `%APPDATA%\Lagon\` · build dir `%LOCALAPPDATA%\lagon-build`.
 - Current version: see `src-tauri\tauri.conf.json` (0.19.2 published on 2026-11-27).
 - GitHub: `linor240/lagon` (site + releases), `gh` at

@@ -1035,7 +1035,7 @@ const MODULES = [
   ['valorant', 'widgetValorant', 'Valorant', 'Rang, RR et dernier match'],
   ['discord', 'widgetDiscord', 'Discord', 'Ton vocal, micro et sourdine'],
   ['game', 'widgetGame', 'Jeu', 'Saut de gravité et la Roue'],
-  ['clips', 'widgetClips', 'Clips', 'Dernier clip NVIDIA et clip à la voix'],
+  ['clips', 'widgetClips', 'Clips', 'Dernier clip NVIDIA'],
 ];
 const ACCOUNT_WIDGETS = ['widgetTwitch', 'widgetObs', 'widgetDiscord', 'widgetValorant'];
 const GRIP_SVG = '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
@@ -3276,59 +3276,16 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
   };
 })();
 
-// ---------- voice clip ("Lagoune clip moi ça") ----------
-// The helper listens offline (Windows' speech recognizer); the app presses NVIDIA's own "save instant
-// replay" shortcut, read from NVIDIA's settings. Here: the status in Settings > Shortcuts, the last
-// time the phrase was heard (to see how sure the recognizer was), and a pop-up when a clip is asked.
+// ---------- clips (NVIDIA instant replay) ----------
+// "Tester le clip" in the Clips tab: the app presses NVIDIA's own "save instant replay" shortcut, read
+// from NVIDIA's settings, then waits for the file. Here: the shortcut, the newest clip, the result.
 (() => {
-  // the same pieces exist twice (Settings > Shortcuts and the Clips tab): every update goes to both
   const all = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
   const CLIP_ICON = svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.2" fill="currentColor" stroke="none"/>');
-  let voice = null; // {state, lang, keys, nvidia}
-  let heard = null; // {conf, ok, at}
-  const LANG = { fr: 'français', en: 'anglais', de: 'allemand', es: 'espagnol' };
-  function render() {
-    const v = voice || {};
-    const keys = v.keys ? `Raccourci NVIDIA : ${v.keys}${v.nvidia ? '' : ' (celui de base, réglage NVIDIA introuvable)'}.` : '';
-    let msg;
-    if (!settings.voiceClip) msg = keys;
-    else if (v.state === 'on') msg = `En écoute (${LANG[(v.lang || '').slice(0, 2)] || v.lang || '…'}). ${keys}`;
-    else if (v.state === 'nomic') msg = 'Aucun micro trouvé : vérifie ton micro par défaut dans les paramètres son de Windows.';
-    else if (v.state === 'norecognizer') msg = 'La reconnaissance vocale de Windows n’est pas installée (Paramètres › Heure et langue › Voix).';
-    else if (v.state === 'error') msg = 'La reconnaissance vocale n’a pas pu démarrer.';
-    else msg = 'Démarrage de l’écoute…';
-    all('.vc-status', (e) => { e.textContent = msg; });
-    // the voice assistant's own line (same listener, French phrases only)
-    let va = '';
-    if (!settings.voiceAssistant) va = '';
-    else if (v.state === 'on') va = (v.lang || '').startsWith('fr') ? 'En écoute.' : 'L’assistant ne comprend que le français : il faut la reconnaissance vocale de Windows en français.';
-    else if (v.state === 'nomic' || v.state === 'norecognizer' || v.state === 'error') va = msg;
-    else va = 'Démarrage de l’écoute…';
-    // what the recognizer heard last, and how sure it was (to see why a phrase did nothing)
-    const PHRASE = { wake: 'Lagoune t’es là', clip: 'clip moi ça', play: 'mets la musique', pause: 'coupe la musique', next: 'musique suivante',
-      prev: 'musique précédente', up: 'monte le son', down: 'baisse le son', cancel: 'laisse tomber' };
-    const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const l = v.last;
-    if (settings.voiceAssistant && l && PHRASE[l.cmd]) {
-      const said = (l.direct && l.cmd !== 'wake' ? 'Lagoune ' : '') + PHRASE[l.cmd];
-      const WHY = { ok: 'compris.', low: `pas assez sûr (${Math.round(l.min * 100)} % minimum).`, closed: 'dit en dehors des 6 secondes d’écoute.',
-        off: l.cmd === 'clip' ? 'le clip à la voix est éteint.' : 'l’assistant est éteint.' };
-      va += ` Dernière phrase entendue à ${hm(l.at)} : « ${said} », sûr à ${Math.round(l.conf * 100)} % : ${WHY[l.why] || ''}`;
-    }
-    const r = v.restart;
-    if (settings.voiceAssistant && r) {
-      va += r.why === 'mic' ? ` Micro par défaut changé : écoute relancée à ${hm(r.at)}.`
-        : ` L’écoute s’était coupée : relancée à ${hm(r.at)}.`;
-    }
-    all('.va-status', (e) => { e.textContent = va; });
-    all('.cl-switch', (e) => { e.checked = !!settings.voiceClip; });
-    const heardText = heard
-      ? `Dernière fois entendu à ${new Date(heard.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} : sûr à ${Math.round(heard.conf * 100)} %${heard.ok ? ', clip envoyé.' : ', pas assez sûr (75 % minimum), pas de clip.'}`
-      : 'Dis « Lagoune clip moi ça » pour essayer.';
-    all('.vc-heard', (e) => { e.textContent = settings.voiceClip ? heardText : ''; });
+  function renderKeys(k) {
+    const msg = k && k.keys ? `Raccourci NVIDIA : ${k.keys}${k.nvidia ? '' : ' (celui de base, réglage NVIDIA introuvable)'}.` : '';
+    all('.vc-status', (el) => { el.textContent = msg; });
   }
-  window.lagon.onVoice((v) => { if (v) { voice = v; render(); } });
-  window.lagon.onVoiceHeard((h) => { if (h) { heard = { ...h, at: Date.now() }; render(); } });
   // the keys were pressed: wait for NVIDIA's file before saying anything (clip:saved / clip:failed)
   const OK_ICON = svg('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.2 9.5"/>');
   const fmtSize = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')} Go` : `${Math.max(1, Math.round(b / 1e6))} Mo`);
@@ -3365,82 +3322,16 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
   });
   all('.vc-play', (e) => e.addEventListener('click', () => window.lagon.clipOpen('play')));
   all('.vc-folder', (e) => e.addEventListener('click', () => window.lagon.clipOpen('folder')));
-  // the tab's own switch (the settings' switches are bound by data-setting, only inside the settings)
-  all('.cl-switch', (e) => e.addEventListener('change', () => window.lagon.setSetting('voiceClip', e.checked).then(applySettings)));
-  // the newest clip again each time the settings open (clips made by hand count too)
-  $('.gear').addEventListener('click', () => setTimeout(() => { if (page === 'settings') loadLast(); }, 50));
   loadLast();
-  // the Clips tab: the newest clip looked up again each time it is opened (clips made by hand count too)
+  // the Clips tab: the newest clip and the shortcut looked up again each time it is opened (clips made by hand count too)
   let shown = false;
   clipsUi = {
     sync() {
       const now = page === 'clips' && island.classList.contains('open');
-      if (now && !shown) loadLast();
+      if (now && !shown) { loadLast(); Promise.resolve(window.lagon.clipKeys && window.lagon.clipKeys()).then(renderKeys); }
       shown = now;
     },
   };
-  window.lagon.onSettings(() => render());
   all('.vc-test', (e) => e.addEventListener('click', () => window.lagon.clipTest()));
-  Promise.resolve(window.lagon.voiceState && window.lagon.voiceState()).then((v) => { if (v) voice = v; render(); });
-})();
-
-// ---------- voice assistant (« Lagoune t'es là ? ») ----------
-// The app opens a 6 s listening window (the little sounds come from the helper): the face goes to the
-// middle of the closed bar with a "?", then shows what was done (play, pause, next…) for a second, or
-// blinks and leaves when nothing was said. "Lagoune <command>" said in one go shows the result too.
-(() => {
-  const box = $('.c-listen');
-  const lFace = $('.l-face');
-  const mark = $('.l-mark');
-  // the app's own icons (innerHTML only for these constants)
-  const DONE = {
-    clip: svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>'),
-    play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
-    pause: svg('<path d="M8 5v14M16 5v14"/>'),
-    next: svg('<path d="M6 6l8 6-8 6z" fill="currentColor"/><path d="M18 6v12"/>'),
-    prev: svg('<path d="M18 6l-8 6 8 6z" fill="currentColor"/><path d="M6 6v12"/>'),
-    up: svg('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M17 9v6M14 12h6"/>'),
-    down: svg('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M14 12h6"/>'),
-  };
-  let leaveTimer = null;
-  function leave(ms) {
-    clearTimeout(leaveTimer);
-    leaveTimer = setTimeout(() => {
-      island.classList.remove('listening');
-      box.classList.remove('in', 'done', 'no');
-      lFace.classList.remove('happy', 'blink');
-    }, ms);
-  }
-  window.lagon.onListen((l) => {
-    if (!l) return;
-    clearTimeout(leaveTimer);
-    lFace.dataset.look = settings.faceStyle || 'classic';
-    if (l.on) {
-      lFace.classList.remove('happy', 'blink');
-      box.classList.remove('done', 'no', 'in');
-      void box.offsetWidth; // said again: the hop starts again
-      box.classList.add('in');
-      mark.textContent = '?';
-      island.classList.add('listening');
-      return;
-    }
-    if (!l.cmd) { // nothing said in time: a blink, then back to the bar
-      if (!island.classList.contains('listening')) return;
-      lFace.classList.add('blink');
-      setTimeout(() => lFace.classList.remove('blink'), 160);
-      leave(450);
-      return;
-    }
-    box.classList.remove('in');
-    box.classList.add('done');
-    box.classList.toggle('no', !l.ok);
-    if (l.ok && DONE[l.cmd]) mark.innerHTML = DONE[l.cmd];
-    else mark.textContent = l.ok ? '' : '!';
-    lFace.classList.toggle('happy', !!l.ok);
-    island.classList.add('listening');
-    leave(1100);
-    if (!l.ok && l.cmd === 'clip') {
-      setTimeout(() => showHud({ kind: 'clip', icon: DONE.clip, title: 'Le clip à la voix est désactivé', sub: 'Réglages › Raccourcis › Clip à la voix' }, 3200), 1150);
-    }
-  });
+  Promise.resolve(window.lagon.clipKeys && window.lagon.clipKeys()).then(renderKeys);
 })();

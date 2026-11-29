@@ -154,18 +154,10 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   closed bar, accent gradient) scaled with `scaleX(position / duration)` in half-pixel steps, **no
   transition** (a chained transition would redraw at the screen's refresh rate). `#island.prog-on`;
   setting `musicProgress`.
-- **Clips tab** (0.16.0, page `clips`, `widgetClips`): the newest NVIDIA clip (`.vc-last`, Regarder / Dossier)
-  and the voice clip options. The voice clip block (last IIFE of app.js) updates every `.vc-*` element in
-  both places (Settings › Shortcuts and the tab) with `all(selector, fn)`; the tab's switch `.cl-switch`
-  is bound by hand (data-setting only binds inside the settings). `clipsUi.sync` reloads the newest clip
-  each time the tab is opened.
-- **Voice assistant** (last IIFE of app.js, 0.19.0): `.compact > .c-listen` = a `.mini-face.l-face`
-  (its `data-look` = `faceStyle`) + `.l-mark` ("?", then the done icon from `DONE`, or a red "!").
-  `voice:listen {on:true}` → `#island.listening` (hides the rest of `.compact` and `.c-prog`, same width,
-  no `sendSizes` change; a pop-up or the open card win); `{on:false, cmd, ok}` → happy face + icon for
-  1.1 s; `{on:false}` → blink and leave. Expressions reuse the face rules (`.l-face.happy`, `.l-face.blink`
-  added to them). The "?" sways 5 times only. Refused clip → pop-up « Le clip à la voix est désactivé ».
-  Demo: `window.lagonDemoFire('voice:listen', {...})` (stub.js).
+- **Clips tab** (0.16.0, page `clips`, `widgetClips`): the newest NVIDIA clip (`.vc-last`, Regarder / Dossier),
+  the NVIDIA shortcut (`.vc-status`, from `clip_keys`), "Tester le clip" (`.vc-test`) and its result
+  (`.vc-result`); pop-ups « Clip enregistré » / « Le clip n'a pas été enregistré ». `clipsUi.sync` reloads
+  the newest clip and the shortcut each time the tab is opened. (Voice clip / assistant removed in 0.20.0.)
 - **Seniority rank** (last block of app.js, `rankUi = { sync, play }`, 0.14.0): 7 ranks from `since`
   (0.17.0, a star that evolves: Étoile naissante 0, Soleil 1 day, Étoile blanche 1 week, Géante bleue 1 month,
   Pulsar 3 months, Supernova 6 months, Trou noir 1 year), original SVG drawings `ART[i]` built by `badge(i)` (flat body + tilted orbit ring drawn in two halves around it, `spark()` sparkles, `rays()`, `burst`) (class `rb rN`; gradient ids get a

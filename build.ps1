@@ -8,6 +8,10 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
 $env:CARGO_TARGET_DIR = if ($env:LAGON_TARGET_DIR) { $env:LAGON_TARGET_DIR } else { Join-Path $env:LOCALAPPDATA 'lagon-build' }
+# Rust writes the source paths into the program (error messages): without this, the published Lagon.exe
+# would contain C:\Users\<Windows user name>\... (cargo's crates, this project). Paths under the user
+# folder become ~\... (the "encoded" form keeps a path with spaces in one piece).
+$env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=~"
 
 # 1) helper, with the C# compiler built into Windows (rebuilt only when the source is newer)
 $src = Join-Path $here 'helper\LagonHelper.cs'
@@ -16,8 +20,7 @@ if (-not (Test-Path $exe) -or (Get-Item $src).LastWriteTime -gt (Get-Item $exe).
   $fw = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319'
   $winmd = Join-Path $env:SystemRoot 'System32\WinMetadata'
   $refs = @('Media', 'Foundation', 'Storage', 'UI', 'ApplicationModel', 'Networking', 'Devices' | ForEach-Object { "/r:$winmd\Windows.$_.winmd" }) +
-          @('System.Runtime.dll', 'System.Management.dll', 'System.Runtime.InteropServices.WindowsRuntime.dll', 'System.Runtime.WindowsRuntime.dll' | ForEach-Object { "/r:$fw\$_" }) +
-          @("/r:" + (Join-Path $env:SystemRoot 'Microsoft.NET\assembly\GAC_MSIL\System.Speech\v4.0_4.0.0.0__31bf3856ad364e35\System.Speech.dll')) # voice command (only in the GAC)
+          @('System.Runtime.dll', 'System.Management.dll', 'System.Runtime.InteropServices.WindowsRuntime.dll', 'System.Runtime.WindowsRuntime.dll' | ForEach-Object { "/r:$fw\$_" })
   & "$fw\csc.exe" /nologo /optimize+ /target:exe /platform:x64 @refs "/out:$exe" $src
   if ($LASTEXITCODE -ne 0) { throw 'helper build failed' }
   Write-Host "built $exe"

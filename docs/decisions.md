@@ -105,30 +105,18 @@ Why things are the way they are. Read before "simplifying" something.
   (stdout PROGRESS), or a "finished" pop-up. DaVinci Resolve: external scripting is Studio-only (free
   21.1 removed scripting). AME logs give outcomes only. Taskbar progress of other apps can't be read.
 
-- **Voice clip (0.15.0): the one exception to "no simulated input", chosen by the user** on 2026-11-26
-  after the risk was explained: NVIDIA has no API to save the instant replay (the old GeForce Experience
-  local HTTP API only enabled it and is gone from the NVIDIA app; Stream Deck plugins also simulate the
-  shortcut). Lagon presses **only** the user's NVIDIA save shortcut (read from NVIDIA's registry
-  settings), once per recognised phrase, 4 s cooldown, off by default, the risk written in the settings.
-  OBS replay buffer (official API) was offered; the user prefers NVIDIA (always running, quality). Voice
-  recognition is Windows' offline System.Speech (~0.3 % of a core while listening, measured).
-  The phrase is « Lagon clip that » (0.15.1, the user's choice, like Medal), with French-accent spellings
-  (zat, dat) and « Lagoune »; an American accent is not understood by the French recognizer.
-  0.18.1: the phrase became « Lagoune clip moi ça » (the user's choice after misses in game: an English
-  word is guessed by the French recognizer). Windows' French voice: 0.92, look-alikes 0.59 at most.
-- **Voice assistant (0.19.0, the user's idea, "a mini Jarvis")**: fixed French phrases, no AI / no
-  internet (free speech would need an online model: heavier, paid, the user's voice leaving the PC).
-  Wake phrase « Lagoune t'es là ? », the user's choice: « Ok Lagoune » / « Dis Lagoune » felt like a
-  company assistant; « Hé Lagoune » was measured and dropped (« eh la gonzesse » 0.89, « Lagoune » alone
-  0.82). Two steps (wake, then 6 s for a command) so that words said to the team don't act; « Lagoune
-  <command> » in one go also works. « Lagoune clip moi ça » stays direct (no waiting in a clutch). The
-  little sounds are made by the helper (no sound file shipped), the user wanted to know Lagon listens
-  without looking at the screen. Over a fullscreen game the bar stays hidden: only the sound tells.
-- **Bug not to bring back (0.19.1)**: System.Speech's engine stops for good, without any message, when
-  its audio input goes away (default mic changed, headset asleep or plugged again). The user saw « au
-  début ça marchait, maintenant ça marche plus ». The helper now watches `RecognizeCompleted` and the
-  default capture device id every 3 s and starts a new engine; the settings show the last phrase heard
-  with its score and the last restart, so a miss can be explained.
+- **Voice commands removed (0.20.0, 2026-11-29, the user's choice)**: the voice clip (0.15.0, « Lagoune
+  clip moi ça ») and the voice assistant (0.19.0, « Lagoune t'es là ? ») are gone, with the helper's
+  System.Speech listener, its sounds and their settings (old saved values are dropped at load). Don't
+  bring them back without the user asking. What stays: the Clips tab (newest NVIDIA clip, Regarder /
+  Dossier) and its "Tester le clip" button, which presses **only** the user's NVIDIA save shortcut (read
+  from NVIDIA's registry settings), 4 s cooldown: the one exception to "no simulated input", chosen by
+  the user on 2026-11-26 (NVIDIA has no API to save the instant replay; Stream Deck plugins also simulate
+  the shortcut).
+- **No Windows user name in the published program (0.20.0)**: Rust writes source paths into the .exe;
+  `build.ps1` sets `CARGO_ENCODED_RUSTFLAGS=--remap-path-prefix=<user folder>=~`, so `C:\Users\<name>\…`
+  becomes `~\…`. Up to 0.19.2 the published Lagon.exe contained it. Docs write paths with
+  `%USERPROFILE%`, never the user's name.
 
 ## Accounts and keys
 

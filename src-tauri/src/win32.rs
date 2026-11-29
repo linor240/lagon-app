@@ -160,7 +160,7 @@ pub fn focus(hwnd: isize) {
 }
 
 /// Presses a key combination (modifiers first, then released in reverse), like a Stream Deck does.
-/// Only used for the user's NVIDIA "save instant replay" shortcut (voice clip, the user's choice):
+/// Only used for the user's NVIDIA "save instant replay" shortcut ("Tester le clip" in the Clips tab):
 /// it goes through Windows' normal input, nothing touches a game's process.
 pub fn press_keys(vks: &[u8]) {
     const KEYUP: u32 = 0x2;

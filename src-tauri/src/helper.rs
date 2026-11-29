@@ -92,14 +92,14 @@ impl Helper {
 }
 
 /// Where the helper lives: next to the exe (installed copy), in helper/ next to it (project
-/// root), or in the source tree.
+/// root), or in the source tree (debug builds only: a release build must not carry the project's
+/// path, which contains the Windows user name).
 fn helper_dir() -> Option<PathBuf> {
     let exe_dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
-    let candidates = [
-        exe_dir.clone(),
-        exe_dir.join("helper"),
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("helper"),
-    ];
+    #[allow(unused_mut)]
+    let mut candidates = vec![exe_dir.clone(), exe_dir.join("helper")];
+    #[cfg(debug_assertions)]
+    candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("helper"));
     candidates
         .into_iter()
         .find(|d| d.join("LagonHelper.exe").exists() || d.join("LagonHelper.cs").exists())
@@ -129,8 +129,6 @@ fn ensure_exe() -> Result<PathBuf, String> {
     for f in ["System.Runtime.dll", "System.Management.dll", "System.Runtime.InteropServices.WindowsRuntime.dll", "System.Runtime.WindowsRuntime.dll"] {
         args.push(format!("/r:{}", fw.join(f).display()));
     }
-    // voice command: System.Speech only lives in the GAC
-    args.push(format!("/r:{}", windir.join(r"Microsoft.NET\assembly\GAC_MSIL\System.Speech\v4.0_4.0.0.0__31bf3856ad364e35\System.Speech.dll").display()));
     args.push(format!("/out:{}", exe.display()));
     args.push(src.display().to_string());
     let out = Command::new(fw.join("csc.exe"))

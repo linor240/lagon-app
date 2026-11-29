@@ -2,7 +2,7 @@
 
 | Repository | Folder | Where | Contents |
 |---|---|---|---|
-| **source** (private) | project root `C:\Users\kasmi\Desktop\Lagon app` | `origin` = **private** `github.com/linor240/lagon-app` (created 2026-11-22) | app code, interface, helper, relay, docs |
+| **source** (private) | project root `%USERPROFILE%\Desktop\Lagon app` | `origin` = **private** `github.com/linor240/lagon-app` (created 2026-11-22) | app code, interface, helper, relay, docs |
 | **site** (public) | `site\` | `github.com/linor240/lagon`, GitHub Pages | the website + demo; releases (installers) are attached to it |
 
 They never mix:
