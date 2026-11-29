@@ -133,8 +133,8 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Plus aucune commande vocale (0.20.0) | 🔨 fait, à installer | ta demande : « Lagoune t'es là ? », « Lagoune clip moi ça » et tout l'assistant vocal sont retirés (Lagon n'écoute plus le micro du tout). L'onglet Clips reste : dernier clip NVIDIA, Regarder, Dossier, bouton « Tester le clip » |
-| Ton nom retiré des fichiers (0.20.0) | 🔨 fait, à installer | plus aucune trace de ton nom de famille dans le code, la doc ni le programme compilé (avant, le Lagon.exe publié contenait ton nom d'utilisateur Windows dans des chemins internes) |
+| Plus aucune commande vocale (0.20.0) | 🚀 publié le 29/11/2026 | ta demande : « Lagoune t'es là ? », « Lagoune clip moi ça » et tout l'assistant vocal sont retirés (Lagon n'écoute plus le micro du tout). L'onglet Clips reste : dernier clip NVIDIA, Regarder, Dossier, bouton « Tester le clip » |
+| Ton nom retiré des fichiers (0.20.0) | 🚀 publié le 29/11/2026 | plus aucune trace de ton nom de famille dans le code, la doc ni le programme compilé (avant, le Lagon.exe publié contenait ton nom d'utilisateur Windows dans des chemins internes) |
 
 ## Autres idées proposées (pas encore dans un lot)
 
