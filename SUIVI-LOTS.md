@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.18.1**.
+Dernière version publiée : **0.21.0**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -140,7 +140,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Onglet « Gages » : roues de gages avec tes potes (0.21.0) | 🔧 installé sur ton PC, pas publié ; serveur des rooms en ligne le 05/12/2026 | ton idée et celle de ton pote. Quelqu'un crée une room (code de 6 lettres), les autres le tapent dans leur Lagon. L'hôte fait tourner deux roues (condition + gage), garde jusqu'à 4 règles, **les mêmes pour tout le monde**. Pendant la game, n'importe qui fait +1 à n'importe qui ; pop-up « Gage : 5 pompes » sur la barre de celui qui prend. Fin de la partie : récap de qui doit combien (les pompes s'additionnent). Règles « auto » (mourir en premier, plus de morts que de kills, moins de 10 kills, perdre la game) comptées toutes seules après le match avec la clé Valorant de chacun. L'hôte peut ajouter ses propres cases. Tes potes ont besoin de la 0.21.0 (à publier) |
+| Onglet « Gages » : roues de gages avec tes potes (0.21.0) | 🚀 publié le 05/12/2026 (serveur des rooms en ligne le même jour) | ton idée et celle de ton pote. Quelqu'un crée une room (code de 6 lettres), les autres le tapent dans leur Lagon. L'hôte fait tourner deux roues (condition + gage), garde jusqu'à 4 règles, **les mêmes pour tout le monde**. Pendant la game, n'importe qui fait +1 à n'importe qui ; pop-up « Gage : 5 pompes » sur la barre de celui qui prend. Fin de la partie : récap de qui doit combien (les pompes s'additionnent). Règles « auto » (mourir en premier, plus de morts que de kills, moins de 10 kills, perdre la game) comptées toutes seules après le match avec la clé Valorant de chacun. L'hôte peut ajouter ses propres cases. Tes potes l'ont avec la mise à jour automatique |
 
 ## Autres idées proposées (pas encore dans un lot)
 
