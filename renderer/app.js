@@ -1217,6 +1217,7 @@ function applySettings(s) {
   if (typeof syncStats === 'function') syncStats();
   if (s.focusMode) { hideOsd(); if (island.classList.contains('open') && !hovering && !welcomeOn) setOpen(false); }
   if (typeof syncTicker === 'function') syncTicker();
+  if (vl) renderValorant(); // the Valorant tip follows its setting (applySettings runs after the first pass: vl exists)
   const root = document.documentElement.style;
   root.setProperty('--lyric-size', s.lyricsSize + 'px');
   root.setProperty('--lyric-font', `var(--font-${s.lyricsFont})`);
@@ -1658,6 +1659,7 @@ function renderLastMatch(s, m) {
     $('.vl-m-where').textContent = 'pas encore de match classé';
     $('.vl-m-stats').textContent = ' ';
   }
+  renderValoTip(m);
 }
 
 function renderValorant() {
@@ -3802,3 +3804,55 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
   if (typeof syncStats === 'function' && settingsLoaded) gagesUi.sync();
   draw();
 })();
+
+
+// ---------- Valorant: a tip for the next game ----------
+// One tip, the most important, chosen from the last ranked game's stats (match_details in
+// valorant.rs). Thresholds for a high rank (the user is Immortal): an average player there has
+// ~25 % HS and ~140 damage per round. Shown under the last game and once as a pop-up.
+function valoTip(m) {
+  const DUELISTS = ['Jett', 'Reyna', 'Raze', 'Phoenix', 'Neon', 'Yoru', 'Iso', 'Waylay']; // (inside: no TDZ)
+  if (!m || !m.matchId) return null;
+  const rounds = Math.max(1, (m.roundsWon || 0) + (m.roundsLost || 0));
+  if (rounds < 8) return null; // a surrender after a few rounds says nothing
+  const pct = (x) => Math.round((x / rounds) * 100);
+  const has = (k) => typeof m[k] === 'number';
+  const duelist = DUELISTS.includes(m.agent);
+  const fd = m.firstDeaths || 0, fb = m.firstBloods || 0;
+  const kpr = m.kills / rounds, dpr = m.deaths / rounds;
+  // the first rule that matches wins: the order is the priority
+  const rules = [
+    [m.hs < 16 || (has('legs') && m.legs >= 12), 'Monte ton crosshair à hauteur de tête', `${m.hs} % HS${has('legs') ? ` · ${m.legs} % jambes` : ''}`],
+    [has('firstDeaths') && !duelist && fd / rounds >= 0.2, 'Arrête de mourir en premier, joue le trade', `1re mort ${fd} manches sur ${rounds}`],
+    [has('firstDeaths') && duelist && fd / rounds >= 0.25 && fd > fb, 'Attends ton util avant d’entrer', `${fb} 1ers kills · ${fd} 1res morts`],
+    [has('firstBloods') && fb >= 4 && fd >= fb, 'Tu forces trop : prends ton temps', `${fb} 1ers kills · ${fd} 1res morts`],
+    [has('teamDamage') && m.teamDamage >= 150, 'Attention au teamfire', `${m.teamDamage} dégâts alliés`],
+    [has('adr') && m.adr >= 150 && kpr < 0.75, 'Reste sur ta cible jusqu’au kill', `${m.adr} ADR · ${m.kills} kills`],
+    [has('adr') && m.adr < 115 && dpr >= 0.75, 'Joue plus slow, choisis tes duels', `${m.adr} ADR · ${m.deaths} morts`],
+    [has('adr') && m.adr < 115 && dpr < 0.65, 'Joue plus agressif, prends de l’espace', `${m.adr} ADR · ${m.deaths} morts`],
+    [has('abilities') && m.abilities / rounds < 1, 'Utilise tes compétences avant de peek', `${m.abilities} compét. en ${rounds} manches`],
+    [m.deaths > 0 && m.kills / m.deaths >= 1.3 && (!has('adr') || m.adr >= 150), m.won ? 'Grosse game, garde ce rythme' : 'Bonne perf, continue avec ta team', `${m.kills}/${m.deaths}/${m.assists}${has('adr') ? ` · ${m.adr} ADR` : ''}`],
+  ];
+  const hit = rules.find((r) => r[0]);
+  if (hit) return { text: hit[1], why: hit[2] };
+  return { text: 'Game correcte : crosshair à hauteur de tête', why: `${m.kills}/${m.deaths}/${m.assists} · ${m.hs} % HS` };
+}
+function renderValoTip(m) {
+  const box = $('.vl-tip');
+  if (!box) return;
+  const t = settings.valoTips !== false ? valoTip(m) : null;
+  box.hidden = !t;
+  $('.vl-grid').classList.toggle('with-tip', !!t);
+  if (!t) return;
+  $('.vl-tip-t').textContent = t.text;
+  $('.vl-tip-t').title = t.text;
+  $('.vl-tip-why').textContent = t.why;
+  // a pop-up once per game (not for the game already there the first time Lagon sees one)
+  const seen = localStorage.getItem('valoTipSeen');
+  if (seen !== m.matchId) {
+    localStorage.setItem('valoTipSeen', m.matchId);
+    // not for a game played while Lagon was closed (the "next game" may already be over)
+    const fresh = typeof m.endMs !== 'number' || Date.now() - m.endMs < 2 * 3600e3;
+    if (seen && fresh) showHud({ kind: 'valotip', icon: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'), title: 'Tip pour ta prochaine game', sub: `${t.text} (${t.why})` }, 7000);
+  }
+}

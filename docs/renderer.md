@@ -188,3 +188,11 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   firstDeath | negative | under10 | lost): at the recap each Lagon asks `gagesMatch` and sends its own
   counts once per match (`{t:'auto'}`), only for a game that ended after the game started (`since`).
   Pop-ups (closed bar): someone gives you a +1, a game starts.
+- **Valorant tip** (0.22.0, end of app.js, `valoTip(m)` / `renderValoTip(m)`, called by `renderLastMatch`;
+  setting `valoTips`): one tip for the next game from the last ranked game's stats. Ordered rules, the first
+  that matches wins (crosshair, first deaths — duelists judged differently —, forcing, teamfire, damage
+  without kills, too slow / too passive, abilities, good game), thresholds for a high rank (~25 % HS,
+  ~140 ADR); no tip under 8 rounds. Strip `.vl-tip` under the tiles (`.vl-grid.with-tip` adds a row): the
+  texts are kept short so they are never cut (checked at 540 px). Pop-up once per game
+  (`localStorage.valoTipSeen`; not for the game already there the first time). Old details without the new
+  fields still get a tip (rules needing a missing field are skipped).

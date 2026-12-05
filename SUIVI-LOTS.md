@@ -142,6 +142,13 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 |---|---|---|
 | Onglet « Gages » : roues de gages avec tes potes (0.21.0) | 🚀 publié le 05/12/2026 (serveur des rooms en ligne le même jour) | ton idée et celle de ton pote. Quelqu'un crée une room (code de 6 lettres), les autres le tapent dans leur Lagon. L'hôte fait tourner deux roues (condition + gage), garde jusqu'à 4 règles, **les mêmes pour tout le monde**. Pendant la game, n'importe qui fait +1 à n'importe qui ; pop-up « Gage : 5 pompes » sur la barre de celui qui prend. Fin de la partie : récap de qui doit combien (les pompes s'additionnent). Règles « auto » (mourir en premier, plus de morts que de kills, moins de 10 kills, perdre la game) comptées toutes seules après le match avec la clé Valorant de chacun. L'hôte peut ajouter ses propres cases. Tes potes l'ont avec la mise à jour automatique |
 
+## Nouveautés hors lot (0.22.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Un tip pour la game suivante (0.22.0) | 🔧 installé sur ton PC, pas publié | ta demande : après chaque match classé, Lagon lit tes stats et te donne **un seul** conseil, le plus important (« Monte ton crosshair à hauteur de tête », « Arrête de mourir en premier, joue le trade », « Attends ton util avant d'entrer » pour un duelliste, « Joue plus slow, choisis tes duels », « Joue plus agressif, prends de l'espace », « Reste sur ta cible jusqu'au kill », « Utilise tes compétences avant de peek », « Grosse game, garde ce rythme »…), avec la stat qui l'explique. Pop-up une fois quand le match arrive + ligne sous le dernier match dans l'onglet Valorant. Seuils réglés pour ton niveau. Réglages › Comptes › Valorant pour le couper |
+| Rang des joueurs de la game en cours | ⏸️ mis de côté | impossible proprement pendant la game ; après la game ce serait possible, tu as préféré le laisser de côté |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

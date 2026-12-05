@@ -49,6 +49,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | discordDeafHotkey | ctrl+alt+d | same |
 | reloadHotkey | ctrl+alt+r | same |
 | widgetClips | false | bool (the Clips tab: newest NVIDIA clip + a test button) |
+| valoTips | true | bool (a tip for the next game under the last ranked game + a pop-up once per game) |
 | widgetGages | true | bool (the Gages tab: a room with friends, wheels, +1 counts) |
 | gagesName | "" | string ≤ 24 chars, no control chars (name shown in a Gages room; "" = the Riot ID's name, else « Joueur ») |
 | noteHotkey | ctrl+alt+n | same (quick note, shows the island even over a fullscreen game) |

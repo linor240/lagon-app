@@ -131,6 +131,16 @@ Why things are the way they are. Read before "simplifying" something.
 - Mockup first (2026-12-05), validated before coding; everyone is expected to have Lagon (« la
   domination de Lagon »), so no web page for people without it.
 
+## Valorant tip (0.22.0)
+
+- The user's request: after a game, one short thing to try next game, from the stats. Fixed rules in the
+  page, no AI (free, offline, instant, predictable). One tip only, the most important. Ranked games only
+  (the loop only sees those). Thresholds for the user's level (Immortal), not a beginner's. Texts short
+  enough never to be cut by « … ».
+- Ranks of the players **during** a game: not done and not planned (the official API and HenrikDev don't
+  have it; the local Riot client API way is a grey zone Riot forbids for hidden info). After the game the
+  10 players' ranks are in the match data: set aside by the user (2026-12-05).
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

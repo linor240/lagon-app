@@ -113,9 +113,27 @@ fn same(a: &Value, b: &str) -> bool {
     a.as_str().is_some_and(|s| s.trim().eq_ignore_ascii_case(b.trim()))
 }
 
+/// Per round, the first kill: how many times this player died first / got the first kill.
+fn first_kills(d: &Value, puuid: &str) -> (usize, usize) {
+    let mut first: std::collections::HashMap<i64, (i64, &str, &str)> = std::collections::HashMap::new();
+    for k in d["kills"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+        let (Some(round), Some(t)) = (k["round"].as_i64(), k["time_in_round_in_ms"].as_i64()) else { continue };
+        if first.get(&round).is_none_or(|(best, _, _)| t < *best) {
+            first.insert(round, (t, k["victim"]["puuid"].as_str().unwrap_or(""), k["killer"]["puuid"].as_str().unwrap_or("")));
+        }
+    }
+    if puuid.is_empty() {
+        return (0, 0);
+    }
+    (first.values().filter(|(_, v, _)| *v == puuid).count(), first.values().filter(|(_, _, k)| *k == puuid).count())
+}
+
 /// The latest game in detail, one request (/valorant/v4/match), only when a new game shows up:
 /// {matchId, map, mode, agent, agentId, won, draw, roundsWon, roundsLost, kills, deaths, assists,
-///  score, acs, hs (headshot %), damage}
+///  score, acs, hs (headshot %), damage, legs (legshot %), adr (damage per round), firstDeaths,
+///  firstBloods, abilities (casts in the game, null if unknown), teamDamage (damage done to teammates),
+///  endMs (when the game ended)}
+/// The tip for the next game is chosen by the page from these (app.js, valoTip).
 pub fn match_details(key: &str, region: &str, match_id: &str, name: &str, tag: &str) -> Result<Value, ApiError> {
     let v = get(key, &format!("/valorant/v4/match/{}/{}", seg(region), seg(match_id)))?;
     let d = &v["data"];
@@ -129,8 +147,25 @@ pub fn match_details(key: &str, region: &str, match_id: &str, name: &str, tag: &
     let n = |k: &str| s[k].as_i64().unwrap_or(0);
     let shots = n("headshots") + n("bodyshots") + n("legshots");
     let rounds = (won_r + lost_r).max(1);
+    let (first_deaths, first_bloods) = first_kills(d, me["puuid"].as_str().unwrap_or(""));
+    let casts = &me["ability_casts"];
+    // missing data = unknown (null), not 0: the page would advise "use your abilities" for nothing
+    let abilities: Option<i64> = casts
+        .is_object()
+        .then(|| ["ability1", "ability2", "grenade", "ultimate"].iter().map(|k| casts[*k].as_i64().unwrap_or(0)).sum());
+    let end = d["metadata"]["started_at"]
+        .as_str()
+        .and_then(|t| DateTime::parse_from_rfc3339(t).ok())
+        .map(|t| t.timestamp_millis() + d["metadata"]["game_length_in_ms"].as_i64().unwrap_or(0));
     Ok(json!({
         "matchId": match_id,
+        "legs": if shots > 0 { (n("legshots") * 100 + shots / 2) / shots } else { 0 },
+        "adr": s["damage"]["dealt"].as_i64().map(|x| x / rounds),
+        "firstDeaths": first_deaths,
+        "firstBloods": first_bloods,
+        "abilities": abilities,
+        "endMs": end,
+        "teamDamage": me["behavior"]["friendly_fire"]["outgoing"].as_i64(),
         "map": d["metadata"]["map"]["name"].as_str().unwrap_or("?"),
         "mode": d["metadata"]["queue"]["name"],
         "agent": me["agent"]["name"].as_str().unwrap_or("?"),
@@ -166,16 +201,7 @@ pub fn gages_match(key: &str, p: &Player) -> Result<Value, ApiError> {
         .map(|t| t.timestamp_millis())
         .unwrap_or(0);
     let end = start + d["metadata"]["game_length_in_ms"].as_i64().unwrap_or(0);
-    // the first kill of each round: who died
-    let mut first: std::collections::HashMap<i64, (i64, &str)> = std::collections::HashMap::new();
-    for k in d["kills"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-        let (Some(round), Some(t)) = (k["round"].as_i64(), k["time_in_round_in_ms"].as_i64()) else { continue };
-        let victim = k["victim"]["puuid"].as_str().unwrap_or("");
-        if first.get(&round).is_none_or(|(best, _)| t < *best) {
-            first.insert(round, (t, victim));
-        }
-    }
-    let first_deaths = if puuid.is_empty() { 0 } else { first.values().filter(|(_, v)| *v == puuid).count() };
+    let (first_deaths, _) = first_kills(d, puuid);
     // no team (Deathmatch…): "lost" can't be counted (hasTeam false)
     let team = if me["team_id"].is_string() { d["teams"].as_array().and_then(|ts| ts.iter().find(|t| t["team_id"] == me["team_id"])) } else { None };
     let (won_r, lost_r) = team.map(|t| (t["rounds"]["won"].as_i64().unwrap_or(0), t["rounds"]["lost"].as_i64().unwrap_or(0))).unwrap_or((0, 0));

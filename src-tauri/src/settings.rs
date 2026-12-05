@@ -65,6 +65,7 @@ pub fn defaults() -> Settings {
         "widgetNotes": true,         // notes + calendar tab, quick note shortcut
         "widgetClips": false,        // "Clips" tab: last NVIDIA clip + a test button
         "widgetGages": true,         // "Gages" tab: a room with friends, wheels of conditions and gages
+        "valoTips": true,            // a tip for the next game, from the last ranked game's stats
         "gagesName": "",             // the name shown to the others in a Gages room ("" = the Riot ID's name)
         "notesReminders": true,      // pop-up on a note's day / at its time
         "delivery": null,            // delivery timer: {start, end (ms), told} or null
@@ -133,7 +134,7 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
         | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" | "widgetGame" | "fpsCounter"
-        | "barFps" | "widgetNotes" | "notesReminders" | "widgetClips" | "widgetGages" => v.is_boolean(),
+        | "barFps" | "widgetNotes" | "notesReminders" | "widgetClips" | "widgetGages" | "valoTips" => v.is_boolean(),
         "gagesName" => v.as_str().is_some_and(|t| t.chars().count() <= 24 && !t.chars().any(char::is_control)),
         "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
         "wheelCoins" | "wheelBest" => v.as_i64().is_some_and(|n| (0..=1_000_000_000_000).contains(&n)),

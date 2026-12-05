@@ -952,6 +952,7 @@ body[data-style="glass"] #island.playing {
 /* ---------- valorant page ---------- */
 .valorant { position: relative; }
 .vl-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(2, 1fr); gap: 8px; padding: 4px 18px 16px; height: 100%; }
+.vl-grid.with-tip { grid-template-rows: 1fr 1fr auto; gap: 6px; padding-bottom: 14px; }
 .vl-rank { grid-row: span 2; flex-direction: row; align-items: center; gap: 12px; }
 /* last game: a wide tile over the two right columns */
 .vl-match { grid-column: span 2; flex-direction: row; align-items: center; gap: 10px; }
@@ -1404,3 +1405,9 @@ svg.rb * { transform-box: fill-box; transform-origin: center; }
 .gg-rside { width: 150px; flex: none; display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
 .gg-auto { font-size: 10.5px; line-height: 1.35; }
 .page.gages .vl-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+.vl-tip { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 4px 10px; border-radius: 9px; background: rgba(var(--fg), 0.07); font-size: 12px; }
+.vl-tip[hidden] { display: none; }
+.vl-tip-k { flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.vl-tip-t { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vl-tip-why { flex: none; margin-left: auto; font-size: 11px; color: var(--faint); white-space: nowrap; }

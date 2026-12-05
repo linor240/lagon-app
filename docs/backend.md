@@ -113,7 +113,8 @@ Every command needs: the function, an entry in `generate_handler!`, a wrapper in
 - **Twitch**: scopes `moderator:read:followers channel:read:subscriptions`; stats = live, viewers,
   startedAt, title, game, followers, today, subs.
 - **Valorant**: `summary()` = rank, RR, last change, peak, today's W/L; `match_details()` = map,
-  agent, score, K/D/A, HS %, ACS (one request per new game); agent portrait fetched once, cached.
+  agent, score, K/D/A, HS %, ACS, legs %, ADR, firstDeaths / firstBloods (`first_kills`, shared with
+  `gages_match`), abilities, teamDamage (one request per new game); agent portrait fetched once, cached.
 - **Discord**: `DiscordState` (status off|noclient|signedout|authorizing|connected, members, mute,
   deaf, dms, control…). The page asks via flags (`want_auth`, `want_toggle`, `sign_out`) that the
   session loop picks up. Scopes `rpc rpc.voice.read rpc.voice.write rpc.notifications.read identify`

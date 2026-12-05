@@ -242,6 +242,8 @@
             </div>
             <div class="tile" data-vl="today"><span class="k">Aujourd’hui</span><span class="v">–</span><span class="s">&nbsp;</span></div>
             <div class="tile" data-vl="peak"><span class="k">Meilleur rang</span><span class="v">–</span><span class="s">&nbsp;</span></div>
+            <!-- a tip for the next game, from the last game's stats (valoTip in app.js) -->
+            <div class="vl-tip" hidden><span class="vl-tip-k">Tip</span><span class="vl-tip-t"></span><span class="vl-tip-why"></span></div>
           </div>
         </section>
 
@@ -622,6 +624,7 @@
                 <span class="s-k">Valorant</span>
                 <label class="sw-row s-main"><span>Activer Valorant</span><input type="checkbox" data-setting="widgetValorant" /><i class="sw"></i></label>
                 <div class="s-body">
+                  <label class="sw-row"><span>Un tip pour la game suivante (après chaque match classé)</span><input type="checkbox" data-setting="valoTips" /><i class="sw"></i></label>
                   <span class="f-k">Riot ID</span>
                   <div class="field">
                     <input type="text" class="text-in valo-id" spellcheck="false" maxlength="24" placeholder="Pseudo#TAG" aria-label="Riot ID" />
