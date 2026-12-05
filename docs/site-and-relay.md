@@ -30,7 +30,7 @@
   settings category, `?idle=1` = nothing playing (little face). Hovering the bar opens it.
 - Never put real names, keys or the user's data in the stub: it is public.
 
-## Relay (`relay\`, Cloudflare Worker, not in any git repo)
+## Relay (`relay\`, Cloudflare Worker, in the private source repository)
 
 - `lagon-relay` at **https://lagon-relay.lagon-app.workers.dev** (Cloudflare account of the user,
   workers.dev subdomain `lagon-app`). Holds the **Discord client secret** so Lagon never ships it.
