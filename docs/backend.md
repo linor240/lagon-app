@@ -92,6 +92,13 @@ fullscreen app), `set_keyboard(true)`, emits `notes:quick` true. Pressed again: 
 false. `note_end(restore)`: keyboard off, focus back to the remembered window if `restore`, visibility
 re-applied (hidden again over the game).
 
+**Gages** (`gages_match`, next to the Valorant commands, 0.21.0): the player's very last game, any mode
+(`valorant::gages_match`, `/valorant/v4/matches/{region}/{platform}/{name}/{tag}?size=1`, blocking call in
+`spawn_blocking`, no lock held) → `{ok, match: {matchId, endMs, mode, map, kills, deaths, won, draw,
+firstDeaths}}` or `{ok: false, error: noid|nokey|badkey|notfound|limited|net}`. Only called by the page when a
+Gages game ends (retried every minute, 8 times max, while the API doesn't have the game yet). The room
+itself is not in Rust: the page holds the WebSocket (see renderer.md, site-and-relay.md).
+
 Every command needs: the function, an entry in `generate_handler!`, a wrapper in `bridge.js`.
 
 ### Events (app → page)

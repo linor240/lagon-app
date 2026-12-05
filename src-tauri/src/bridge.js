@@ -44,6 +44,7 @@
     valorantSetKey: (key) => invoke('valorant_set_key', { key }),
     valorantClearKey: () => invoke('valorant_clear_key'),
     valorantDashboard: () => invoke('valorant_open_dashboard'),
+    gagesMatch: () => invoke('gages_match'),
     onValorant: on('valorant:state'),
     discordState: () => invoke('discord_state'),
     discordConnect: () => invoke('discord_connect'),

@@ -49,6 +49,8 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | discordDeafHotkey | ctrl+alt+d | same |
 | reloadHotkey | ctrl+alt+r | same |
 | widgetClips | false | bool (the Clips tab: newest NVIDIA clip + a test button) |
+| widgetGages | true | bool (the Gages tab: a room with friends, wheels, +1 counts) |
+| gagesName | "" | string ≤ 24 chars, no control chars (name shown in a Gages room; "" = the Riot ID's name, else « Joueur ») |
 | noteHotkey | ctrl+alt+n | same (quick note, shows the island even over a fullscreen game) |
 | barCpu, barGpu, barTemp, barPing, barFollowers, barFps | false | bool (stats pinned to the closed bar; barFps only counts with fpsCounter on; the FPS chip turns fpsCounter on too) |
 | widgetGame | false | bool (the mini-game tab) |

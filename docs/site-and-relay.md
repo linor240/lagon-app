@@ -38,6 +38,18 @@
   `POST /discord/refresh {refresh_token}` → forwards to `https://discord.com/api/oauth2/token` and
   returns only `access_token, refresh_token, expires_in, scope, token_type, error, error_description`.
   Stores nothing.
+- **Gages rooms** (`gages.js`, 0.21.0): `wss://…/gages/<CODE>?id=&name=[&create=1]` → one Durable Object
+  `Room` per code (binding `ROOMS`, SQLite storage = free plan, migration tag `v1` in wrangler.toml),
+  WebSocket hibernation API (an idle room costs nothing; `ping` → `pong` auto-answered). Code: 6 chars
+  without I O 0 1. The room state (players, host, owner, phase lobby|game|recap, rules ≤ 4, counts, wheel
+  cases ≤ 24 each, spin) is stored and sent whole after every change; deleted by an alarm 12 h after the
+  last change once nobody is connected. Host-only messages: spin, keep, drop, case, lists, start, end,
+  again, lobby, kick; anyone: plus (±1, 0–99), leave; `auto` counts only for the sender, once per match.
+  Limits: 10 players, names 24 chars, texts 40, messages 2 000 chars; `<>` and control chars removed.
+  The creator (`owner`) gets the host role back when they reconnect.
+- Local test: `npx -y wrangler@4 dev --port 8787` in `relay\` (local Durable Objects), then in the demo
+  `localStorage.gagesRelay = 'ws://127.0.0.1:8787'` and `ws://127.0.0.1:8787` added to the demo's CSP
+  (only in the demo copy, never in `renderer\`).
 - `wrangler.toml` vars: `DISCORD_CLIENT_ID` (public app id), `DISCORD_REDIRECT = "http://localhost"`
   (also registered in the Discord portal). Secret `DISCORD_CLIENT_SECRET` set by the user with
   `npx wrangler secret put` — never in a file, never typed by the agent.

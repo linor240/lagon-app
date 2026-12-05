@@ -64,6 +64,8 @@ pub fn defaults() -> Settings {
         "widgetGame": false,         // the one-key mini-game tab
         "widgetNotes": true,         // notes + calendar tab, quick note shortcut
         "widgetClips": false,        // "Clips" tab: last NVIDIA clip + a test button
+        "widgetGages": true,         // "Gages" tab: a room with friends, wheels of conditions and gages
+        "gagesName": "",             // the name shown to the others in a Gages room ("" = the Riot ID's name)
         "notesReminders": true,      // pop-up on a note's day / at its time
         "delivery": null,            // delivery timer: {start, end (ms), told} or null
         "gameBest": 0,               // best score of the mini-game
@@ -80,7 +82,7 @@ pub fn defaults() -> Settings {
         "noteHotkey": "ctrl+alt+n",   // quick note, even in game
         "lastPage": "music",         // the tab Lagon opens on, kept across restarts
         // order of the tabs (dragged in Settings > Modules): every page once
-        "tabOrder": ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game", "clips"],
+        "tabOrder": ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game", "clips", "gages"],
         "welcomeDone": false,        // the first-launch screen (pick your modules) was closed
         // stats always shown in the closed bar
         "barCpu": false,
@@ -119,7 +121,7 @@ fn one_of_num(v: &Value, options: &[i64]) -> bool {
 }
 
 /// The tabs of the open card (settings excluded).
-const PAGES: [&str; 11] = ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game", "clips"];
+const PAGES: [&str; 12] = ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game", "clips", "gages"];
 
 /// Only these keys and values are accepted from the page.
 pub fn valid(key: &str, v: &Value) -> bool {
@@ -131,7 +133,8 @@ pub fn valid(key: &str, v: &Value) -> bool {
         | "focusMode" | "widgetDiscord" | "discordBadge" | "discordDmPopup"
         | "discordVoicePopup" | "widgetObs" | "obsAlerts" | "obsMicBadge" | "barCpu" | "barGpu" | "barTemp"
         | "barPing" | "barFollowers" | "halos" | "oledShift" | "welcomeDone" | "widgetGame" | "fpsCounter"
-        | "barFps" | "widgetNotes" | "notesReminders" | "widgetClips" => v.is_boolean(),
+        | "barFps" | "widgetNotes" | "notesReminders" | "widgetClips" | "widgetGages" => v.is_boolean(),
+        "gagesName" => v.as_str().is_some_and(|t| t.chars().count() <= 24 && !t.chars().any(char::is_control)),
         "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
         "wheelCoins" | "wheelBest" => v.as_i64().is_some_and(|n| (0..=1_000_000_000_000).contains(&n)),
         "gameMode" => one_of_str(v, &["jump", "wheel"]),

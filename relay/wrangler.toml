@@ -9,3 +9,12 @@ compatibility_date = "2026-11-01"
 [vars]
 DISCORD_CLIENT_ID = "1573795405190144130" # the Discord app's Application ID (public)
 DISCORD_REDIRECT = "http://localhost" # must also be listed under OAuth2 > Redirects in the Discord portal
+
+# Gages rooms (gages.js): one Durable Object per room code (SQLite storage, available on the free plan)
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

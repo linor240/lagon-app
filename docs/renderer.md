@@ -70,7 +70,7 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
 ## Things that must stay in sync
 
 - `PAGES` order = order of `section.page` in index.html (both rearranged by `applyTabOrder`);
-  `.pages { width: calc(var(--open-w) * 12) }` (the 12 = number of pages). The welcome grid has 6
+  `.pages { width: calc(var(--open-w) * 13) }` (the 13 = number of pages, settings included). The welcome grid has 6
   columns (11 modules on 2 rows). Adding a page: tab button,
   section, `PAGES`, the `* N` in CSS, `WIDGET_OF_PAGE`, `MODULES`, `PAGES` in settings.rs (`lastPage`,
   `tabOrder` default).
@@ -173,3 +173,18 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   "Autoriser" button exist twice, in Réglages › Modules › PC and under the bar chips `.fps-bar-note`). `syncStats` sends
   `fps 1` only with `fpsCounter` on and the PC page open or `barFps` pinned; `fpscheck` when the
   settings open or the counter is switched on.
+- **Gages tab** (0.21.0, page `gages`, `widgetGages`, last block of app.js, `gagesUi = { sync }`): a room
+  with friends on the relay (`relay\gages.js`). **The WebSocket lives in the page** (only exception to
+  "network in Rust": a plain socket that only sends clicks and receives the room; CSP `connect-src` allows
+  `wss://lagon-relay.lagon-app.workers.dev`; `localStorage.gagesRelay` overrides the address for local tests
+  with `wrangler dev`, see testing). Nothing runs while not in a room; in a room: the socket + a `ping` every
+  45 s (answered by the relay without waking the room). `localStorage`: `gagesId` (random id of this Lagon),
+  `gagesRoom` (rejoined after a restart). Views `.page.gages[data-view]` = out | lobby | game | recap
+  (= the room's `phase`), `.host` on the page shows the host's buttons (`.gg-host`). The relay sends the
+  whole room after each change; `draw()` rebuilds the view with `textContent` only. Wheels: two
+  `conic-gradient`s set from JS; the relay picks the cases, a new `spin.seq` makes every page turn its
+  wheels with one CSS transition (3.6 s), no animation for a spin already there when joining. Recap totals
+  add numbered gages by unit (« 5 pompes » ×3 → 15 pompes). Automatic conditions (`c.auto` =
+  firstDeath | negative | under10 | lost): at the recap each Lagon asks `gagesMatch` and sends its own
+  counts once per match (`{t:'auto'}`), only for a game that ended after the game started (`since`).
+  Pop-ups (closed bar): someone gives you a +1, a game starts.

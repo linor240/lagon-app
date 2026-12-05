@@ -3,8 +3,12 @@
 // token, and refreshes that token later. Nothing is stored here.
 //   POST /discord/token    {"code": "..."}           -> Discord's token answer
 //   POST /discord/refresh  {"refresh_token": "..."}  -> Discord's token answer
+//   /gages/<CODE> (WebSocket)                         -> a Gages room, see gages.js
 // Settings: DISCORD_CLIENT_ID and DISCORD_REDIRECT in wrangler.toml, DISCORD_CLIENT_SECRET as a
 // secret (wrangler secret put DISCORD_CLIENT_SECRET), never in a file.
+
+import { Room, gagesRoute } from './gages.js';
+export { Room };
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -13,6 +17,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/' && req.method === 'GET') return json({ ok: true, service: 'lagon-relay' });
+    if (url.pathname.startsWith('/gages/')) return gagesRoute(req, env, url);
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
     if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET) return json({ error: 'not configured' }, 503);
 

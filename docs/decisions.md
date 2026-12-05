@@ -118,6 +118,19 @@ Why things are the way they are. Read before "simplifying" something.
   becomes `~\…`. Up to 0.19.2 the published Lagon.exe contained it. Docs write paths with
   `%USERPROFILE%`, never the user's name.
 
+## Gages (0.21.0)
+
+- The user's and their friend's idea: a room with the people in the same Valorant game, a wheel for the
+  condition and one for the gage, counted until the end of the game. **One rule for everyone** (user's
+  choice, 2026-12-05), not one per player. Max 4 rules, max 10 players.
+- Counting is done by people (+1 by anyone for anyone): nothing listens to the micro (removed in 0.20.0)
+  and nothing touches the game (Vanguard). Some conditions are counted automatically **after** the game
+  from each player's own HenrikDev key (their own last match only), never during the game.
+- The room lives on the user's Cloudflare relay (Durable Objects, free plan) and is forgotten 12 h after
+  the last change. The WebSocket is in the page, not in Rust (no TLS WebSocket in Rust, simpler code).
+- Mockup first (2026-12-05), validated before coding; everyone is expected to have Lagon (« la
+  domination de Lagon »), so no web page for people without it.
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

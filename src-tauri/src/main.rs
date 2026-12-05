@@ -2412,6 +2412,37 @@ async fn valorant_clear_key(app: AppHandle) -> Value {
     valo_value(&app)
 }
 
+/// Gages tab: the player's last Valorant game (any mode) for the automatic conditions.
+/// {ok: true, match} or {ok: false, error: "noid" | "nokey" | "badkey" | "notfound" | "limited" | "net"}
+#[tauri::command]
+async fn gages_match(app: AppHandle) -> Value {
+    let (riot_id, region, platform, key) = {
+        let l = lagon(&app);
+        let s = lock(&l);
+        let ids = (text(&s.settings, "valoRiotId").to_string(), text(&s.settings, "valoRegion").to_string(), text(&s.settings, "valoPlatform").to_string());
+        drop(s);
+        let key = l.valo.lock().unwrap().key.clone();
+        (ids.0, ids.1, ids.2, key)
+    };
+    let Some(key) = key else { return json!({ "ok": false, "error": "nokey" }) };
+    if valorant::split_riot_id(&riot_id).is_none() {
+        return json!({ "ok": false, "error": "noid" });
+    }
+    let r = tauri::async_runtime::spawn_blocking(move || {
+        let (name, tag) = valorant::split_riot_id(&riot_id).unwrap();
+        let player = valorant::Player { region: &region, platform: &platform, name, tag };
+        valorant::gages_match(&key, &player)
+    })
+    .await;
+    match r {
+        Ok(Ok(m)) => json!({ "ok": true, "match": m }),
+        Ok(Err(valorant::ApiError::BadKey)) => json!({ "ok": false, "error": "badkey" }),
+        Ok(Err(valorant::ApiError::NotFound)) => json!({ "ok": false, "error": "notfound" }),
+        Ok(Err(valorant::ApiError::Limited(_))) => json!({ "ok": false, "error": "limited" }),
+        _ => json!({ "ok": false, "error": "net" }),
+    }
+}
+
 #[tauri::command]
 async fn valorant_open_dashboard() {
     valorant::open_dashboard();
@@ -2716,6 +2747,7 @@ fn main() {
             valorant_set_key,
             valorant_clear_key,
             valorant_open_dashboard,
+            gages_match,
             discord_state,
             discord_connect,
             discord_disconnect,

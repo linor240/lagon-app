@@ -136,6 +136,12 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Plus aucune commande vocale (0.20.0) | 🚀 publié le 29/11/2026 | ta demande : « Lagoune t'es là ? », « Lagoune clip moi ça » et tout l'assistant vocal sont retirés (Lagon n'écoute plus le micro du tout). L'onglet Clips reste : dernier clip NVIDIA, Regarder, Dossier, bouton « Tester le clip » |
 | Ton nom retiré des fichiers (0.20.0) | 🚀 publié le 29/11/2026 | plus aucune trace de ton nom de famille dans le code, la doc ni le programme compilé (avant, le Lagon.exe publié contenait ton nom d'utilisateur Windows dans des chemins internes) |
 
+## Nouveautés hors lot (0.21.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Onglet « Gages » : roues de gages avec tes potes (0.21.0) | 🔧 installé sur ton PC, pas publié | ton idée et celle de ton pote. Quelqu'un crée une room (code de 6 lettres), les autres le tapent dans leur Lagon. L'hôte fait tourner deux roues (condition + gage), garde jusqu'à 4 règles, **les mêmes pour tout le monde**. Pendant la game, n'importe qui fait +1 à n'importe qui ; pop-up « Gage : 5 pompes » sur la barre de celui qui prend. Fin de la partie : récap de qui doit combien (les pompes s'additionnent). Règles « auto » (mourir en premier, plus de morts que de kills, moins de 10 kills, perdre la game) comptées toutes seules après le match avec la clé Valorant de chacun. L'hôte peut ajouter ses propres cases. Il faut mettre en ligne le relais pour que ça marche chez tout le monde |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

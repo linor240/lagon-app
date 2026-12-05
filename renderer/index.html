@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost wss://lagon-relay.lagon-app.workers.dev" />
   <title>Lagon</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -85,6 +85,9 @@
         </button>
         <button data-page="clips" title="Clips">
           <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button data-page="gages" title="Gages">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>
         </button>
       </nav>
 
@@ -295,6 +298,67 @@
             <span class="f-hint vc-status"></span>
             <span class="f-hint vc-result"></span>
             <div><button class="vl-btn vc-test">Tester le clip</button></div>
+          </div>
+        </section>
+
+        <!-- gages: a room with friends; two wheels (a condition, a gage) give rules for everyone, +1 counts -->
+        <section class="page gages" data-view="out">
+          <div class="gg-out">
+            <div class="gg-col">
+              <span class="t-k">Ton nom dans la room</span>
+              <input type="text" class="text-in gg-name" spellcheck="false" maxlength="24" placeholder="Pseudo" aria-label="Ton nom" />
+              <button class="vl-btn gg-create">Créer une room</button>
+            </div>
+            <div class="gg-col">
+              <span class="t-k">Rejoindre avec un code</span>
+              <input type="text" class="text-in gg-code-in" spellcheck="false" maxlength="6" placeholder="Ex. K7PX2Q" aria-label="Code de la room" />
+              <button class="vl-btn gg-join">Rejoindre</button>
+            </div>
+            <span class="f-hint gg-msg">Une roue choisit la condition, l’autre le gage, et c’est pareil pour tout le monde. Tout le monde peut compter les gages des autres.</span>
+          </div>
+          <div class="gg-in">
+            <div class="gg-bar">
+              <button class="gg-code" title="Copier le code"></button>
+              <div class="gg-people"></div>
+              <span class="gg-state f-hint"></span>
+              <button class="vl-btn gg-leave">Quitter</button>
+            </div>
+            <!-- lobby: the wheels -->
+            <div class="gg-lobby">
+              <div class="gg-wheels">
+                <div class="gg-wbox"><div class="gg-wrap"><i class="gg-ptr"></i><div class="gg-wheel gg-w-c"></div></div><span class="gg-wl">Condition</span></div>
+                <div class="gg-wbox"><div class="gg-wrap"><i class="gg-ptr"></i><div class="gg-wheel gg-w-g"></div></div><span class="gg-wl">Gage</span></div>
+              </div>
+              <div class="gg-side">
+                <div class="gg-result"></div>
+                <div class="gg-host gg-row">
+                  <button class="vl-btn gg-spin">Tourner</button>
+                  <button class="vl-btn gg-keep">Garder</button>
+                  <button class="vl-btn gg-add" title="Ajouter une case à une roue">+ Case</button>
+                </div>
+                <div class="gg-addbox gg-row" hidden>
+                  <input type="text" class="text-in gg-case" spellcheck="false" maxlength="40" placeholder="Ex. Mourir au couteau · 15 burpees" aria-label="Nouvelle case" />
+                  <button class="vl-btn gg-add-c">Condition</button><button class="vl-btn gg-add-g">Gage</button>
+                </div>
+                <div class="gg-rules"></div>
+                <button class="vl-btn gg-start gg-host">Lancer la partie</button>
+              </div>
+            </div>
+            <!-- game: the rules (numbered) and one +1 button per player and rule -->
+            <div class="gg-game">
+              <div class="gg-rules gg-rules-game"></div>
+              <div class="gg-board"></div>
+              <button class="vl-btn gg-end gg-host">Fin de la partie</button>
+            </div>
+            <!-- recap: who owes what -->
+            <div class="gg-recap">
+              <div class="gg-list"></div>
+              <div class="gg-rside">
+                <span class="f-hint gg-auto"></span>
+                <button class="vl-btn gg-again gg-host">Rejouer</button>
+                <button class="vl-btn gg-lobby-btn gg-host">Changer les règles</button>
+              </div>
+            </div>
           </div>
         </section>
 

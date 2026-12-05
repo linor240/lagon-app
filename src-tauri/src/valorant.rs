@@ -149,6 +149,50 @@ pub fn match_details(key: &str, region: &str, match_id: &str, name: &str, tag: &
     }))
 }
 
+/// Gages tab: the player's very last game, any mode (/valorant/v4/matches, size 1), asked only when
+/// a Gages game ends. What the automatic conditions need:
+/// {matchId, endMs, mode, map, kills, deaths, hasTeam, won, draw, firstDeaths (rounds where they died first)}
+pub fn gages_match(key: &str, p: &Player) -> Result<Value, ApiError> {
+    let v = get(key, &format!("{}?size=1", p.path("v4/matches")))?;
+    let d = &v["data"][0];
+    let me = d["players"]
+        .as_array()
+        .and_then(|ps| ps.iter().find(|x| same(&x["name"], p.name) && same(&x["tag"], p.tag)))
+        .ok_or(ApiError::NotFound)?;
+    let puuid = me["puuid"].as_str().unwrap_or("");
+    let start = d["metadata"]["started_at"]
+        .as_str()
+        .and_then(|t| DateTime::parse_from_rfc3339(t).ok())
+        .map(|t| t.timestamp_millis())
+        .unwrap_or(0);
+    let end = start + d["metadata"]["game_length_in_ms"].as_i64().unwrap_or(0);
+    // the first kill of each round: who died
+    let mut first: std::collections::HashMap<i64, (i64, &str)> = std::collections::HashMap::new();
+    for k in d["kills"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+        let (Some(round), Some(t)) = (k["round"].as_i64(), k["time_in_round_in_ms"].as_i64()) else { continue };
+        let victim = k["victim"]["puuid"].as_str().unwrap_or("");
+        if first.get(&round).is_none_or(|(best, _)| t < *best) {
+            first.insert(round, (t, victim));
+        }
+    }
+    let first_deaths = if puuid.is_empty() { 0 } else { first.values().filter(|(_, v)| *v == puuid).count() };
+    // no team (Deathmatch…): "lost" can't be counted (hasTeam false)
+    let team = if me["team_id"].is_string() { d["teams"].as_array().and_then(|ts| ts.iter().find(|t| t["team_id"] == me["team_id"])) } else { None };
+    let (won_r, lost_r) = team.map(|t| (t["rounds"]["won"].as_i64().unwrap_or(0), t["rounds"]["lost"].as_i64().unwrap_or(0))).unwrap_or((0, 0));
+    Ok(json!({
+        "matchId": d["metadata"]["match_id"].as_str().unwrap_or(""),
+        "hasTeam": team.is_some(),
+        "endMs": end,
+        "mode": d["metadata"]["queue"]["name"],
+        "map": d["metadata"]["map"]["name"],
+        "kills": me["stats"]["kills"].as_i64().unwrap_or(0),
+        "deaths": me["stats"]["deaths"].as_i64().unwrap_or(0),
+        "won": team.is_some_and(|t| t["won"].as_bool() == Some(true)),
+        "draw": team.is_some() && won_r == lost_r,
+        "firstDeaths": first_deaths,
+    }))
+}
+
 /// The agent's small portrait (valorant-api.com, by the agent's id) as a data: URL.
 pub fn agent_icon(agent_id: &str) -> Option<String> {
     if agent_id.is_empty() || !agent_id.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {

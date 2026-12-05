@@ -36,6 +36,7 @@ let notesUi = null; // the notes tab ({ sync, quickEnd }), set up at the end of 
 let quickOn = false; // a quick note (shortcut) is being typed
 let rankUi = null; // the seniority rank ({ sync, play }), set up at the end of the file
 let clipsUi = null; // the clips tab ({ sync }), set up at the end of the file
+let gagesUi = null; // the Gages tab ({ sync }), set up at the end of the file
 // replaced by the saved settings as soon as the main process answers
 let settings = {
   openMode: 'hover', position: 'center', peekOnTrack: true, compactLyrics: true, volumeOsd: true, idleFace: true, faceSleepSeconds: 120,
@@ -118,7 +119,7 @@ function peek() {
 
 // ---------- pages ----------
 // in the tabs' order (applyTabOrder rearranges it in place); settings always last
-const PAGES = ['music', 'sound', 'pc', 'time', 'notes', 'twitch', 'obs', 'valorant', 'discord', 'game', 'clips', 'settings'];
+const PAGES = ['music', 'sound', 'pc', 'time', 'notes', 'twitch', 'obs', 'valorant', 'discord', 'game', 'clips', 'gages', 'settings'];
 let page = 'music';
 let userPage = 'music'; // the page the user picked last; peeks and settings don't change it
 const pagesEl = $('.pages');
@@ -187,6 +188,7 @@ function syncStats() {
   marqueeSync();
   if (rankUi) rankUi.sync();
   if (clipsUi) clipsUi.sync();
+  if (gagesUi) gagesUi.sync();
   const fpsPinned = !!(settings.fpsCounter && settings.barFps) && !settings.focusMode && !paused;
   const fpsWant = !!settings.fpsCounter && !paused && ((island.classList.contains('open') && page === 'pc') || fpsPinned);
   if (fpsWant !== fpsOn) {
@@ -1036,6 +1038,7 @@ const MODULES = [
   ['discord', 'widgetDiscord', 'Discord', 'Ton vocal, micro et sourdine'],
   ['game', 'widgetGame', 'Jeu', 'Saut de gravité et la Roue'],
   ['clips', 'widgetClips', 'Clips', 'Dernier clip NVIDIA'],
+  ['gages', 'widgetGages', 'Gages', 'Roues de gages avec tes potes'],
 ];
 const ACCOUNT_WIDGETS = ['widgetTwitch', 'widgetObs', 'widgetDiscord', 'widgetValorant'];
 const GRIP_SVG = '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
@@ -1369,7 +1372,7 @@ function syncFace() {
 let faceSyncTimer = setInterval(syncFace, 250);
 
 // ---------- widgets on / off ----------
-const WIDGET_OF_PAGE = { music: 'widgetMusic', sound: 'widgetSound', pc: 'widgetPc', time: 'widgetTime', twitch: 'widgetTwitch', valorant: 'widgetValorant', discord: 'widgetDiscord', obs: 'widgetObs', game: 'widgetGame', notes: 'widgetNotes', clips: 'widgetClips' };
+const WIDGET_OF_PAGE = { music: 'widgetMusic', sound: 'widgetSound', pc: 'widgetPc', time: 'widgetTime', twitch: 'widgetTwitch', valorant: 'widgetValorant', discord: 'widgetDiscord', obs: 'widgetObs', game: 'widgetGame', notes: 'widgetNotes', clips: 'widgetClips', gages: 'widgetGages' };
 const pageEnabled = (name) => !WIDGET_OF_PAGE[name] || !!settings[WIDGET_OF_PAGE[name]];
 
 function applyWidgets() {
@@ -3334,4 +3337,468 @@ Promise.resolve(window.lagon.hotkeysState && window.lagon.hotkeysState()).then((
   };
   all('.vc-test', (e) => e.addEventListener('click', () => window.lagon.clipTest()));
   Promise.resolve(window.lagon.clipKeys && window.lagon.clipKeys()).then(renderKeys);
+})();
+
+// ---------- gages: a room with friends (relay gages.js) ----------
+// One WebSocket to the relay while in a room (nothing at all otherwise). The relay owns the room and
+// sends it whole after every change; this block only draws it and sends what was clicked.
+// The two wheels turn the same way on every Lagon: the host asks for a spin, the relay picks the
+// cases (seq changes), each page animates to them. Automatic conditions are counted by each Lagon
+// from its own last Valorant game (gagesMatch) when the host ends the game.
+(() => {
+  const RELAY = localStorage.getItem('gagesRelay') || 'wss://lagon-relay.lagon-app.workers.dev';
+  const pageEl = $('.page.gages');
+  if (!pageEl) return;
+  const q = (s) => pageEl.querySelector(s);
+  const COLORS = ['#b07cff', '#ff6fa8', '#3ddc97', '#ffb547', '#5a8bff', '#ff5d6c', '#7d5cff', '#4fd1e8'];
+  const AV = ['#b07cff', '#ff6fa8', '#3ddc97', '#ffb547', '#5a8bff', '#ff8a5b', '#4fd1e8', '#e2e86b', '#c9a7ff', '#9be15d'];
+  const GAGE_ICON = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>');
+  const ERR = {
+    taken: 'Ce code est déjà pris, réessaie.',
+    notfound: 'Aucune room avec ce code. Vérifie-le avec la personne qui l’a créée.',
+    full: 'Cette room est pleine (10 joueurs max).',
+    kicked: 'Tu as été retiré de la room.',
+    net: 'Impossible de joindre le serveur des rooms. Vérifie ta connexion.',
+  };
+  const AUTO_TXT = {
+    nokey: 'Comptage auto : ajoute ta clé Valorant (Réglages › Comptes).',
+    noid: 'Comptage auto : ajoute ton Riot ID (Réglages › Comptes).',
+    badkey: 'Comptage auto : ta clé Valorant est refusée.',
+    notfound: 'Comptage auto : compte Valorant introuvable.',
+    limited: 'Comptage auto : trop de demandes, nouvel essai dans 1 min.',
+    net: 'Comptage auto : pas de réponse, nouvel essai dans 1 min.',
+  };
+
+  let myId = localStorage.getItem('gagesId');
+  if (!myId || !/^[0-9a-z]{12}$/.test(myId)) {
+    myId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join('');
+    localStorage.setItem('gagesId', myId);
+  }
+  let ws = null;
+  let room = null; // the relay's room state
+  let code = localStorage.getItem('gagesRoom') || '';
+  let wanted = false; // we want to be in `code` (reconnect after a drop)
+  let retry = 0;
+  let retryTimer = null;
+  let pingTimer = null;
+  let creating = false;
+  let restoring = false; // rejoining the saved room after a restart: keep trying, even without network
+  let restorePending = false; // waits for the saved settings (the name) before rejoining
+  let boardKey = ''; // players + rules drawn on the game board (rebuilt only when they change)
+  let seenSeq = null; // last spin drawn
+  let spinning = false;
+  let spinEnd = 0;
+  const rot = { c: 0, g: 0 };
+  let lastPlus = 0; // last +1 shown as a pop-up (s.last.at)
+  let autoTimer = null;
+  let autoTries = 0;
+  let autoState = ''; // text shown in the recap
+
+  const newCode = () => {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => A[b % A.length]).join('');
+  };
+  const myName = () => (settings.gagesName || '').trim() || (settings.valoRiotId || '').split('#')[0].trim() || 'Joueur';
+  const initial = (n) => (Array.from(n.trim())[0] || '?').toUpperCase();
+  const colorOf = (id) => AV[room ? Math.max(0, room.players.findIndex((p) => p.id === id)) % AV.length : 0];
+  const isHost = () => !!room && room.host === myId;
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function avatar(p) {
+    const a = el('span', 'gg-av', initial(p.name));
+    a.style.background = colorOf(p.id);
+    a.title = p.name;
+    return a;
+  }
+
+  // ----- connection -----
+  function setMsg(text, bad) {
+    const m = q('.gg-msg');
+    m.textContent = text || 'Une roue choisit la condition, l’autre le gage, et c’est pareil pour tout le monde. Tout le monde peut compter les gages des autres.';
+    m.classList.toggle('bad', !!bad);
+  }
+  function connect(create, restore = false) {
+    clearTimeout(retryTimer);
+    if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch {} }
+    creating = create;
+    restoring = restore;
+    wanted = true;
+    const url = `${RELAY}/gages/${code}?id=${myId}&name=${encodeURIComponent(myName())}${create ? '&create=1' : ''}`;
+    let sock;
+    try { sock = new WebSocket(url); } catch { return fail('net'); }
+    ws = sock;
+    sock.onopen = () => {
+      clearInterval(pingTimer);
+      pingTimer = setInterval(() => { if (sock.readyState === 1) sock.send('ping'); }, 45000);
+    };
+    sock.onmessage = (e) => {
+      if (ws !== sock || e.data === 'pong') return; // a late message after leaving: ignored
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === 'error') {
+        sock.onclose = null;
+        if (m.why === 'taken' && creating) { code = newCode(); return connect(true); }
+        return fail(m.why in ERR ? m.why : 'net');
+      }
+      if (m.t === 'state' && m.room) {
+        retry = 0; // only once really in (a socket that opens then closes keeps slowing down)
+        creating = false;
+        restoring = false;
+        localStorage.setItem('gagesRoom', code);
+        onRoom(m.room);
+      }
+    };
+    sock.onclose = (e) => {
+      clearInterval(pingTimer);
+      if (ws !== sock) return;
+      ws = null;
+      if (e.code === 4001) return fail('kicked');
+      if (!wanted) return;
+      // never got in after a click: say so; after a restart (no Wi-Fi yet): keep trying, slowly
+      if (!room && !restoring) return fail('net');
+      // dropped (Wi-Fi, PC asleep): try again, slower and slower
+      retry = Math.min(retry + 1, 6);
+      draw();
+      retryTimer = setTimeout(() => connect(false, restoring), [0, 2, 5, 10, 20, 30, 60][retry] * 1000);
+    };
+  }
+  function fail(why) {
+    wanted = false;
+    clearTimeout(retryTimer);
+    clearInterval(pingTimer);
+    if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch {} ws = null; }
+    room = null;
+    seenSeq = null;
+    restoring = false;
+    localStorage.removeItem('gagesRoom');
+    clearTimeout(autoTimer);
+    setMsg(ERR[why] || ERR.net, true);
+    draw();
+  }
+  function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+  function leave() {
+    send({ t: 'leave' });
+    wanted = false;
+    clearTimeout(retryTimer);
+    clearInterval(pingTimer);
+    if (ws) { ws.onclose = null; ws.onmessage = null; setTimeout(((s) => () => { try { s.close(); } catch {} })(ws), 300); ws = null; }
+    room = null;
+    seenSeq = null;
+    restoring = false;
+    code = '';
+    localStorage.removeItem('gagesRoom');
+    clearTimeout(autoTimer);
+    setMsg('');
+    draw();
+  }
+
+  // ----- the room changed -----
+  function onRoom(r) {
+    const before = room;
+    room = r;
+    if (r.last && r.last.at !== lastPlus) {
+      lastPlus = r.last.at;
+      // someone else gave me a gage: a pop-up on the closed bar (not for old ones, right after joining)
+      if (before && r.last.pid === myId && r.last.by !== myId && r.last.d > 0) {
+        const rule = r.rules.find((x) => x.id === r.last.rid);
+        const by = r.players.find((p) => p.id === r.last.by);
+        if (rule) showHud({ kind: 'gage', icon: GAGE_ICON, title: `Gage : ${rule.g.t}`, sub: `${rule.c.t}${by ? ' · vu par ' + by.name : ''}` }, 3200);
+      }
+    }
+    if (before && before.phase !== r.phase && r.phase === 'game' && !settings.focusMode && !island.classList.contains('open')) {
+      showHud({ kind: 'gage', icon: GAGE_ICON, title: 'Partie de gages lancée', sub: `${r.rules.length} règle${r.rules.length > 1 ? 's' : ''} · Lagon › Gages` }, 2600);
+    }
+    if (r.phase === 'recap' && (!before || before.phase !== 'recap' || before.since !== r.since)) startAuto();
+    if (r.phase !== 'recap') { clearTimeout(autoTimer); autoState = ''; }
+    spinTo(r.spin, !before);
+    draw();
+  }
+
+  // ----- wheels -----
+  function paint(wheel, list, off) {
+    const n = Math.max(1, list.length);
+    const s = 360 / n;
+    wheel.style.background = list.length
+      ? 'conic-gradient(' + list.map((_, i) => `${COLORS[(i + off) % COLORS.length]} ${i * s}deg ${(i + 1) * s}deg`).join(',') + ')'
+      : '';
+  }
+  // the angle that puts case i under the pointer (top), going forward at least `turns` times
+  function target(cur, i, n, turns) {
+    const s = 360 / n;
+    const want = (360 - (i * s + s / 2)) % 360;
+    let t = cur - (cur % 360) + want;
+    if (t <= cur) t += 360;
+    return t + turns * 360;
+  }
+  // joined: no animation for the spin already there, only for the ones that happen after
+  function spinTo(sp, joined) {
+    const wc = q('.gg-w-c'), wg = q('.gg-w-g');
+    paint(wc, room.conds, 0);
+    paint(wg, room.gages, 3);
+    if (!sp) return;
+    if (sp.seq === seenSeq) return;
+    const first = joined;
+    seenSeq = sp.seq;
+    rot.c = target(rot.c, sp.c, room.conds.length, first ? 0 : 4);
+    rot.g = target(rot.g, sp.g, room.gages.length, first ? 0 : 5);
+    wc.classList.toggle('spin', !first);
+    wg.classList.toggle('spin', !first);
+    wc.style.transform = `rotate(${rot.c}deg)`;
+    wg.style.transform = `rotate(${rot.g}deg)`;
+    if (first) return;
+    spinning = true;
+    spinEnd = Date.now() + 3700;
+    setTimeout(() => { if (Date.now() >= spinEnd) { spinning = false; draw(); } }, 3750);
+  }
+
+  // ----- automatic conditions: my last Valorant game -----
+  function autoCounts(m) {
+    const lost = !!m.hasTeam && !m.won && !m.draw;
+    const v = { firstDeath: m.firstDeaths || 0, negative: m.deaths > m.kills ? 1 : 0, under10: m.kills < 10 ? 1 : 0, lost: lost ? 1 : 0 };
+    const out = {};
+    for (const r of room.rules) if (r.c.auto && v[r.c.auto]) out[r.id] = v[r.c.auto];
+    return out;
+  }
+  function startAuto() {
+    clearTimeout(autoTimer);
+    autoTries = 0;
+    if (!room.rules.some((r) => r.c.auto)) { autoState = ''; return; }
+    if (room.auto && room.auto[myId]) { autoState = 'Tes stats Valorant sont comptées.'; return; }
+    autoState = 'Comptage auto : je cherche ton match…';
+    askAuto();
+  }
+  function askAuto() {
+    if (!room || room.phase !== 'recap') return;
+    Promise.resolve(window.lagon.gagesMatch && window.lagon.gagesMatch()).then((r) => {
+      if (!room || room.phase !== 'recap') return;
+      autoTries++;
+      let again = false;
+      if (!r) { autoState = AUTO_TXT.net; again = true; }
+      else if (!r.ok) { autoState = AUTO_TXT[r.error] || AUTO_TXT.net; again = r.error === 'limited' || r.error === 'net'; }
+      else if (!r.match || !r.match.matchId || r.match.endMs < room.since - 120000) {
+        // the API takes a few minutes to have the game that just ended
+        autoState = 'Comptage auto : ton match n’est pas encore dispo, je réessaie…';
+        again = true;
+      } else {
+        send({ t: 'auto', matchId: r.match.matchId, counts: autoCounts(r.match) });
+        autoState = `Tes stats Valorant sont comptées (${r.match.kills}/${r.match.deaths}${r.match.map ? ', ' + r.match.map : ''}).`;
+      }
+      if (again && autoTries < 8) autoTimer = setTimeout(askAuto, 60000);
+      else if (again) autoState = 'Comptage auto : match introuvable. Comptez à la main.';
+      draw();
+    });
+  }
+
+  // ----- drawing -----
+  function ruleRow(r, i, withX) {
+    const row = el('div', 'gg-rule');
+    if (i != null) row.append(el('span', 'gg-num', String(i + 1)));
+    const t = el('span', 'gg-rt');
+    t.append(r.c.t + ' → ', el('b', '', r.g.t), el('span', 'gg-tag' + (r.c.auto ? ' auto' : ''), r.c.auto ? 'auto' : 'à la main'));
+    row.append(t);
+    row.title = r.c.auto ? 'Compté tout seul à la fin, avec les stats Valorant de chacun (on peut aussi faire +1).' : 'Appuyez sur +1 quand ça arrive.';
+    if (withX) {
+      const x = el('button', 'gg-x', '×');
+      x.title = 'Retirer cette règle';
+      x.addEventListener('click', () => send({ t: 'drop', rid: r.id }));
+      row.append(x);
+    }
+    return row;
+  }
+  function totals(pid) {
+    const c = (room.counts && room.counts[pid]) || {};
+    const units = new Map();
+    const other = [];
+    let n = 0;
+    for (const r of room.rules) {
+      const k = c[r.id] || 0;
+      if (!k) continue;
+      n += k;
+      if (r.g.n) units.set(r.g.u, (units.get(r.g.u) || 0) + r.g.n * k);
+      else other.push(k > 1 ? `${r.g.t} ×${k}` : r.g.t);
+    }
+    return { n, text: [...[...units].map(([u, v]) => `${v} ${u}`), ...other].join(' · ') || 'Rien, propre' };
+  }
+
+  function draw() {
+    const view = !room ? 'out' : room.phase;
+    pageEl.dataset.view = view;
+    pageEl.classList.toggle('host', isHost());
+    if (!room) {
+      const name = q('.gg-name');
+      if (document.activeElement !== name) name.value = settings.gagesName || '';
+      name.placeholder = (settings.valoRiotId || '').split('#')[0].trim() || 'Pseudo';
+      const busy = wanted && !room && !restoring;
+      q('.gg-create').disabled = busy;
+      q('.gg-join').disabled = busy;
+      if (busy) setMsg('Connexion à la room…');
+      return;
+    }
+    // top bar
+    q('.gg-code').textContent = code;
+    const people = q('.gg-people');
+    people.textContent = '';
+    for (const p of room.players) {
+      const a = avatar(p);
+      a.classList.toggle('off', !p.on);
+      a.classList.toggle('host', p.id === room.host);
+      a.title = p.name + (p.id === room.host ? ' (hôte)' : '') + (p.on ? '' : ' (hors ligne)');
+      people.append(a);
+    }
+    const host = room.players.find((p) => p.id === room.host);
+    q('.gg-state').textContent = !ws || ws.readyState !== 1 ? 'Reconnexion…'
+      : view === 'lobby' ? (isHost() ? `${room.players.length} joueur${room.players.length > 1 ? 's' : ''} · à toi de tourner` : `${host ? host.name : 'L’hôte'} choisit les règles`)
+      : view === 'game' ? 'Partie en cours' : 'Fin de la partie';
+
+    if (view === 'lobby') {
+      const res = q('.gg-result');
+      res.textContent = '';
+      const sp = room.spin;
+      if (spinning) res.append(el('span', 'f-hint', 'Ça tourne…'));
+      else if (sp && room.conds[sp.c] && room.gages[sp.g]) {
+        res.append(el('b', '', room.conds[sp.c].t), ' → ', el('b', '', room.gages[sp.g].t));
+        if (sp.kept) res.append(el('span', 'f-hint', ' (gardée)'));
+      } else res.append(el('span', 'f-hint', isHost() ? 'Tourne les roues, garde les règles qui te plaisent (4 max), puis lance la partie.' : 'L’hôte fait tourner les roues…'));
+      q('.gg-spin').disabled = spinning || room.rules.length >= 4;
+      q('.gg-keep').disabled = spinning || !sp || !!sp.kept || room.rules.length >= 4;
+      q('.gg-start').disabled = !room.rules.length;
+      const list = q('.gg-lobby .gg-rules');
+      list.textContent = '';
+      room.rules.forEach((r, i) => list.append(ruleRow(r, i, true)));
+    } else if (view === 'game') {
+      const list = q('.gg-rules-game');
+      list.textContent = '';
+      room.rules.forEach((r, i) => list.append(ruleRow(r, i, false)));
+      const board = q('.gg-board');
+      // the +1 buttons stay the same elements while only the numbers change (a click is never lost
+      // because a friend's +1 redrew the board between mouse down and up)
+      const key = JSON.stringify([room.players.map((p) => [p.id, p.name]), room.rules.map((r) => r.id)]);
+      if (key === boardKey && board.childElementCount) {
+        for (const b of board.querySelectorAll('.gg-cell')) {
+          const [pid, rid] = b.dataset.k.split(':');
+          const n = ((room.counts && room.counts[pid]) || {})[rid] || 0;
+          if (b.lastChild.textContent !== String(n)) b.lastChild.textContent = String(n);
+          b.classList.toggle('zero', !n);
+          const hit = room.last && room.last.pid === pid && room.last.rid === rid && Date.now() - room.last.at < 1500;
+          if (hit && b.dataset.at !== String(room.last.at)) {
+            b.dataset.at = String(room.last.at);
+            b.classList.remove('bump');
+            void b.offsetWidth;
+            b.classList.add('bump');
+          }
+        }
+        return;
+      }
+      boardKey = key;
+      board.textContent = '';
+      for (const p of room.players) {
+        const row = el('div', 'gg-prow' + (p.id === myId ? ' me' : ''));
+        row.append(avatar(p), el('span', 'gg-pn', p.name));
+        const minus = el('button', 'gg-minus', '−');
+        minus.title = 'Retirer 1 (sur la dernière règle comptée)';
+        minus.addEventListener('click', () => {
+          const c = (room.counts && room.counts[p.id]) || {};
+          const r = [...room.rules].reverse().find((x) => c[x.id] > 0);
+          if (r) send({ t: 'plus', pid: p.id, rid: r.id, d: -1 });
+        });
+        row.append(minus);
+        room.rules.forEach((r, i) => {
+          const n = ((room.counts && room.counts[p.id]) || {})[r.id] || 0;
+          const b = el('button', 'gg-cell' + (n ? '' : ' zero'));
+          b.append(el('small', '', String(i + 1)), el('span', '', String(n)));
+          b.dataset.k = p.id + ':' + r.id;
+          b.title = `+1 pour ${p.name} : ${r.c.t} → ${r.g.t}`;
+          b.addEventListener('click', () => { send({ t: 'plus', pid: p.id, rid: r.id, d: 1 }); });
+          if (room.last && room.last.pid === p.id && room.last.rid === r.id && Date.now() - room.last.at < 1500) b.classList.add('bump');
+          row.append(b);
+        });
+        board.append(row);
+      }
+    } else if (view === 'recap') {
+      const list = q('.gg-list');
+      list.textContent = '';
+      const rows = room.players.map((p) => ({ p, ...totals(p.id) })).sort((a, b) => b.n - a.n);
+      rows.forEach((r, i) => {
+        const row = el('div', 'gg-res' + (i === 0 && r.n > 0 ? ' top' : ''));
+        row.append(avatar(r.p), el('span', 'gg-pn', (i === 0 && r.n > 0 ? '💀 ' : '') + r.p.name), el('span', 'gg-tot', String(r.n)), el('span', 'gg-det', r.text));
+        row.title = `${r.p.name} : ${r.text}`;
+        list.append(row);
+      });
+      q('.gg-auto').textContent = autoState || (room.rules.some((r) => r.c.auto) ? '' : 'Les gages comptés à la main sont dans le total.');
+    }
+  }
+
+  // ----- buttons -----
+  function saveName() {
+    const v = q('.gg-name').value.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 24);
+    if (v !== (settings.gagesName || '')) return window.lagon.setSetting('gagesName', v).then(applySettings);
+    return Promise.resolve();
+  }
+  for (const inp of [q('.gg-name'), q('.gg-code-in'), q('.gg-case')]) {
+    inp.addEventListener('pointerdown', () => window.lagon.keyboard(true));
+    inp.addEventListener('blur', () => window.lagon.keyboard(false));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') inp.blur(); });
+  }
+  q('.gg-name').addEventListener('change', saveName);
+  q('.gg-code-in').addEventListener('input', (e) => {
+    const t = e.target;
+    const v = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[IO01]/g, (c) => ({ I: 'J', O: 'Q', 0: 'Q', 1: 'J' }[c] || c)).slice(0, 6);
+    if (v !== t.value) t.value = v;
+  });
+  q('.gg-code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') q('.gg-join').click(); });
+  q('.gg-create').addEventListener('click', () => saveName().then(() => { code = newCode(); setMsg('Connexion à la room…'); connect(true); draw(); }));
+  q('.gg-join').addEventListener('click', () => {
+    const v = q('.gg-code-in').value.trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(v)) { setMsg('Le code fait 6 caractères (lettres et chiffres).', true); return; }
+    q('.gg-code-in').blur();
+    saveName().then(() => { code = v; setMsg('Connexion à la room…'); connect(false); draw(); });
+  });
+  q('.gg-leave').addEventListener('click', leave);
+  q('.gg-code').addEventListener('click', () => {
+    navigator.clipboard.writeText(code).then(() => {
+      const b = q('.gg-code');
+      b.textContent = 'Copié !';
+      setTimeout(() => { b.textContent = code; }, 1000);
+    }, () => {});
+  });
+  q('.gg-spin').addEventListener('click', () => send({ t: 'spin' }));
+  q('.gg-keep').addEventListener('click', () => send({ t: 'keep' }));
+  q('.gg-add').addEventListener('click', () => {
+    const box = q('.gg-addbox');
+    box.hidden = !box.hidden;
+    if (!box.hidden) { window.lagon.keyboard(true); q('.gg-case').focus(); }
+  });
+  function addCase(w) {
+    const v = q('.gg-case').value.trim();
+    if (!v) return;
+    send({ t: 'case', w, text: v });
+    q('.gg-case').value = '';
+    q('.gg-addbox').hidden = true;
+    q('.gg-case').blur();
+  }
+  q('.gg-add-c').addEventListener('click', () => addCase('c'));
+  q('.gg-add-g').addEventListener('click', () => addCase('g'));
+  q('.gg-start').addEventListener('click', () => send({ t: 'start' }));
+  q('.gg-end').addEventListener('click', () => send({ t: 'end' }));
+  q('.gg-again').addEventListener('click', () => send({ t: 'again' }));
+  q('.gg-lobby-btn').addEventListener('click', () => send({ t: 'lobby' }));
+
+  // back in the room after Lagon restarts (the relay keeps it 12 h), once the saved settings (the
+  // name) are there: before that, the others would see « Joueur »
+  if (code && /^[A-HJ-NP-Z2-9]{6}$/.test(code)) restorePending = true;
+  else code = '';
+
+  gagesUi = {
+    // nothing runs here: the connection only exists while in a room; redraw when the tab is shown
+    sync() {
+      if (restorePending && settingsLoaded) { restorePending = false; connect(false, true); }
+      if (page === 'gages' && island.classList.contains('open')) draw();
+    },
+  };
+  if (typeof syncStats === 'function' && settingsLoaded) gagesUi.sync();
+  draw();
 })();
