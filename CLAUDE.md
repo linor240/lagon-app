@@ -111,7 +111,7 @@ installed or published, or a new request joins a batch.
 
 - Project: `%USERPROFILE%\Desktop\Lagon app` · installed copy `%LOCALAPPDATA%\Lagon\Lagon.exe` ·
   data `%APPDATA%\Lagon\` · build dir `%LOCALAPPDATA%\lagon-build`.
-- Current version: see `src-tauri\tauri.conf.json` (0.21.0 published on 2026-12-05).
+- Current version: see `src-tauri\tauri.conf.json` (0.22.0 published on 2026-12-05).
 - GitHub: `linor240/lagon` (site + releases), `gh` at
   `%LOCALAPPDATA%\Microsoft\WinGet\Links\gh.exe`, signed in.
 - Relay: https://lagon-relay.lagon-app.workers.dev (`relay\`, `npx -y wrangler@4 …`).

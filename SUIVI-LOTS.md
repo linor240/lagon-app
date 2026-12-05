@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.21.0**.
+Dernière version publiée : **0.22.0**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -146,7 +146,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Un tip pour la game suivante (0.22.0) | 🔧 installé sur ton PC, pas publié | ta demande : après chaque match classé, Lagon lit tes stats et te donne **un seul** conseil, le plus important (« Monte ton crosshair à hauteur de tête », « Arrête de mourir en premier, joue le trade », « Attends ton util avant d'entrer » pour un duelliste, « Joue plus slow, choisis tes duels », « Joue plus agressif, prends de l'espace », « Reste sur ta cible jusqu'au kill », « Utilise tes compétences avant de peek », « Grosse game, garde ce rythme »…), avec la stat qui l'explique. Pop-up une fois quand le match arrive + ligne sous le dernier match dans l'onglet Valorant. Seuils réglés pour ton niveau. Réglages › Comptes › Valorant pour le couper |
+| Un tip pour la game suivante (0.22.0) | 🚀 publié le 05/12/2026 | ta demande : après chaque match classé, Lagon lit tes stats et te donne **un seul** conseil, le plus important (« Monte ton crosshair à hauteur de tête », « Arrête de mourir en premier, joue le trade », « Attends ton util avant d'entrer » pour un duelliste, « Joue plus slow, choisis tes duels », « Joue plus agressif, prends de l'espace », « Reste sur ta cible jusqu'au kill », « Utilise tes compétences avant de peek », « Grosse game, garde ce rythme »…), avec la stat qui l'explique. Pop-up une fois quand le match arrive + ligne sous le dernier match dans l'onglet Valorant. Seuils réglés pour ton niveau. Réglages › Comptes › Valorant pour le couper |
 | Rang des joueurs de la game en cours | ⏸️ mis de côté | impossible proprement pendant la game ; après la game ce serait possible, tu as préféré le laisser de côté |
 
 ## Autres idées proposées (pas encore dans un lot)
