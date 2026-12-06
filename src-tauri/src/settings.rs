@@ -141,7 +141,13 @@ pub fn valid(key: &str, v: &Value) -> bool {
         "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
         "wheelCoins" | "wheelBest" => v.as_i64().is_some_and(|n| (0..=1_000_000_000_000).contains(&n)),
         "gameMode" => one_of_str(v, &["jump", "wheel"]),
-        "stretchRes" => one_of_str(v, &["1280x960", "1440x1080", "1280x1024", "1024x768"]),
+        // "WxH", any size: the page offers the screen's own modes (a missing one falls back to the closest)
+        "stretchRes" => v.as_str().is_some_and(|s| {
+            s.split_once('x').is_some_and(|(w, h)| match (w.parse::<u32>(), h.parse::<u32>()) {
+                (Ok(w2), Ok(h2)) => (320..=7680).contains(&w2) && (200..=4320).contains(&h2) && format!("{w2}x{h2}") == s,
+                _ => false,
+            })
+        }),
         "tabOrder" => v.as_array().is_some_and(|a| {
             a.len() == PAGES.len() && PAGES.iter().all(|p| a.iter().filter(|x| x.as_str() == Some(p)).count() == 1)
         }),

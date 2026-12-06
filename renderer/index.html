@@ -540,10 +540,9 @@
                     <span class="f-hint">Serveur ou adresse IP · Entrée pour valider</span>
                   </div>
                   <span class="f-k">Résolution étirée (tuile « Écran »)</span>
-                  <div class="seg" data-setting="stretchRes">
-                    <button data-v="1280x960">1280×960</button><button data-v="1440x1080">1440×1080</button><button data-v="1280x1024">1280×1024</button><button data-v="1024x768">1024×768</button>
-                  </div>
-                  <span class="f-hint">Un clic sur la tuile « Écran » de l’onglet PC (ou son raccourci, Ctrl + Alt + S au départ, même en jeu) passe ton écran principal dans cette résolution, avec les mêmes Hz, puis le remet en normal. Elle s’en va toute seule au redémarrage du PC. Pour que l’image soit étirée et pas entourée de bandes noires, règle la mise à l’échelle sur « Plein écran » dans le panneau NVIDIA / AMD.</span>
+                  <div class="chips res-chips" data-setting="stretchRes"></div>
+                  <span class="f-hint res-note" hidden></span>
+                  <span class="f-hint">La liste vient de ton écran principal : seules les résolutions qu’il accepte sont proposées. Un clic sur la tuile « Écran » de l’onglet PC (ou son raccourci, Ctrl + Alt + S au départ, même en jeu) passe l’écran dans la résolution choisie, avec les mêmes Hz, puis le remet en normal. Elle s’en va toute seule au redémarrage du PC. Pour une résolution perso (par ex. 1350×1080), crée-la d’abord dans le panneau NVIDIA / AMD (résolution personnalisée) : elle apparaîtra ici. Pour que l’image soit étirée et pas entourée de bandes noires, règle la mise à l’échelle sur « Plein écran » dans ce même panneau.</span>
                   <div class="s-sub" data-needs="fpsCounter">
                     <label class="sw-row s-main"><span>Compteur de FPS en jeu</span><input type="checkbox" data-setting="fpsCounter" /><i class="sw"></i></label>
                     <span class="f-hint s-main-hint">Les images par seconde de l’appli au premier plan, comptées par Windows lui-même : Lagon ne touche jamais au jeu (aucun risque avec Vanguard). Tu les vois dans l’onglet PC et, si tu veux, dans la barre fermée.</span>

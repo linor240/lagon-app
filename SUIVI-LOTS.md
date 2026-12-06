@@ -155,6 +155,8 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 |---|---|---|
 | Bouton « Écran étiré » (0.23.0) | 🚀 publié le 06/12/2026 | ta demande : une tuile « Écran » dans l'onglet PC passe ton écran principal en 1280×960 (mêmes Hz, 240) en un clic, et « Revenir » le remet en normal. Raccourci Ctrl+Alt+S, même en jeu. Résolution au choix dans Réglages › Modules › PC (1280×960, 1440×1080, 1280×1024, 1024×768). Revient tout seul en normal au redémarrage du PC |
 
+| Résolution étirée choisie selon ton écran (0.23.1) | 📦 installé sur ton PC, pas publié | ta demande : dans Réglages › Modules › PC, la liste vient maintenant de l'écran de chacun (seulement les résolutions qu'il accepte : 4:3, 5:4, 16:10… en premier, les autres derrière « Autres »). Si la résolution choisie n'existe pas sur l'écran, la tuile prend la plus proche. Une résolution perso se crée d'abord dans le panneau NVIDIA / AMD, puis elle apparaît dans la liste |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

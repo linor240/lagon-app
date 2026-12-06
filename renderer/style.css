@@ -567,6 +567,7 @@ input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:active::-we
 .f-k { font-size: 11px; color: var(--dim); margin-bottom: -3px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.res-chips .res-more { background: none; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
 .chips button {
   height: 26px;
   padding: 0 9px;

@@ -194,6 +194,10 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   while stretched. `res_state` is read when the PC tab is opened and when `stretchRes` changes; the answer
   of a click comes as `res:state` (pop-up « Écran étiré / normal », shown only while the bar is closed and
   visible). Width checked with FPS on: « 1920×1080 » at 15 px = 77 of 78 px.
+  The setting's buttons (`.res-chips`, Réglages › Modules › PC) are built by `drawChoices()` from
+  `res.sizes` (0.23.1): sizes narrower than the screen and ≥ 1024 wide shown, the rest behind « Autres (n) »;
+  the chosen one always shown, with `.res-note` when the screen lacks it. `resUi.sync` re-reads when
+  `res.chosen` ≠ `settings.stretchRes`.
 - **Valorant tip** (0.22.0, end of app.js, `valoTip(m)` / `renderValoTip(m)`, called by `renderLastMatch`;
   setting `valoTips`): one tip for the next game from the last ranked game's stats. Ordered rules, the first
   that matches wins (crosshair, first deaths — duelists judged differently —, forcing, teamfire, damage

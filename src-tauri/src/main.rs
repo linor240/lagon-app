@@ -1027,7 +1027,8 @@ static RES_BUSY: Mutex<()> = Mutex::new(());
 /// The resolution before the last switch to stretched (the way back if Windows' saved one is stretched).
 static RES_BEFORE: Mutex<Option<win32::Res>> = Mutex::new(None);
 
-fn res_target(app: &AppHandle) -> (u32, u32) {
+/// The stretched resolution chosen in the settings ("1280x960").
+fn res_chosen(app: &AppHandle) -> (u32, u32) {
     let spec = text(&lock(&lagon(app)).settings, "stretchRes").to_string();
     let mut it = spec.split('x').map(|n| n.parse::<u32>().unwrap_or(0));
     match (it.next(), it.next()) {
@@ -1036,12 +1037,58 @@ fn res_target(app: &AppHandle) -> (u32, u32) {
     }
 }
 
-/// {w, h, hz, target: "1280x960", stretched, supported}
+/// The screen's normal size: its biggest mode.
+fn res_native(modes: &[win32::Res]) -> Option<(u32, u32)> {
+    modes.iter().map(|m| (m.0, m.1)).max_by_key(|&(w, h)| (w as u64 * h as u64, w))
+}
+
+/// The sizes the screen offers, its normal one excepted, biggest first (the choices in the settings).
+fn res_sizes(modes: &[win32::Res]) -> Vec<(u32, u32)> {
+    let native = res_native(modes);
+    let mut out: Vec<(u32, u32)> = Vec::new();
+    for m in modes {
+        if Some((m.0, m.1)) != native && !out.contains(&(m.0, m.1)) {
+            out.push((m.0, m.1));
+        }
+    }
+    out.sort_by_key(|&(w, h)| std::cmp::Reverse((w, h)));
+    out
+}
+
+/// The chosen size if the screen has it, else the closest one of the same shape (4:3…), else the
+/// closest shape. None: the screen has a single size.
+fn res_pick(modes: &[win32::Res], (cw, ch): (u32, u32)) -> Option<(u32, u32)> {
+    let sizes = res_sizes(modes);
+    if sizes.contains(&(cw, ch)) {
+        return Some((cw, ch));
+    }
+    let ratio = |w: u32, h: u32| w as f64 / h.max(1) as f64;
+    let area = |w: u32, h: u32| w as f64 * h as f64;
+    sizes.into_iter().min_by(|a, b| {
+        let key = |&(w, h): &(u32, u32)| {
+            ((ratio(w, h) - ratio(cw, ch)).abs() * 100.0).round() as i64 * 1_000_000_000_000 + (area(w, h) - area(cw, ch)).abs() as i64
+        };
+        key(a).cmp(&key(b))
+    })
+}
+
+/// The resolution the tile switches to (see res_pick).
+fn res_target(app: &AppHandle, modes: &[win32::Res]) -> (u32, u32) {
+    let chosen = res_chosen(app);
+    res_pick(modes, chosen).unwrap_or(chosen)
+}
+
+/// {w, h, hz, target: "1280x960", chosen: "1280x960", stretched, supported, sizes: [[w, h]…], native: [w, h]}
 fn res_value(app: &AppHandle) -> Value {
-    let (tw, th) = res_target(app);
+    let modes = win32::screen_modes();
+    let (cw, ch) = res_chosen(app);
+    let (tw, th) = res_target(app, &modes);
     let Some((w, h, hz)) = win32::screen_res() else { return json!({ "error": "read" }) };
-    let supported = win32::screen_modes().iter().any(|m| m.0 == tw && m.1 == th);
-    json!({ "w": w, "h": h, "hz": hz, "target": format!("{tw}x{th}"), "stretched": w == tw && h == th, "supported": supported })
+    let supported = modes.iter().any(|m| m.0 == tw && m.1 == th);
+    let sizes: Vec<[u32; 2]> = res_sizes(&modes).into_iter().map(|(a, b)| [a, b]).collect();
+    let native = res_native(&modes).map(|(a, b)| [a, b]);
+    json!({ "w": w, "h": h, "hz": hz, "target": format!("{tw}x{th}"), "chosen": format!("{cw}x{ch}"),
+            "stretched": w == tw && h == th, "supported": supported, "sizes": sizes, "native": native })
 }
 
 /// The best refresh rate for `w`×`h`: the current one if possible, else the highest.
@@ -1053,8 +1100,8 @@ fn res_hz(modes: &[win32::Res], w: u32, h: u32, now: u32) -> Option<u32> {
 /// Normal <-> stretched. Blocking (Windows takes a second or two): never called with a lock held.
 fn res_toggle_now(app: &AppHandle, from_key: bool) {
     let Ok(_busy) = RES_BUSY.try_lock() else { return };
-    let (tw, th) = res_target(app);
     let modes = win32::screen_modes();
+    let (tw, th) = res_target(app, &modes);
     let mut error = None;
     match win32::screen_res() {
         None => error = Some("read"),
@@ -2915,4 +2962,29 @@ fn main() {
                 l.helper.stop();
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{res_pick, res_sizes};
+
+    // a 1920×1080 screen
+    const MODES: [(u32, u32, u32); 7] =
+        [(1920, 1080, 240), (1920, 1080, 60), (1280, 960, 240), (1440, 1080, 240), (1024, 768, 60), (1280, 720, 240), (1680, 1050, 144)];
+
+    #[test]
+    fn sizes_skip_the_normal_one() {
+        let s = res_sizes(&MODES);
+        assert!(!s.contains(&(1920, 1080)));
+        assert_eq!(s.len(), 5);
+        assert_eq!(s[0], (1680, 1050));
+    }
+
+    #[test]
+    fn pick_keeps_the_choice_or_the_closest_same_shape() {
+        assert_eq!(res_pick(&MODES, (1280, 960)), Some((1280, 960)));
+        assert_eq!(res_pick(&MODES, (1152, 864)), Some((1024, 768))); // 4:3, closest size
+        assert_eq!(res_pick(&MODES, (1280, 1024)), Some((1280, 960))); // 5:4 missing: closest shape
+        assert_eq!(res_pick(&[(1920, 1080, 60)], (1280, 960)), None);
+    }
 }

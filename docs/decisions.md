@@ -149,6 +149,9 @@ Why things are the way they are. Read before "simplifying" something.
 - Default shortcut Ctrl+Alt+S, not Ctrl+Alt+E: on a French keyboard AltGr = Ctrl+Alt and AltGr+E types €.
 - The black bars vs stretched image is the GPU's scaling setting (NVIDIA / AMD panel, "Plein écran"),
   not something Lagon sets.
+- 0.23.1: the choices come from the user's own screen (every size it offers), not a fixed list, so each
+  friend picks what fits their monitor. Lagon can't create a size (ChangeDisplaySettings only takes
+  existing modes): a custom one is made first in the NVIDIA / AMD panel, then it shows up in the list.
 
 ## Accounts and keys
 

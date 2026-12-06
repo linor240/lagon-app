@@ -113,12 +113,14 @@ shortcut id 6 (`resHotkey`) call `res_toggle_now` (blocking, `spawn_blocking` / 
 try-lock so two presses don't overlap). Primary screen only (`win32::screen_res` / `saved_res` /
 `screen_modes` / `set_screen_res` / `reset_screen_res`, raw `EnumDisplaySettingsW` /
 `ChangeDisplaySettingsExW` with our own 220-byte `DevMode`, size checked by a unit test). To stretched
-(`stretchRes`): same Hz if the mode exists, else the highest; **not saved** (flags 0, gone after a
+(`res_target`: `stretchRes` if the screen has that size, else `res_pick` = the closest size of the same
+shape, then the closest shape; 0.23.1): same Hz if the mode exists, else the highest; **not saved** (flags 0, gone after a
 restart). Back: `ChangeDisplaySettingsExW(NULL, NULL)` = Windows' saved mode, unless that saved mode is
 the stretched one (the user had set it in Windows' settings), then the mode from before the switch
 (`RES_BEFORE`), else the biggest mode, is set and saved. A rotated primary screen lists no mode (filter
 orientation 0): the tile says « indispo ».
-Then `place_window` and `res:state {w, h, hz, target, stretched, supported, changed, fromKey, error?}`
+Then `place_window` and `res:state {w, h, hz, target, chosen, stretched, supported, sizes, native, changed, fromKey, error?}`
+(`sizes`: every size of the screen but its biggest/native one, biggest first: the choices of the settings)
 (error: read | unsupported | failed). `cargo test list_modes -- --ignored --nocapture` prints the PC's
 modes (read only).
 

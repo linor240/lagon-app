@@ -63,7 +63,7 @@ Defined in `src-tauri\src\settings.rs` (`defaults()` + `valid()`), saved in
 | gameBest | 0 | integer 0–100 000 000 (mini-game record) |
 | gameMode | jump | jump (Saut de gravité), wheel (la Roue) |
 | wheelCoins / wheelBest | 100 | integer 0–10¹² (la Roue: play chips in the bank / best bank) |
-| stretchRes | 1280x960 | 1280x960, 1440x1080, 1280x1024, 1024x768 (the "Écran" tile of the PC tab) |
+| stretchRes | 1280x960 | any "WxH" (320–7680 × 200–4320); the page offers the primary screen's own sizes (`res_state.sizes`); a size the screen lacks falls back to the closest one of the same shape (the "Écran" tile of the PC tab) |
 | resHotkey | ctrl+alt+s | same as the other shortcuts (normal ↔ stretched resolution, even in game) |
 | fpsCounter | false | bool (FPS of the app in front: PC tile + bar chip; needs the Performance Log Users group, see helper.md) |
 

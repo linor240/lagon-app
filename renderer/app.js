@@ -3892,11 +3892,58 @@ function renderValoTip(m) {
     tile.title = !can ? `Ton écran principal ne propose pas ${fmt(r.target)} : choisis une autre résolution dans Réglages › Modules › PC.`
       : r.stretched ? 'Remettre l’écran dans sa résolution normale' : `Passer l’écran principal en ${fmt(r.target)} (mêmes Hz) · raccourci dans Réglages › Raccourcis`;
   }
+  // the choices in Réglages › Modules › PC: the screen's own sizes; narrower than the screen
+  // (4:3, 5:4…: the "stretched" ones, 1024 wide or more) shown, the others behind « Autres »
+  const chips = $('.res-chips');
+  const note = $('.res-note');
+  let more = false;
+  let chipsKey = '';
+  const SHAPES = [[4, 3], [5, 4], [3, 2], [16, 10], [16, 9], [21, 9]];
+  const shape = (w, h) => { const s = SHAPES.find(([a, b]) => Math.abs(w / h - a / b) < 0.01); return s ? `${s[0]}:${s[1]}` : ''; };
+  function drawChoices() {
+    const r = res;
+    const chosen = (settings && settings.stretchRes) || '1280x960';
+    const sizes = r && Array.isArray(r.sizes) ? r.sizes.filter((s) => Array.isArray(s) && s[0] > 0 && s[1] > 0) : [];
+    const nat = r && Array.isArray(r.native) ? r.native[0] / r.native[1] : 16 / 9;
+    const isNarrow = ([w, h]) => w / h < nat - 0.02 && w >= 1024; // the tiny ones go with the others
+    const narrow = sizes.filter(isNarrow);
+    const others = sizes.filter((x) => !isNarrow(x));
+    const key = JSON.stringify([sizes, chosen, more, r && r.target]);
+    if (key === chipsKey) return;
+    chipsKey = key;
+    const list = sizes.length ? [...narrow] : [chosen.split('x').map(Number)];
+    if (more) list.push(...others);
+    // the chosen one is always visible, even if this screen doesn't have it
+    if (!list.some(([w, h]) => `${w}x${h}` === chosen)) list.unshift(chosen.split('x').map(Number));
+    const els = list.map(([w, h]) => {
+      const b = document.createElement('button');
+      b.dataset.v = `${w}x${h}`;
+      b.textContent = `${w}×${h}`;
+      b.title = shape(w, h);
+      b.classList.toggle('on', b.dataset.v === chosen);
+      bindChoice(b);
+      return b;
+    });
+    if (others.length) {
+      const m = document.createElement('button');
+      m.className = 'res-more';
+      m.textContent = more ? 'Moins' : `Autres (${others.length})`;
+      m.addEventListener('click', () => { more = !more; drawChoices(); });
+      els.push(m);
+    }
+    chips.replaceChildren(...els);
+    // the chosen size is missing on this screen: say which one the tile will use
+    const missing = sizes.length > 0 && !sizes.some(([w, h]) => `${w}x${h}` === chosen);
+    note.hidden = !missing;
+    if (missing) note.textContent = r.target && r.target !== chosen
+      ? `Ton écran ne propose pas ${fmt(chosen)} : la tuile utilisera ${fmt(r.target)}, la plus proche.`
+      : `Ton écran ne propose pas ${fmt(chosen)}.`;
+  }
   let reading = false;
   function refresh() {
     if (!window.lagon.resState || reading) return;
     reading = true;
-    window.lagon.resState().then((r) => { reading = false; if (r) { res = r; draw(); } }, () => { reading = false; });
+    window.lagon.resState().then((r) => { reading = false; if (r) { res = r; draw(); drawChoices(); } }, () => { reading = false; });
   }
   tile.addEventListener('click', () => {
     if (busy || tile.disabled || !window.lagon.resToggle) return;
@@ -3910,6 +3957,7 @@ function renderValoTip(m) {
     busy = false;
     res = r;
     draw();
+    drawChoices();
     if (r.error === 'unsupported') showHud({ kind: 'res', icon: ICON, title: 'Résolution indisponible', sub: `Ton écran ne propose pas ${fmt(r.target)}` }, 3000);
     else if (r.error) showHud({ kind: 'res', icon: ICON, title: 'Windows a refusé le changement', sub: 'Essaie depuis les paramètres d’affichage' }, 3000);
     else if (r.changed && typeof r.w === 'number') showHud({ kind: 'res', icon: ICON, title: r.stretched ? 'Écran étiré' : 'Écran normal', sub: `${r.w}×${r.h} · ${r.hz} Hz` }, 1800);
@@ -3920,11 +3968,14 @@ function renderValoTip(m) {
     sync() {
       const now = island.classList.contains('open') && page === 'pc' && !paused;
       // also when the stretched resolution was just changed in the settings
-      if ((now && !shown) || (res && typeof res.target === 'string' && settings.stretchRes && res.target !== settings.stretchRes)) refresh();
+      // (compared with `chosen`: `target` may be a fallback when the screen lacks the chosen size)
+      const was = res && (res.chosen || res.target);
+      if ((now && !shown) || (typeof was === 'string' && settings && settings.stretchRes && was !== settings.stretchRes)) refresh();
       shown = now;
     },
   };
   draw();
+  drawChoices();
   refresh();
   resUi.sync();
 })();
