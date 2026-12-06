@@ -56,7 +56,7 @@ fullscreen, paused, quitting), `twitch`, `valo`, `discord`, `obs`, `update` (one
 | Loop | Period | Notes |
 |---|---|---|
 | `watch_hover` | 30 ms (+ `place_window` every 2 s) | hover, click-through, face eyes; every 2 s (not paused) reads Windows' mode + accent colour (`windows_theme_value`, registry) and emits `theme:windows` on change |
-| hotkey thread | messages | `RegisterHotKey` ids 1–5 (focus, Discord mic, Discord deafen, reload, quick note) |
+| hotkey thread | messages | `RegisterHotKey` ids 1–6 (focus, Discord mic, Discord deafen, reload, quick note, stretched screen) |
 | `twitch_loop` | 5 s tick; fetch every 60 s | offline: light "live?" check, full numbers every ~5 min; token validated hourly |
 | `valorant_loop` | 5 s tick; MMR every 180 s | history + match details only for a new game |
 | `discord_loop` | retries every 10 s | `discord_sign_in` then `discord_session` (events, 5 s channel re-check) |
@@ -75,7 +75,7 @@ shortcuts: `hotkeys_state`, `hotkeys_pause` · Twitch: `twitch_status`, `twitch_
 `valorant_open_dashboard` · Discord: `discord_state`, `discord_connect`, `discord_disconnect`,
 `discord_toggle_cmd`, `discord_reauthorize` · OBS: `obs_state`, `obs_set_password`,
 `obs_clear_password`, `obs_scene`, `obs_toggle_mic` · updates: `update_state`, `update_check`,
-`update_install` · notes: `notes_get`, `notes_save`, `note_quick_end(restore)` · clips: `clip_keys`, `clip_test`, `clip_last`, `clip_open("play"|"folder")` (the path never comes from the page).
+`update_install` · notes: `notes_get`, `notes_save`, `note_quick_end(restore)` · screen: `res_state`, `res_toggle` · clips: `clip_keys`, `clip_test`, `clip_last`, `clip_open("play"|"folder")` (the path never comes from the page).
 
 **Clips** (section `// ---- clips ----`): "Tester le clip" (Clips tab) → `clip_test` → `clip_now` (4 s
 cooldown, `LAST_CLIP`) presses NVIDIA's "save instant replay" keys read from
@@ -106,7 +106,21 @@ Every command needs: the function, an entry in `generate_handler!`, a wrapper in
 `media:state`, `media:lyrics`, `sys:audio`, `sys:stats`, `sys:fps` (helper's fps / fpsaccess / fpsgrant lines), `sys:hud`, `face:away`, `face:look`,
 `island:hover`, `island:paused`, `theme:windows`, `settings:changed`, `hotkeys:state`, `twitch:status`, `twitch:stats`,
 `valorant:state`, `discord:state`, `discord:dm`, `discord:voice`, `discord:voiceset`,
-`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`, `notes:quick`, `clip:sent`, `clip:saved`, `clip:failed`.
+`discord:avatar`, `obs:state`, `obs:alert`, `update:state`, `update:available`, `notes:quick`, `clip:sent`, `clip:saved`, `clip:failed`, `res:state`.
+
+**Screen resolution** (section `// ---- screen resolution ----`, 0.23.0): the "Écran" tile (PC tab) and
+shortcut id 6 (`resHotkey`) call `res_toggle_now` (blocking, `spawn_blocking` / own thread, `RES_BUSY`
+try-lock so two presses don't overlap). Primary screen only (`win32::screen_res` / `saved_res` /
+`screen_modes` / `set_screen_res` / `reset_screen_res`, raw `EnumDisplaySettingsW` /
+`ChangeDisplaySettingsExW` with our own 220-byte `DevMode`, size checked by a unit test). To stretched
+(`stretchRes`): same Hz if the mode exists, else the highest; **not saved** (flags 0, gone after a
+restart). Back: `ChangeDisplaySettingsExW(NULL, NULL)` = Windows' saved mode, unless that saved mode is
+the stretched one (the user had set it in Windows' settings), then the mode from before the switch
+(`RES_BEFORE`), else the biggest mode, is set and saved. A rotated primary screen lists no mode (filter
+orientation 0): the tile says « indispo ».
+Then `place_window` and `res:state {w, h, hz, target, stretched, supported, changed, fromKey, error?}`
+(error: read | unsupported | failed). `cargo test list_modes -- --ignored --nocapture` prints the PC's
+modes (read only).
 
 ## Features in short
 

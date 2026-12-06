@@ -81,6 +81,8 @@ pub fn defaults() -> Settings {
         "discordDeafHotkey": "ctrl+alt+d",
         "reloadHotkey": "ctrl+alt+r",
         "noteHotkey": "ctrl+alt+n",   // quick note, even in game
+        "resHotkey": "ctrl+alt+s",    // normal <-> stretched screen resolution
+        "stretchRes": "1280x960",     // the stretched resolution (PC tab, "Écran" tile)
         "lastPage": "music",         // the tab Lagon opens on, kept across restarts
         // order of the tabs (dragged in Settings > Modules): every page once
         "tabOrder": ["music", "sound", "pc", "time", "notes", "twitch", "obs", "valorant", "discord", "game", "clips", "gages"],
@@ -139,10 +141,11 @@ pub fn valid(key: &str, v: &Value) -> bool {
         "gameBest" => v.as_i64().is_some_and(|n| (0..=100_000_000).contains(&n)),
         "wheelCoins" | "wheelBest" => v.as_i64().is_some_and(|n| (0..=1_000_000_000_000).contains(&n)),
         "gameMode" => one_of_str(v, &["jump", "wheel"]),
+        "stretchRes" => one_of_str(v, &["1280x960", "1440x1080", "1280x1024", "1024x768"]),
         "tabOrder" => v.as_array().is_some_and(|a| {
             a.len() == PAGES.len() && PAGES.iter().all(|p| a.iter().filter(|x| x.as_str() == Some(p)).count() == 1)
         }),
-        "focusHotkey" | "discordMuteHotkey" | "discordDeafHotkey" | "reloadHotkey" | "noteHotkey" => {
+        "focusHotkey" | "discordMuteHotkey" | "discordDeafHotkey" | "reloadHotkey" | "noteHotkey" | "resHotkey" => {
             v.as_str().is_some_and(hotkey_ok)
         }
         "lastPage" => one_of_str(v, &PAGES),

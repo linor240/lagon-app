@@ -82,6 +82,9 @@
     onClipFailed: on('clip:failed'),
     clipLast: () => invoke('clip_last'),
     clipOpen: (what) => invoke('clip_open', { what }),
+    resState: () => invoke('res_state'),
+    resToggle: () => invoke('res_toggle'),
+    onRes: on('res:state'),
   };
 
   // Once the page has registered its listeners, ask for the current state (track, volume…),

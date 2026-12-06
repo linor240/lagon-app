@@ -773,8 +773,14 @@ fn hotkey_spec(spec: &str) -> (u32, u32) {
     if mods == 0 || vk == 0 { (0, 0) } else { (mods, vk) }
 }
 
-const HOTKEYS: [(u32, &str); 5] =
-    [(1, "focusHotkey"), (2, "discordMuteHotkey"), (3, "discordDeafHotkey"), (4, "reloadHotkey"), (5, "noteHotkey")];
+const HOTKEYS: [(u32, &str); 6] = [
+    (1, "focusHotkey"),
+    (2, "discordMuteHotkey"),
+    (3, "discordDeafHotkey"),
+    (4, "reloadHotkey"),
+    (5, "noteHotkey"),
+    (6, "resHotkey"),
+];
 
 /// Registers the shortcuts chosen in the settings (focus mode, Discord mic, Discord deafen).
 fn apply_hotkey(app: &AppHandle) {
@@ -838,6 +844,10 @@ fn on_hotkey(app: &AppHandle, id: i32) {
         3 => discord_toggle(app, true),
         4 => reload_page(app),
         5 => quick_note(app),
+        6 => {
+            let app = app.clone();
+            thread::spawn(move || res_toggle_now(&app, true));
+        }
         _ => {}
     }
 }
@@ -1005,6 +1015,104 @@ async fn clip_keys() -> Value {
 #[tauri::command]
 async fn clip_test(app: AppHandle) {
     clip_now(&app);
+}
+
+// ---------------- screen resolution ----------------
+// The "Écran" tile in the PC tab (and its shortcut): switches the primary screen between its normal
+// resolution and the stretched one chosen in the settings (1280×960 by default), keeping the refresh
+// rate. The stretched one is temporary (gone after a restart); Windows' own settings are left alone,
+// unless they already were the stretched resolution (then the normal one is saved back).
+
+static RES_BUSY: Mutex<()> = Mutex::new(());
+/// The resolution before the last switch to stretched (the way back if Windows' saved one is stretched).
+static RES_BEFORE: Mutex<Option<win32::Res>> = Mutex::new(None);
+
+fn res_target(app: &AppHandle) -> (u32, u32) {
+    let spec = text(&lock(&lagon(app)).settings, "stretchRes").to_string();
+    let mut it = spec.split('x').map(|n| n.parse::<u32>().unwrap_or(0));
+    match (it.next(), it.next()) {
+        (Some(w), Some(h)) if w > 0 && h > 0 => (w, h),
+        _ => (1280, 960),
+    }
+}
+
+/// {w, h, hz, target: "1280x960", stretched, supported}
+fn res_value(app: &AppHandle) -> Value {
+    let (tw, th) = res_target(app);
+    let Some((w, h, hz)) = win32::screen_res() else { return json!({ "error": "read" }) };
+    let supported = win32::screen_modes().iter().any(|m| m.0 == tw && m.1 == th);
+    json!({ "w": w, "h": h, "hz": hz, "target": format!("{tw}x{th}"), "stretched": w == tw && h == th, "supported": supported })
+}
+
+/// The best refresh rate for `w`×`h`: the current one if possible, else the highest.
+fn res_hz(modes: &[win32::Res], w: u32, h: u32, now: u32) -> Option<u32> {
+    let hz: Vec<u32> = modes.iter().filter(|m| m.0 == w && m.1 == h).map(|m| m.2).collect();
+    if hz.contains(&now) { Some(now) } else { hz.into_iter().max() }
+}
+
+/// Normal <-> stretched. Blocking (Windows takes a second or two): never called with a lock held.
+fn res_toggle_now(app: &AppHandle, from_key: bool) {
+    let Ok(_busy) = RES_BUSY.try_lock() else { return };
+    let (tw, th) = res_target(app);
+    let modes = win32::screen_modes();
+    let mut error = None;
+    match win32::screen_res() {
+        None => error = Some("read"),
+        Some((w, h, hz)) if w == tw && h == th => {
+            // back to normal: Windows' saved mode, or (if that one is stretched too) the one before
+            // the switch, else the biggest real mode
+            let before = RES_BEFORE.lock().ok().and_then(|b| *b).filter(|b| (b.0, b.1) != (tw, th));
+            match win32::saved_res() {
+                Some((sw, sh, _)) if (sw, sh) != (tw, th) => {
+                    if win32::reset_screen_res() != 0 {
+                        error = Some("failed");
+                    }
+                }
+                _ if before.is_some_and(|b| modes.contains(&b)) => {
+                    let b = before.unwrap_or((0, 0, 0));
+                    if win32::set_screen_res(b.0, b.1, b.2, true) != 0 {
+                        error = Some("failed");
+                    }
+                }
+                _ => {
+                    let big = modes.iter().filter(|m| (m.0, m.1) != (tw, th)).max_by_key(|m| (m.0 as u64 * m.1 as u64, m.2));
+                    match big.and_then(|b| res_hz(&modes, b.0, b.1, hz).map(|z| (b.0, b.1, z))) {
+                        Some((bw, bh, bz)) if win32::set_screen_res(bw, bh, bz, true) == 0 => {}
+                        _ => error = Some("failed"),
+                    }
+                }
+            }
+        }
+        Some((w, h, hz)) => match res_hz(&modes, tw, th, hz) {
+            None => error = Some("unsupported"),
+            Some(z) => {
+                if win32::set_screen_res(tw, th, z, false) != 0 {
+                    error = Some("failed");
+                } else if let Ok(mut b) = RES_BEFORE.lock() {
+                    *b = Some((w, h, hz));
+                }
+            }
+        },
+    }
+    place_window(app);
+    let mut v = res_value(app);
+    v["changed"] = json!(error.is_none());
+    v["fromKey"] = json!(from_key);
+    if let Some(e) = error {
+        v["error"] = json!(e);
+    }
+    emit(app, "res:state", v);
+}
+
+#[tauri::command]
+async fn res_state(app: AppHandle) -> Value {
+    res_value(&app)
+}
+
+/// The "Écran" tile in the PC tab; the answer comes as a `res:state` event.
+#[tauri::command]
+async fn res_toggle(app: AppHandle) {
+    let _ = tauri::async_runtime::spawn_blocking(move || res_toggle_now(&app, false)).await;
 }
 
 // ---------------- notes ----------------
@@ -2769,7 +2877,9 @@ fn main() {
             clip_keys,
             clip_test,
             clip_last,
-            clip_open
+            clip_open,
+            res_state,
+            res_toggle
         ])
         .setup(move |app| {
             let handle = app.handle().clone();

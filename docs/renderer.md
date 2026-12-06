@@ -188,6 +188,12 @@ img-src 'self' data:` — no inline script/style, images only local or `data:`.
   firstDeath | negative | under10 | lost): at the recap each Lagon asks `gagesMatch` and sends its own
   counts once per match (`{t:'auto'}`), only for a game that ended after the game started (`since`).
   Pop-ups (closed bar): someone gives you a +1, a game starts.
+- **"Écran" tile** (0.23.0, PC tab, last block of app.js, `resUi = { sync }`): `button.res-tile`, a tall last
+  column (`grid-column: -2 / -1; grid-row: 1 / span 2`; `.pc` has 4 columns, 5 with the FPS tile). Shows
+  the current resolution + Hz and a pill « Étirer » (→ `stretchRes`) / « Revenir »; `.on` (accent outline)
+  while stretched. `res_state` is read when the PC tab is opened and when `stretchRes` changes; the answer
+  of a click comes as `res:state` (pop-up « Écran étiré / normal », shown only while the bar is closed and
+  visible). Width checked with FPS on: « 1920×1080 » at 15 px = 77 of 78 px.
 - **Valorant tip** (0.22.0, end of app.js, `valoTip(m)` / `renderValoTip(m)`, called by `renderLastMatch`;
   setting `valoTips`): one tip for the next game from the last ranked game's stats. Ordered rules, the first
   that matches wins (crosshair, first deaths — duelists judged differently —, forcing, teamfire, damage

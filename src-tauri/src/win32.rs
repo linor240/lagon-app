@@ -230,3 +230,124 @@ pub fn protect(data: &[u8]) -> Option<Vec<u8>> {
 pub fn unprotect(data: &[u8]) -> Option<Vec<u8>> {
     dpapi(data, false)
 }
+
+// ---------------- screen resolution (the "stretched" button, PC tab) ----------------
+// Only the primary screen's mode is changed, like Windows' own Display settings; nothing touches a game.
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct DevMode {
+    device_name: [u16; 32],
+    spec_version: u16,
+    driver_version: u16,
+    size: u16,
+    driver_extra: u16,
+    fields: u32,
+    position: [i32; 2],
+    orientation: u32,
+    fixed_output: u32,
+    color: i16,
+    duplex: i16,
+    y_resolution: i16,
+    tt_option: i16,
+    collate: i16,
+    form_name: [u16; 32],
+    log_pixels: u16,
+    bits_per_pel: u32,
+    width: u32,
+    height: u32,
+    display_flags: u32,
+    frequency: u32,
+    rest: [u32; 8],
+}
+
+impl DevMode {
+    fn new() -> Self {
+        // SAFETY: plain integers, all zero is valid
+        let mut d: DevMode = unsafe { core::mem::zeroed() };
+        d.size = core::mem::size_of::<DevMode>() as u16;
+        d
+    }
+}
+
+#[link(name = "user32")]
+extern "system" {
+    fn EnumDisplaySettingsW(device: *const u16, mode: u32, dm: *mut DevMode) -> i32;
+    fn ChangeDisplaySettingsExW(device: *const u16, dm: *const DevMode, hwnd: isize, flags: u32, param: *mut core::ffi::c_void) -> i32;
+}
+
+const ENUM_CURRENT_SETTINGS: u32 = 0xFFFF_FFFF;
+const ENUM_REGISTRY_SETTINGS: u32 = 0xFFFF_FFFE;
+const DM_INTERLACED: u32 = 2;
+const CDS_UPDATEREGISTRY: u32 = 1;
+
+/// A display mode: width, height, refresh rate (Hz).
+pub type Res = (u32, u32, u32);
+
+fn mode_of(which: u32) -> Option<Res> {
+    let mut d = DevMode::new();
+    (unsafe { EnumDisplaySettingsW(core::ptr::null(), which, &mut d) } != 0).then_some((d.width, d.height, d.frequency))
+}
+
+/// The primary screen's current mode.
+pub fn screen_res() -> Option<Res> {
+    mode_of(ENUM_CURRENT_SETTINGS)
+}
+
+/// The mode saved in Windows' settings (what comes back after a restart).
+pub fn saved_res() -> Option<Res> {
+    mode_of(ENUM_REGISTRY_SETTINGS)
+}
+
+/// Every 32-bit, non-interlaced mode of the primary screen.
+pub fn screen_modes() -> Vec<Res> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    loop {
+        let mut d = DevMode::new();
+        if unsafe { EnumDisplaySettingsW(core::ptr::null(), i, &mut d) } == 0 || i > 5000 {
+            break;
+        }
+        i += 1;
+        if d.bits_per_pel == 32 && d.display_flags & DM_INTERLACED == 0 && d.fixed_output == 0 && d.orientation == 0 {
+            let m = (d.width, d.height, d.frequency);
+            if !out.contains(&m) {
+                out.push(m);
+            }
+        }
+    }
+    out
+}
+
+/// Switches the primary screen to `w`×`h` at `hz`. `save`: also written to Windows' settings
+/// (otherwise the change lasts until the next restart). Returns Windows' DISP_CHANGE code (0 = done).
+pub fn set_screen_res(w: u32, h: u32, hz: u32, save: bool) -> i32 {
+    let mut d = DevMode::new();
+    d.bits_per_pel = 32;
+    d.width = w;
+    d.height = h;
+    d.frequency = hz;
+    d.fields = 0x0004_0000 | 0x0008_0000 | 0x0010_0000 | 0x0040_0000; // BITSPERPEL PELSWIDTH PELSHEIGHT DISPLAYFREQUENCY
+    unsafe { ChangeDisplaySettingsExW(core::ptr::null(), &d, 0, if save { CDS_UPDATEREGISTRY } else { 0 }, core::ptr::null_mut()) }
+}
+
+/// Back to the mode saved in Windows' settings, after a temporary change.
+pub fn reset_screen_res() -> i32 {
+    unsafe { ChangeDisplaySettingsExW(core::ptr::null(), core::ptr::null(), 0, 0, core::ptr::null_mut()) }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn devmode_size() {
+        assert_eq!(core::mem::size_of::<super::DevMode>(), 220);
+    }
+
+    /// Read only: `cargo test list_modes -- --ignored --nocapture` prints this PC's modes.
+    #[test]
+    #[ignore]
+    fn list_modes() {
+        println!("now {:?} saved {:?}", super::screen_res(), super::saved_res());
+        println!("{:?}", super::screen_modes());
+    }
+}

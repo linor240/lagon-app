@@ -149,6 +149,12 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Un tip pour la game suivante (0.22.0) | 🚀 publié le 05/12/2026 | ta demande : après chaque match classé, Lagon lit tes stats et te donne **un seul** conseil, le plus important (« Monte ton crosshair à hauteur de tête », « Arrête de mourir en premier, joue le trade », « Attends ton util avant d'entrer » pour un duelliste, « Joue plus slow, choisis tes duels », « Joue plus agressif, prends de l'espace », « Reste sur ta cible jusqu'au kill », « Utilise tes compétences avant de peek », « Grosse game, garde ce rythme »…), avec la stat qui l'explique. Pop-up une fois quand le match arrive + ligne sous le dernier match dans l'onglet Valorant. Seuils réglés pour ton niveau. Réglages › Comptes › Valorant pour le couper |
 | Rang des joueurs de la game en cours | ⏸️ mis de côté | impossible proprement pendant la game ; après la game ce serait possible, tu as préféré le laisser de côté |
 
+## Nouveautés hors lot (0.23.0)
+
+| Élément | État | Notes |
+|---|---|---|
+| Bouton « Écran étiré » (0.23.0) | ✅ installé sur ton PC le 06/12/2026, à tester | ta demande : une tuile « Écran » dans l'onglet PC passe ton écran principal en 1280×960 (mêmes Hz, 240) en un clic, et « Revenir » le remet en normal. Raccourci Ctrl+Alt+S, même en jeu. Résolution au choix dans Réglages › Modules › PC (1280×960, 1440×1080, 1280×1024, 1024×768). Revient tout seul en normal au redémarrage du PC |
+
 ## Autres idées proposées (pas encore dans un lot)
 
 Alertes Twitch (follow / sub / raid), bouton clip, marqueur de stream, démarrer / arrêter OBS et

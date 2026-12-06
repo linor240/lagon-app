@@ -141,6 +141,15 @@ Why things are the way they are. Read before "simplifying" something.
   have it; the local Riot client API way is a grey zone Riot forbids for hidden info). After the game the
   10 players' ranks are in the match data: set aside by the user (2026-12-05).
 
+## Stretched screen (0.23.0)
+
+- The user plays stretched (1280×960) and wanted one click instead of Windows' Display settings. Lagon
+  changes the **desktop** resolution only, like Windows' settings do: nothing touches the game
+  (Vanguard). The stretched mode is not saved, so a restart always brings the normal one back.
+- Default shortcut Ctrl+Alt+S, not Ctrl+Alt+E: on a French keyboard AltGr = Ctrl+Alt and AltGr+E types €.
+- The black bars vs stretched image is the GPU's scaling setting (NVIDIA / AMD panel, "Plein écran"),
+  not something Lagon sets.
+
 ## Accounts and keys
 
 - **Twitch**: Lagon's own public Client ID (device-code flow), same for everyone; the "own Client ID"

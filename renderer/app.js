@@ -37,6 +37,7 @@ let quickOn = false; // a quick note (shortcut) is being typed
 let rankUi = null; // the seniority rank ({ sync, play }), set up at the end of the file
 let clipsUi = null; // the clips tab ({ sync }), set up at the end of the file
 let gagesUi = null; // the Gages tab ({ sync }), set up at the end of the file
+let resUi = null; // the "Écran" tile of the PC tab ({ sync }), set up at the end of the file
 // replaced by the saved settings as soon as the main process answers
 let settings = {
   openMode: 'hover', position: 'center', peekOnTrack: true, compactLyrics: true, volumeOsd: true, idleFace: true, faceSleepSeconds: 120,
@@ -189,6 +190,7 @@ function syncStats() {
   if (rankUi) rankUi.sync();
   if (clipsUi) clipsUi.sync();
   if (gagesUi) gagesUi.sync();
+  if (resUi) resUi.sync();
   const fpsPinned = !!(settings.fpsCounter && settings.barFps) && !settings.focusMode && !paused;
   const fpsWant = !!settings.fpsCounter && !paused && ((island.classList.contains('open') && page === 'pc') || fpsPinned);
   if (fpsWant !== fpsOn) {
@@ -2109,8 +2111,8 @@ if (window.lagon.onFps) window.lagon.onFps((m) => {
 
 // ---------- shortcuts (Settings > Shortcuts) ----------
 // Click one, then press the keys: Ctrl / Alt / Shift + a letter, a digit or F1–F12.
-const HK_DEFAULTS = { focusHotkey: 'ctrl+alt+f', discordMuteHotkey: 'ctrl+alt+m', discordDeafHotkey: 'ctrl+alt+d', reloadHotkey: 'ctrl+alt+r', noteHotkey: 'ctrl+alt+n' };
-const HK_NAMES = { focusHotkey: 'Mode focus', discordMuteHotkey: 'Micro Discord', discordDeafHotkey: 'Sourdine Discord', reloadHotkey: 'Recharger Lagon', noteHotkey: 'Note rapide' };
+const HK_DEFAULTS = { focusHotkey: 'ctrl+alt+f', discordMuteHotkey: 'ctrl+alt+m', discordDeafHotkey: 'ctrl+alt+d', reloadHotkey: 'ctrl+alt+r', noteHotkey: 'ctrl+alt+n', resHotkey: 'ctrl+alt+s' };
+const HK_NAMES = { focusHotkey: 'Mode focus', discordMuteHotkey: 'Micro Discord', discordDeafHotkey: 'Sourdine Discord', reloadHotkey: 'Recharger Lagon', noteHotkey: 'Note rapide', resHotkey: 'Écran étiré' };
 let hkState = {};
 let hkEditing = null;
 const hkLabel = (s) => (!s || s === 'off' ? 'Aucun' : s.split('+').map((p) => ({ ctrl: 'Ctrl', alt: 'Alt', shift: 'Maj' })[p] || p.toUpperCase()).join(' + '));
@@ -3856,3 +3858,73 @@ function renderValoTip(m) {
     if (seen && fresh) showHud({ kind: 'valotip', icon: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'), title: 'Tip pour ta prochaine game', sub: `${t.text} (${t.why})` }, 7000);
   }
 }
+
+// ---------- "Écran" tile (PC tab): normal <-> stretched resolution ----------
+// The app changes the primary screen's resolution (keeping its Hz); the stretched one is chosen in
+// Réglages › Modules › PC (stretchRes) and goes away by itself after a restart. Shortcut: resHotkey.
+(() => {
+  const tile = $('.res-tile');
+  const v = tile.querySelector('.res-v');
+  const sub = tile.querySelector('.res-s');
+  const go = tile.querySelector('.res-go');
+  const to = tile.querySelector('.res-to');
+  const ICON = svg('<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/><path d="M6.5 10.5h4M13.5 10.5h4M6.5 10.5l1.5-1.5M6.5 10.5 8 12M17.5 10.5 16 9M17.5 10.5 16 12"/>');
+  const fmt = (r) => String(r || '').replace('x', '×');
+  let res = null;
+  let busy = false;
+  function draw() {
+    const r = res;
+    tile.classList.toggle('on', !!(r && r.stretched));
+    if (!r || r.error === 'read' || typeof r.w !== 'number') {
+      v.textContent = '–';
+      sub.textContent = ' ';
+      go.textContent = busy ? '…' : 'Étirer';
+      to.textContent = ' ';
+      tile.disabled = !r || busy;
+      return;
+    }
+    v.textContent = `${r.w}×${r.h}`;
+    sub.textContent = `${r.hz} Hz${r.stretched ? ' · étiré' : ''}`;
+    const can = r.stretched || r.supported;
+    go.textContent = busy ? '…' : r.stretched ? 'Revenir' : 'Étirer';
+    to.textContent = r.stretched ? 'à la normale' : can ? `en ${fmt(r.target)}` : `${fmt(r.target)} indispo`;
+    tile.disabled = busy || !can;
+    tile.title = !can ? `Ton écran principal ne propose pas ${fmt(r.target)} : choisis une autre résolution dans Réglages › Modules › PC.`
+      : r.stretched ? 'Remettre l’écran dans sa résolution normale' : `Passer l’écran principal en ${fmt(r.target)} (mêmes Hz) · raccourci dans Réglages › Raccourcis`;
+  }
+  let reading = false;
+  function refresh() {
+    if (!window.lagon.resState || reading) return;
+    reading = true;
+    window.lagon.resState().then((r) => { reading = false; if (r) { res = r; draw(); } }, () => { reading = false; });
+  }
+  tile.addEventListener('click', () => {
+    if (busy || tile.disabled || !window.lagon.resToggle) return;
+    busy = true;
+    draw();
+    // the answer comes as res:state; if none came (a shortcut switch was already running), read it again
+    window.lagon.resToggle().then(() => { if (busy) { busy = false; refresh(); } }, () => { busy = false; draw(); });
+  });
+  if (window.lagon.onRes) window.lagon.onRes((r) => {
+    if (!r) return;
+    busy = false;
+    res = r;
+    draw();
+    if (r.error === 'unsupported') showHud({ kind: 'res', icon: ICON, title: 'Résolution indisponible', sub: `Ton écran ne propose pas ${fmt(r.target)}` }, 3000);
+    else if (r.error) showHud({ kind: 'res', icon: ICON, title: 'Windows a refusé le changement', sub: 'Essaie depuis les paramètres d’affichage' }, 3000);
+    else if (r.changed && typeof r.w === 'number') showHud({ kind: 'res', icon: ICON, title: r.stretched ? 'Écran étiré' : 'Écran normal', sub: `${r.w}×${r.h} · ${r.hz} Hz` }, 1800);
+  });
+  let shown = false;
+  resUi = {
+    // read again each time the PC tab is opened (the resolution may have been changed elsewhere)
+    sync() {
+      const now = island.classList.contains('open') && page === 'pc' && !paused;
+      // also when the stretched resolution was just changed in the settings
+      if ((now && !shown) || (res && typeof res.target === 'string' && settings.stretchRes && res.target !== settings.stretchRes)) refresh();
+      shown = now;
+    },
+  };
+  draw();
+  refresh();
+  resUi.sync();
+})();
