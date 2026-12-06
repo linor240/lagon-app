@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.23.0**.
+Dernière version publiée : **0.23.1**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -149,13 +149,13 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 | Un tip pour la game suivante (0.22.0) | 🚀 publié le 05/12/2026 | ta demande : après chaque match classé, Lagon lit tes stats et te donne **un seul** conseil, le plus important (« Monte ton crosshair à hauteur de tête », « Arrête de mourir en premier, joue le trade », « Attends ton util avant d'entrer » pour un duelliste, « Joue plus slow, choisis tes duels », « Joue plus agressif, prends de l'espace », « Reste sur ta cible jusqu'au kill », « Utilise tes compétences avant de peek », « Grosse game, garde ce rythme »…), avec la stat qui l'explique. Pop-up une fois quand le match arrive + ligne sous le dernier match dans l'onglet Valorant. Seuils réglés pour ton niveau. Réglages › Comptes › Valorant pour le couper |
 | Rang des joueurs de la game en cours | ⏸️ mis de côté | impossible proprement pendant la game ; après la game ce serait possible, tu as préféré le laisser de côté |
 
-## Nouveautés hors lot (0.23.0)
+## Nouveautés hors lot (0.23.0 – 0.23.1)
 
 | Élément | État | Notes |
 |---|---|---|
 | Bouton « Écran étiré » (0.23.0) | 🚀 publié le 06/12/2026 | ta demande : une tuile « Écran » dans l'onglet PC passe ton écran principal en 1280×960 (mêmes Hz, 240) en un clic, et « Revenir » le remet en normal. Raccourci Ctrl+Alt+S, même en jeu. Résolution au choix dans Réglages › Modules › PC (1280×960, 1440×1080, 1280×1024, 1024×768). Revient tout seul en normal au redémarrage du PC |
 
-| Résolution étirée choisie selon ton écran (0.23.1) | 📦 installé sur ton PC, pas publié | ta demande : dans Réglages › Modules › PC, la liste vient maintenant de l'écran de chacun (seulement les résolutions qu'il accepte : 4:3, 5:4, 16:10… en premier, les autres derrière « Autres »). Si la résolution choisie n'existe pas sur l'écran, la tuile prend la plus proche. Une résolution perso se crée d'abord dans le panneau NVIDIA / AMD, puis elle apparaît dans la liste |
+| Résolution étirée choisie selon ton écran (0.23.1) | 🚀 publié le 06/12/2026 | ta demande : dans Réglages › Modules › PC, la liste vient maintenant de l'écran de chacun (seulement les résolutions qu'il accepte : 4:3, 5:4, 16:10… en premier, les autres derrière « Autres »). Si la résolution choisie n'existe pas sur l'écran, la tuile prend la plus proche. Une résolution perso se crée d'abord dans le panneau NVIDIA / AMD, puis elle apparaît dans la liste |
 
 ## Autres idées proposées (pas encore dans un lot)
 
