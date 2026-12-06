@@ -14,7 +14,7 @@ changement : quand un élément démarre, est terminé, installé ou publié.
 | 3 | Organisation des réglages | 🚀 publié le 22/11/2026 | 0.9.0 |
 | 4 | Bonus | 🚀 publié le 23/11/2026 | 0.10.0 |
 
-Dernière version publiée : **0.22.0**.
+Dernière version publiée : **0.23.0**.
 
 ## Lot 1 — Confort d'usage (0.7.6)
 
@@ -153,7 +153,7 @@ Lot publié. La lecture des FPS marche chez toi depuis l'autorisation Windows.
 
 | Élément | État | Notes |
 |---|---|---|
-| Bouton « Écran étiré » (0.23.0) | ✅ installé sur ton PC le 06/12/2026, à tester | ta demande : une tuile « Écran » dans l'onglet PC passe ton écran principal en 1280×960 (mêmes Hz, 240) en un clic, et « Revenir » le remet en normal. Raccourci Ctrl+Alt+S, même en jeu. Résolution au choix dans Réglages › Modules › PC (1280×960, 1440×1080, 1280×1024, 1024×768). Revient tout seul en normal au redémarrage du PC |
+| Bouton « Écran étiré » (0.23.0) | 🚀 publié le 06/12/2026 | ta demande : une tuile « Écran » dans l'onglet PC passe ton écran principal en 1280×960 (mêmes Hz, 240) en un clic, et « Revenir » le remet en normal. Raccourci Ctrl+Alt+S, même en jeu. Résolution au choix dans Réglages › Modules › PC (1280×960, 1440×1080, 1280×1024, 1024×768). Revient tout seul en normal au redémarrage du PC |
 
 ## Autres idées proposées (pas encore dans un lot)
 
