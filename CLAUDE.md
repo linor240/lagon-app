@@ -23,10 +23,10 @@ https://linor240.github.io/lagon/ and ships updates through GitHub Releases (aut
 - Moving the user's mouse / clicking on their screen (computer use): ask first, keep it short, move
   the mouse away after.
 - Accepting licences / terms, creating accounts: the user does it.
-- Only `site\` is public. The app's source (`renderer\`, `src-tauri\`, `helper\`, `relay\`) stays
-  private: git repository at the project root, pushed to the **private** `linor240/lagon-app`
-  (never to the public `linor240/lagon`, never made public). Two separate repositories, see
-  `docs/git.md`. Commits use the GitHub noreply
+- Lagon is **open source** (MIT, `LICENSE`) since 2026-12-08: the source repository at the project
+  root is pushed to the **public** `linor240/lagon-app`, so every push is public for good — check
+  for secrets, the user's family name and personal data first. The site lives in the separate
+  `linor240/lagon` (never push the source there). Two separate repositories, see `docs/git.md`. Commits use the GitHub noreply
   identity, never the user's e-mail.
 - Nothing may touch a game's process (no injection, memory reading, input simulation): Vanguard.
 - Respect the decisions in `docs/decisions.md` (Valorant: one personal key per user; Discord: sender
@@ -82,7 +82,7 @@ Checklist:
 
 ### 4. Wrap up
 
-Commit the finished, checked task in the source repository and `git push` to the private backup
+Commit the finished, checked task in the source repository and `git push` to the public source repository
 (`docs/git.md`: French message, version if changed). Tell the user in French what changed for them, what was verified (and how), what
 wasn't, and ask before publishing. Record durable decisions in `docs/decisions.md`. Update
 [`SUIVI-LOTS.md`](SUIVI-LOTS.md) (French, for the user) whenever a batch item starts, is done,
@@ -100,7 +100,7 @@ installed or published, or a new request joins a batch.
 | [site-and-relay.md](docs/site-and-relay.md) | the public site, the demo stub, the Cloudflare relay |
 | [testing.md](docs/testing.md) | checking a change (preview tricks, real app, computer use) |
 | [release.md](docs/release.md) | building, installing, publishing a version, site screenshots |
-| [git.md](docs/git.md) | the two repositories (private source / public site), when and how to commit |
+| [git.md](docs/git.md) | the two repositories (open-source app / site), when and how to commit |
 | [decisions.md](docs/decisions.md) | why things are the way they are, bugs not to bring back |
 | [SUIVI-LOTS.md](SUIVI-LOTS.md) (root, French) | what's planned, in progress, done, published (testers' batches + ideas) |
 

@@ -134,3 +134,7 @@ Windows notifications (Windows only gives them to packaged/Store apps).
 
 Measured on an i5-12450H (12 threads), at rest, everything included (WebView2 + helper): about
 215 MB private memory, 0.1–0.6 % CPU, 8.6 MB on disk. The page itself is ~100 MB of that.
+
+## Licence
+
+Open source under the MIT licence (see `LICENSE`). The Valorant rank icons in `renderer/ranks/` belong to Riot Games and aren't covered by it. Lagon isn't endorsed by Riot Games.

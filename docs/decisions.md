@@ -4,6 +4,11 @@ Why things are the way they are. Read before "simplifying" something.
 
 ## Product
 
+- Open source since 2026-12-08, the user's choice: MIT licence (anyone may reuse, even
+  commercially, if they keep the notice), `linor240/lagon-app` made public with its full history
+  (checked first: no secret, no family name, noreply identity only). Riot's rank icons are excluded
+  from the licence. Secrets still live only outside the project; the relay's secrets stay in
+  Cloudflare.
 - Lagon is the user's own app (original design, inspired by "notch" apps, no code or assets reused).
   Shared with friends for free; selling it someday was discussed (would need: no Riot visuals or
   Riot's agreement, lyrics licensing, code signing).
