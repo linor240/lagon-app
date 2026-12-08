@@ -137,4 +137,4 @@ Measured on an i5-12450H (12 threads), at rest, everything included (WebView2 + 
 
 ## Licence
 
-Open source under the MIT licence (see `LICENSE`). The Valorant rank icons in `renderer/ranks/` belong to Riot Games and aren't covered by it. Lagon isn't endorsed by Riot Games.
+Open source under the MIT licence (see `LICENSE`). The Valorant rank icons in `renderer/ranks/` belong to Riot Games and aren't covered by it. Lagon isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
